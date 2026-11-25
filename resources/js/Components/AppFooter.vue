@@ -1,17 +1,8 @@
 <script setup>
-import { Link } from '@inertiajs/vue3'
 import { MessageCircle, Stethoscope } from '@lucide/vue'
-import { computed } from 'vue'
 import { useLanguage } from '../Composables/useLanguage'
 
 const { t } = useLanguage()
-const links = computed(() => [
-  { label: t.value.nav.doctors, to: '/doctors' },
-  { label: t.value.nav.medicalAreas, to: '/#medical-areas' },
-  { label: t.value.nav.services, to: '/services' },
-  { label: t.value.nav.about, to: '/about' },
-  { label: t.value.nav.contact, to: '/#contact' },
-])
 </script>
 
 <template>
@@ -23,10 +14,6 @@ const links = computed(() => [
           <div><strong>Centro Médico Oriental</strong><span>{{ t.footer.tagline }}</span></div>
         </div>
         <p class="footer__description">{{ t.footer.description }}</p>
-      </div>
-      <div>
-        <h4>{{ t.footer.linksTitle }}</h4>
-        <ul><li v-for="link in links" :key="link.label"><Link :href="link.to">{{ link.label }}</Link></li></ul>
       </div>
       <div>
         <h4>{{ t.footer.legalTitle }}</h4>
@@ -51,7 +38,7 @@ const links = computed(() => [
 
 <style scoped>
 .footer { padding: 4.5rem 2rem 2rem; color: rgba(255, 255, 255, 0.85); background: var(--color-footer); }
-.footer__grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 2.5rem; max-width: var(--container-width); margin-inline: auto; padding-bottom: 3rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.footer__grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 2.5rem; max-width: var(--container-width); margin-inline: auto; padding-bottom: 3rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
 .footer__brand { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
 .footer__brand-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: var(--radius-md); color: var(--color-white); background: linear-gradient(135deg, var(--color-primary), var(--color-accent)); }
 .footer__brand strong { display: block; color: var(--color-white); font-size: 1rem; font-weight: 700; }

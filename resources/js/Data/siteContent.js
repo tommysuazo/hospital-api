@@ -193,7 +193,7 @@ export const translations = {
     footer: {
       tagline: 'Siempre comprometidos con tu salud',
       description: 'Ofrecemos atención médica integral, humana y de la más alta calidad para ti y tu familia.',
-      linksTitle: 'Enlaces', legalTitle: 'Información legal', socialTitle: 'Redes sociales',
+      legalTitle: 'Información legal', socialTitle: 'Redes sociales',
       legal: ['Política de Privacidad', 'Términos y Condiciones', 'Aviso Legal'],
       copyright: '© 2026 Centro Médico Oriental. Todos los derechos reservados.',
     },
@@ -378,7 +378,7 @@ export const translations = {
     footer: {
       tagline: 'Always committed to your health',
       description: 'We offer comprehensive, humane, top-quality medical care for you and your family.',
-      linksTitle: 'Links', legalTitle: 'Legal Information', socialTitle: 'Social Media',
+      legalTitle: 'Legal Information', socialTitle: 'Social Media',
       legal: ['Privacy Policy', 'Terms and Conditions', 'Legal Notice'],
       copyright: '© 2026 Centro Médico Oriental. All rights reserved.',
     },
