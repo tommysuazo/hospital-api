@@ -26,7 +26,7 @@ const consultationDays = computed(() => {
   return [1, 2, 3, 4, 5, 6, 0]
     .filter((day) => props.doctor.workDays.includes(day))
     .map((day) => labels[day])
-    .join(', ')
+    .join(' - ')
 })
 
 const appointmentMessage = computed(() => props.english
