@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Doctor;
 use App\Models\DoctorSchedule;
 use App\Models\DoctorUnavailability;
+use App\Models\MedicalArea;
 use App\Models\User;
 use Database\Seeders\DoctorSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -47,13 +48,19 @@ class DoctorSeederTest extends TestCase
         $this->assertLessThanOrEqual(16, DoctorSchedule::query()->count());
 
         Doctor::query()
-            ->with(['user', 'translations', 'medicalAreas', 'schedules', 'unavailabilities'])
+            ->with(['user', 'translations', 'medicalAreas.translations', 'schedules', 'unavailabilities'])
             ->get()
             ->each(function (Doctor $doctor): void {
                 $this->assertNotNull($doctor->user);
                 $this->assertTrue($doctor->user->is_active);
                 $this->assertCount(2, $doctor->translations);
                 $this->assertNotEmpty($doctor->medicalAreas);
+                $titles = $doctor->translations->pluck('title', 'locale');
+                $primaryArea = $doctor->medicalAreas->first(
+                    fn (MedicalArea $area): bool => $titles['es'] === 'Especialista en '.$area->translations->firstWhere('locale', 'es')->name
+                );
+                $this->assertNotNull($primaryArea);
+                $this->assertSame('Specialist in '.$primaryArea->translations->firstWhere('locale', 'en')->name, $titles['en']);
                 $this->assertNotEmpty($doctor->schedules);
                 $this->assertCount(1, $doctor->unavailabilities);
                 $this->assertFileExists(public_path(ltrim($doctor->picture, '/')));

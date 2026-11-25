@@ -29,7 +29,7 @@ const localizedMedicalAreas = computed(() => props.medicalAreas.map(
 const localizedDoctors = computed(() => props.doctors.map((doctor, index) => ({
   ...doctor,
   photo: doctor.photo || resolveDoctorPhoto(doctor.id, index),
-  description: doctor.descriptions?.[language.value] || doctor.descriptions?.es || '',
+  title: doctor.titles?.[language.value]?.trim() || doctor.titles?.es?.trim() || '',
   medicalAreas: doctor.medicalAreas.map(
     (medicalArea) => medicalArea.names[language.value] || medicalArea.names.es || medicalArea.slug,
   ),

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'doctor_id',
     'locale',
+    'title',
     'professional_summary',
 ])]
 class DoctorTranslation extends Model

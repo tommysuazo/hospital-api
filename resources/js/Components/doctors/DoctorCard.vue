@@ -1,13 +1,32 @@
 <script setup>
 import { Link } from '@inertiajs/vue3'
-import { ArrowRight, DoorClosed, Phone, Star, User, Video } from '@lucide/vue'
+import { ArrowRight, Clock, DoorClosed, Phone, User } from '@lucide/vue'
 import { computed } from 'vue'
-import { availabilityLabel, nextDay } from '../../Utils/directoryUtils'
+import { availabilityLabel, isAvailableOnDate } from '../../Utils/directoryUtils'
 
 const props = defineProps({
   doctor: { type: Object, required: true },
   today: { type: Date, required: true },
   english: { type: Boolean, default: false },
+})
+
+const displayName = computed(() => {
+  const { gender, name } = props.doctor
+
+  if (gender === 'male') return `Dr. ${name}`
+  if (gender === 'female') return `Dra. ${name}`
+  return name
+})
+
+const consultationDays = computed(() => {
+  const labels = props.english
+    ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    : ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
+
+  return [1, 2, 3, 4, 5, 6, 0]
+    .filter((day) => props.doctor.workDays.includes(day))
+    .map((day) => labels[day])
+    .join(', ')
 })
 
 const appointmentMessage = computed(() => props.english
@@ -16,28 +35,35 @@ const appointmentMessage = computed(() => props.english
 
 const whatsappUrl = computed(() => `https://wa.me/18095562555?text=${encodeURIComponent(appointmentMessage.value)}`)
 const availability = computed(() => availabilityLabel(props.doctor, props.today, props.english))
-const availableToday = computed(() => nextDay(props.doctor, props.today) === 0)
+const availableToday = computed(() => isAvailableOnDate(props.doctor, props.today))
 </script>
 
 <template>
   <article class="specialist-card">
     <div class="specialist-card__image">
       <img class="specialist-card__photo" :src="doctor.photo" :alt="doctor.name" />
-      <span v-if="doctor.languages?.length" class="specialist-card__language">{{ doctor.languages.join(' / ') }}</span>
-      <span v-if="doctor.modalities?.includes('telemedicine')" class="specialist-card__video"><Video :size="12" />Telemedicina</span>
-      <span class="specialist-card__availability" :class="{ 'specialist-card__availability--today': availableToday }">
-        <span></span>{{ availability }}
-      </span>
+      <span v-if="doctor.medicalAreas.length" class="specialist-card__areas">{{ doctor.medicalAreas.join(' · ') }}</span>
     </div>
     <div class="specialist-card__content">
-      <div class="specialist-card__meta">
-        <p>{{ doctor.medicalAreas.join(' · ') }}</p>
-        <span v-if="typeof doctor.rating === 'number'"><Star :size="14" />{{ doctor.rating.toFixed(1) }}<small v-if="doctor.reviewCount != null"> ({{ doctor.reviewCount }})</small></span>
+      <h2>{{ displayName }}</h2>
+      <p v-if="doctor.title" class="specialist-card__title">{{ doctor.title }}</p>
+
+      <div v-if="doctor.room || doctor.ext" class="specialist-card__details">
+        <span v-if="doctor.room">
+          <DoorClosed :size="14" aria-hidden="true" />{{ english ? 'Room' : 'Consultorio' }} {{ doctor.room }}
+        </span>
+        <span v-if="doctor.ext" class="specialist-card__extension">
+          <Phone :size="14" aria-hidden="true" />Ext. {{ doctor.ext }}
+        </span>
       </div>
-      <h2>{{ doctor.name }}</h2>
-      <div class="specialist-card__details">
-        <span><DoorClosed :size="14" />Hab. {{ doctor.room }}</span>
-        <span><Phone :size="14" />Ext. {{ doctor.ext }}</span>
+
+      <div class="specialist-card__schedule">
+        <span v-if="consultationDays" class="specialist-card__days">
+          <Clock :size="14" aria-hidden="true" />{{ consultationDays }}
+        </span>
+        <span class="specialist-card__availability" :class="{ 'specialist-card__availability--today': availableToday }">
+          {{ availability }}
+        </span>
       </div>
       <div class="specialist-card__actions">
         <Link class="specialist-card__profile" :href="doctor.url">

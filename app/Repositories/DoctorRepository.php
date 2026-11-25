@@ -24,8 +24,8 @@ class DoctorRepository
             'phone_extension',
         ])
             ->with([
-                'user:id,first_name,last_name',
-                'translations:id,doctor_id,locale,professional_summary',
+                'user:id,first_name,last_name,gender',
+                'translations:id,doctor_id,locale,title,professional_summary',
                 'medicalAreas' => fn ($query) => $query
                     ->select(['medical_areas.id', 'slug'])
                     ->where('is_active', true)

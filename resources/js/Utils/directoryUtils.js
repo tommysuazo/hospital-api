@@ -31,11 +31,13 @@ export function matchesDoctor(doctor, filters) {
 }
 
 export function availabilityLabel(doctor, today, english) {
+  if (!doctor.workDays.length) return english ? 'No published schedule' : 'Sin horario publicado'
+
   const offset = nextDay(doctor, today)
-  if (offset === 0) return english ? 'Available today' : 'Disponible hoy'
+  if (offset === 0) return english ? 'Consults today' : 'Consulta hoy'
   if (offset === 1) return english ? 'Consults tomorrow' : 'Consulta mañana'
   const day = new Date(today)
   day.setDate(day.getDate() + offset)
   const weekday = day.toLocaleDateString(english ? 'en-US' : 'es-DO', { weekday: 'long' })
-  return `${english ? 'Consults' : 'Consulta'}: ${weekday}`
+  return `${english ? 'Next consultation' : 'Próxima consulta'}: ${weekday}`
 }

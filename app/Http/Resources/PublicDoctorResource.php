@@ -31,9 +31,13 @@ class PublicDoctorResource extends JsonResource
                 $this->uuid
             ),
             'name' => trim("{$this->user->first_name} {$this->user->last_name}"),
+            'gender' => $this->user->gender,
             'photo' => $this->picture,
             'room' => $this->consulting_room,
             'ext' => $this->phone_extension,
+            'titles' => $this->translations
+                ->pluck('title', 'locale')
+                ->all(),
             'descriptions' => $this->translations
                 ->pluck('professional_summary', 'locale')
                 ->all(),

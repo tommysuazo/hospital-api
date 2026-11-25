@@ -138,6 +138,7 @@ class PublicSiteTest extends TestCase
         $user = User::factory()->create([
             'first_name' => 'Ana',
             'last_name' => 'Fernández',
+            'gender' => 'female',
         ]);
         $doctor = Doctor::factory()->for($user)->create([
             'consulting_room' => '105',
@@ -145,7 +146,12 @@ class PublicSiteTest extends TestCase
         ]);
         DoctorTranslation::factory()->for($doctor)->create([
             'locale' => 'es',
+            'title' => 'Especialista en pediatría',
             'professional_summary' => 'Especialista en salud infantil.',
+        ]);
+        DoctorTranslation::factory()->for($doctor)->create([
+            'locale' => 'en',
+            'title' => 'Pediatric specialist',
         ]);
         DoctorSchedule::factory()->for($doctor)->create([
             'day_of_week' => DayOfWeekEnum::Tuesday->value,
@@ -162,6 +168,9 @@ class PublicSiteTest extends TestCase
             ->component('Public/Doctors/Index')
             ->has('doctors', 1)
             ->where('doctors.0.name', 'Ana Fernández')
+            ->where('doctors.0.gender', 'female')
+            ->where('doctors.0.titles.es', 'Especialista en pediatría')
+            ->where('doctors.0.titles.en', 'Pediatric specialist')
             ->where('doctors.0.workDays.0', 2)
             ->where('doctors.0.medicalAreas.0.names.es', 'Pediatría'));
 

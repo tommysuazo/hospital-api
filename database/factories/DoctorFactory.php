@@ -63,24 +63,33 @@ class DoctorFactory extends Factory
                 'user_id' => User::factory(),
             ])
             ->afterCreating(function (Doctor $doctor): void {
-                foreach (['es', 'en'] as $locale) {
-                    DoctorTranslation::factory()
-                        ->for($doctor)
-                        ->create([
-                            'locale' => $locale,
-                            'professional_summary' => fake(
-                                $locale === 'es' ? 'es_ES' : 'en_US'
-                            )->paragraphs(2, true),
-                        ]);
-                }
-
                 $medicalAreas = MedicalArea::query()
                     ->where('is_active', true)
+                    ->with('translations')
                     ->inRandomOrder()
                     ->limit(fake()->numberBetween(1, 2))
                     ->get();
 
                 $doctor->medicalAreas()->sync($medicalAreas->modelKeys());
+                $areaNames = $medicalAreas->first()?->translations->pluck('name', 'locale');
+
+                foreach (['es', 'en'] as $locale) {
+                    $areaName = $areaNames?->get($locale);
+                    $title = match ($locale) {
+                        'es' => $areaName ? "Especialista en {$areaName}" : 'Especialista en atención médica',
+                        'en' => $areaName ? "Specialist in {$areaName}" : 'Medical specialist',
+                    };
+
+                    DoctorTranslation::factory()
+                        ->for($doctor)
+                        ->create([
+                            'locale' => $locale,
+                            'title' => $title,
+                            'professional_summary' => fake(
+                                $locale === 'es' ? 'es_ES' : 'en_US'
+                            )->paragraphs(2, true),
+                        ]);
+                }
 
                 $availableDays = fake()->randomElements(
                     array_column(DayOfWeekEnum::cases(), 'value'),
