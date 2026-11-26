@@ -9,7 +9,7 @@ export const insurers = [
   { name: 'BMI', logo: 'bmi.png' },
   { name: 'ARS Yunen', logo: 'ars-yunen.png' },
   { name: 'ARS MetaSalud', logo: 'metasalud.png' },
-  { name: 'MAPFRE Salud ARS', logo: 'mapfre.png' },
+  { name: 'MAPFRE Salud ARS', logo: 'mapfre.webp' },
 ]
 
 export const translations = {
