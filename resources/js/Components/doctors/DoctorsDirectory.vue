@@ -22,7 +22,7 @@ const page = ref(1)
 const sort = ref('available')
 const view = ref('grid')
 const today = todayInCenter()
-const perPage = 8
+const perPage = 12
 const localizedMedicalAreas = computed(() => props.medicalAreas.map(
   (medicalArea) => medicalArea.names[language.value] || medicalArea.names.es || medicalArea.slug,
 ))
