@@ -43,6 +43,9 @@ const availableToday = computed(() => isAvailableOnDate(props.doctor, props.toda
     <div class="specialist-card__image">
       <img class="specialist-card__photo" :src="doctor.photo" :alt="doctor.name" />
       <span v-if="doctor.medicalAreas.length" class="specialist-card__areas">{{ doctor.medicalAreas.join(' · ') }}</span>
+      <span class="specialist-card__availability" :class="{ 'specialist-card__availability--today': availableToday }">
+        {{ availability }}
+      </span>
     </div>
     <div class="specialist-card__content">
       <h2>{{ displayName }}</h2>
@@ -57,13 +60,8 @@ const availableToday = computed(() => isAvailableOnDate(props.doctor, props.toda
         </span>
       </div>
 
-      <div class="specialist-card__schedule">
-        <span v-if="consultationDays" class="specialist-card__days">
-          <Clock :size="14" aria-hidden="true" />{{ consultationDays }}
-        </span>
-        <span class="specialist-card__availability" :class="{ 'specialist-card__availability--today': availableToday }">
-          {{ availability }}
-        </span>
+      <div v-if="consultationDays" class="specialist-card__days">
+        <Clock :size="14" aria-hidden="true" />{{ consultationDays }}
       </div>
       <div class="specialist-card__actions">
         <Link class="specialist-card__profile" :href="doctor.url">
