@@ -282,6 +282,25 @@
   backdrop-filter: blur(12px);
 }
 
+.specialist-card__availability {
+  position: absolute;
+  inset-block-end: 0.75rem;
+  inset-inline-end: 0.75rem;
+  max-inline-size: calc(100% - 1.5rem);
+  padding: 0.125rem 0.5rem;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 95%);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.specialist-card__availability--today { color: #047857; background: #ecfdf5; }
+
 .specialist-card__content { padding: 1rem; }
 .specialist-card h2 { margin: 0; color: var(--directory-navy); font-size: 1rem; font-weight: 700; line-height: 1.4; }
 
@@ -309,11 +328,10 @@
 .specialist-card__details svg { flex-shrink: 0; color: var(--directory-teal); }
 .specialist-card__extension { margin-inline-start: auto; }
 
-.specialist-card__schedule {
+.specialist-card__days {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.3rem;
   margin-top: 0.75rem;
   padding-top: 0.65rem;
   border-top: 1px solid var(--color-border);
@@ -322,10 +340,7 @@
   line-height: 1.4;
 }
 
-.specialist-card__days { display: flex; align-items: flex-start; gap: 0.3rem; }
 .specialist-card__days svg { flex-shrink: 0; margin-top: 0.125rem; }
-.specialist-card__availability { margin-inline-start: auto; padding: 0.125rem 0.35rem; border-radius: 4px; background: var(--directory-field); font-weight: 600; text-align: right; }
-.specialist-card__availability--today { color: #047857; background: #ecfdf5; }
 .specialist-card__actions { display: flex; gap: 0.4rem; margin-top: 0.6rem; }
 
 .specialist-card__actions a {
