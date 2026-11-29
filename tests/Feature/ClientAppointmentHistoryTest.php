@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AppointmentForEnum;
 use App\Enums\AppointmentHistoryEventEnum;
 use App\Enums\AppointmentStatusEnum;
 use App\Enums\DayOfWeekEnum;
@@ -43,18 +44,21 @@ class ClientAppointmentHistoryTest extends TestCase
             'doctor_id' => $doctor->id,
             'medical_area_id' => $medicalArea->id,
             'appointment_date' => '2026-11-12',
+            'turn_number' => 1,
             'status' => AppointmentStatusEnum::Confirmed->value,
         ]);
         Appointment::factory()->for($client)->create([
             'doctor_id' => $doctor->id,
             'medical_area_id' => $medicalArea->id,
             'appointment_date' => '2026-11-19',
+            'turn_number' => 1,
             'status' => AppointmentStatusEnum::Completed->value,
         ]);
         Appointment::factory()->for($otherClient)->create([
             'doctor_id' => $doctor->id,
             'medical_area_id' => $medicalArea->id,
             'appointment_date' => '2026-11-12',
+            'turn_number' => 2,
             'status' => AppointmentStatusEnum::Confirmed->value,
         ]);
 
@@ -73,7 +77,7 @@ class ClientAppointmentHistoryTest extends TestCase
                 ->where('appointments.data.0.doctor.uuid', $doctor->uuid));
     }
 
-    public function test_client_can_edit_their_pending_appointment(): void
+    public function test_client_can_only_reschedule_the_date_of_their_pending_appointment(): void
     {
         [$doctor, $medicalArea] = $this->createAvailableDoctor();
         $client = Client::factory()->create(['email_verified_at' => now()]);
@@ -82,21 +86,43 @@ class ClientAppointmentHistoryTest extends TestCase
             'medical_area_id' => $medicalArea->id,
             'appointment_date' => '2026-11-12',
             'turn_number' => 2,
+            'appointment_for' => AppointmentForEnum::Self->value,
+            'reason' => 'Motivo original.',
             'status' => AppointmentStatusEnum::Confirmed->value,
         ]);
+        $otherDoctor = Doctor::factory()->for(User::factory())->create();
+        $updateUrl = route('client.appointments.update', ['appointment' => $appointment->uuid]);
 
         $this->actingAs($client, 'client')
-            ->put(route('client.appointments.update', ['appointment' => $appointment->uuid]), [
-                'doctor_uuid' => $doctor->uuid,
-                'medical_area_slug' => $medicalArea->slug,
-                'appointment_date' => '2026-11-19',
-                'reason' => 'Motivo actualizado.',
-            ])
+            ->get(route('client.appointments.edit', ['appointment' => $appointment->uuid]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Client/Appointments/Edit')
+                ->where('appointment.doctor.uuid', $doctor->uuid)
+                ->where('reschedulingDoctor.uuid', $doctor->uuid)
+                ->missing('doctors'));
+
+        $this->putJson($updateUrl, [
+            'doctor_uuid' => $otherDoctor->uuid,
+            'medical_area_slug' => 'another-area',
+            'appointment_for' => AppointmentForEnum::Dependent->value,
+            'reason' => 'Motivo distinto.',
+            'appointment_date' => '2026-11-19',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['doctor_uuid', 'medical_area_slug', 'appointment_for', 'reason']);
+        $this->assertSame('2026-11-12', $appointment->refresh()->appointment_date->toDateString());
+        $this->assertDatabaseCount('appointment_histories', 0);
+
+        $this->put($updateUrl, ['appointment_date' => '2026-11-19'])
             ->assertRedirect(route('client.appointments.index'));
 
         $appointment->refresh();
         $this->assertSame('2026-11-19', $appointment->appointment_date->toDateString());
-        $this->assertSame('Motivo actualizado.', $appointment->reason);
+        $this->assertSame(1, $appointment->turn_number);
+        $this->assertSame($doctor->id, $appointment->doctor_id);
+        $this->assertSame($medicalArea->id, $appointment->medical_area_id);
+        $this->assertSame(AppointmentForEnum::Self->value, $appointment->appointment_for);
+        $this->assertSame('Motivo original.', $appointment->reason);
         $this->assertDatabaseHas('appointment_histories', [
             'appointment_id' => $appointment->id,
             'event' => AppointmentHistoryEventEnum::Rescheduled->value,

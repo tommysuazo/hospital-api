@@ -76,7 +76,7 @@ function formatDate(date) {
           <div><strong>{{ appointment.doctor.name }}</strong><small><Stethoscope :size="13" /> {{ appointment.medicalArea.name }}</small><small v-if="appointment.doctor.room"><MapPin :size="13" /> Consultorio {{ appointment.doctor.room }}</small></div>
         </div>
         <div class="appointment-card__details"><span>Para</span><strong>{{ appointment.appointmentFor === 'self' ? 'Mí' : 'Dependiente' }}</strong><p v-if="appointment.reason">{{ appointment.reason }}</p></div>
-        <div class="appointment-card__state"><span class="appointment-status" :class="`appointment-status--${appointment.status}`">{{ statusLabels[appointment.status] }}</span><Link v-if="appointment.canEdit" :href="`/portal/appointments/${appointment.uuid}/edit`"><Pencil :size="15" /> Editar cita</Link><small v-else>Esta cita ya no admite cambios.</small></div>
+        <div class="appointment-card__state"><span class="appointment-status" :class="`appointment-status--${appointment.status}`">{{ statusLabels[appointment.status] }}</span><Link v-if="appointment.canEdit" :href="`/portal/appointments/${appointment.uuid}/edit`"><Pencil :size="15" /> Reprogramar cita</Link><small v-else>Esta cita ya no admite cambios.</small></div>
       </article>
     </div>
 

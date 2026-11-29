@@ -31,6 +31,7 @@ const props = defineProps({
 const page = usePage()
 const firstName = computed(() => page.props.auth?.first_name || 'Administrador')
 const totalStatuses = computed(() => props.statusDistribution.reduce((total, item) => total + item.count, 0))
+const today = computed(() => props.generatedAt.slice(0, 10))
 const statusChart = computed(() => {
   if (!totalStatuses.value) return { background: '#eef2f6' }
   let accumulated = 0
@@ -43,12 +44,12 @@ const statusChart = computed(() => {
 })
 
 const cards = computed(() => [
-  { label: 'Citas de hoy', value: props.stats.appointmentsToday, icon: CalendarDays, tone: 'primary', detail: 'Hoy' },
-  { label: 'Próximas citas', value: props.stats.upcomingAppointments, icon: CalendarClock, tone: 'sky', detail: 'Confirmadas' },
-  { label: 'Pacientes activos', value: props.stats.activeClients, icon: Users, tone: 'green' },
-  { label: 'Médicos activos', value: props.stats.activeDoctors, icon: Stethoscope, tone: 'violet' },
-  { label: 'Resultados borrador', value: props.stats.draftResults, icon: FlaskConical, tone: 'amber', detail: 'Pendientes' },
-  { label: 'Ausencias vigentes', value: props.stats.currentAlerts, icon: AlertTriangle, tone: 'rose', detail: 'Alertas' },
+  { label: 'Citas de hoy', value: props.stats.appointmentsToday, icon: CalendarDays, tone: 'primary', detail: 'Hoy', href: `/staff/appointments?date_from=${today.value}&date_to=${today.value}` },
+  { label: 'Próximas citas', value: props.stats.upcomingAppointments, icon: CalendarClock, tone: 'sky', detail: 'Confirmadas', href: `/staff/appointments?date_from=${today.value}&status=confirmed` },
+  { label: 'Pacientes activos', value: props.stats.activeClients, icon: Users, tone: 'green', href: '/staff/clients' },
+  { label: 'Médicos activos', value: props.stats.activeDoctors, icon: Stethoscope, tone: 'violet', href: '/staff/doctors' },
+  { label: 'Resultados borrador', value: props.stats.draftResults, icon: FlaskConical, tone: 'amber', detail: 'Pendientes', href: '/staff/medical-results?status=draft' },
+  { label: 'Ausencias vigentes', value: props.stats.currentAlerts, icon: AlertTriangle, tone: 'rose', detail: 'Alertas', href: '/staff/schedules' },
 ])
 
 const statusLabels = { confirmed: 'Confirmada', completed: 'Completada', cancelled: 'Cancelada', no_show: 'No asistió' }
@@ -72,7 +73,7 @@ const resultLabels = { draft: 'Borrador', published: 'Publicado' }
         <header class="staff-panel__header"><div><h2>Citas de la semana</h2><p>Actividad programada durante los próximos siete días.</p></div><span>Semana actual</span></header>
         <div class="staff-bar-chart" aria-label="Citas de la semana">
           <div v-for="day in weeklyAppointments" :key="day.date" class="staff-bar-chart__column">
-            <strong>{{ day.count }}</strong><div><span :style="{ height: `${Math.max(day.percentage, day.count ? 8 : 2)}%` }"></span></div><small>{{ day.label }}</small>
+            <strong>{{ day.count }}</strong><Link :href="`/staff/appointments?date_from=${day.date}&date_to=${day.date}`" :aria-label="`Ver citas del ${day.label}`"><span :style="{ height: `${Math.max(day.percentage, day.count ? 8 : 2)}%` }"></span></Link><small>{{ day.label }}</small>
           </div>
         </div>
       </article>
@@ -81,7 +82,7 @@ const resultLabels = { draft: 'Borrador', published: 'Publicado' }
         <header class="staff-panel__header"><div><h2>Estado de citas</h2><p>Distribución histórica registrada.</p></div></header>
         <div class="staff-donut">
           <div class="staff-donut__chart" :style="statusChart"><span><strong>{{ totalStatuses }}</strong><small>Total</small></span></div>
-          <ul><li v-for="item in statusDistribution" :key="item.status"><span><i :style="{ background: item.color }"></i>{{ item.label }}</span><strong>{{ item.count }}</strong></li></ul>
+          <ul><li v-for="item in statusDistribution" :key="item.status"><Link :href="`/staff/appointments?status=${item.status}`"><span><i :style="{ background: item.color }"></i>{{ item.label }}</span><strong>{{ item.count }}</strong></Link></li></ul>
         </div>
       </article>
     </div>
@@ -90,9 +91,9 @@ const resultLabels = { draft: 'Borrador', published: 'Publicado' }
       <article class="staff-panel staff-panel--table">
         <header class="staff-panel__header"><div><h2>Próximas citas</h2><p>Consultas ordenadas por fecha y turno.</p></div><Link href="/staff/appointments">Ver todas <ArrowUpRight :size="15" /></Link></header>
         <div v-if="upcomingAppointments.length" class="staff-table-wrap">
-          <table class="staff-table"><thead><tr><th>Paciente</th><th>Médico</th><th>Fecha</th><th>Turno</th><th>Estado</th></tr></thead><tbody>
+          <table class="staff-table"><thead><tr><th>Paciente</th><th>Doctor</th><th>Fecha</th><th>Turno</th><th>Estado</th></tr></thead><tbody>
             <tr v-for="appointment in upcomingAppointments" :key="appointment.uuid">
-              <td><strong>{{ appointment.client }}</strong><small>{{ appointment.medicalArea }}</small></td>
+              <td><Link :href="`/staff/appointments/${appointment.uuid}`"><strong>{{ appointment.client }}</strong><small>{{ appointment.medicalArea }}</small></Link></td>
               <td>{{ appointment.doctor || 'Por asignar' }}<small v-if="appointment.consultingRoom">Consultorio {{ appointment.consultingRoom }}</small></td>
               <td>{{ appointment.dateLabel }}</td><td>#{{ appointment.turnNumber }}</td>
               <td><span class="staff-status" :class="`staff-status--${appointment.status}`">{{ statusLabels[appointment.status] }}</span></td>

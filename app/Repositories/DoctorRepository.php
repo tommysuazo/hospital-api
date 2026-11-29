@@ -59,7 +59,7 @@ class DoctorRepository
     /**
      * @return Collection<int, Doctor>
      */
-    public function getAppointmentDirectory(): Collection
+    public function getAppointmentDirectory(?int $doctorId = null): Collection
     {
         return Doctor::query()
             ->select([
@@ -85,11 +85,23 @@ class DoctorRepository
             ->whereHas('user', fn ($query) => $query->where('is_active', true))
             ->whereHas('medicalAreas', fn ($query) => $query->where('is_active', true))
             ->whereHas('schedules', fn ($query) => $query->where('is_active', true))
+            ->when($doctorId !== null, fn (Builder $query) => $query->whereKey($doctorId))
             ->orderBy('id')
             ->get();
     }
 
     public function findActiveForAppointment(string $uuid): ?Doctor
+    {
+        return $this->activeAppointmentDoctors()->where('uuid', $uuid)->lockForUpdate()->first();
+    }
+
+    public function findActiveByIdForAppointment(int $doctorId): ?Doctor
+    {
+        return $this->activeAppointmentDoctors()->whereKey($doctorId)->lockForUpdate()->first();
+    }
+
+    /** @return Builder<Doctor> */
+    private function activeAppointmentDoctors(): Builder
     {
         return Doctor::query()
             ->with([
@@ -100,10 +112,7 @@ class DoctorRepository
                     ->where('is_active', true),
                 'unavailabilities',
             ])
-            ->where('uuid', $uuid)
             ->where('is_active', true)
-            ->whereHas('user', fn ($query) => $query->where('is_active', true))
-            ->lockForUpdate()
-            ->first();
+            ->whereHas('user', fn ($query) => $query->where('is_active', true));
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Public\AuthController;
 use App\Http\Controllers\Public\DoctorController;
 use App\Http\Controllers\Public\MedicalServiceController;
 use App\Http\Controllers\Public\PageController;
+use App\Http\Controllers\Staff\AppointmentController as StaffAppointmentController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\ModuleController as StaffModuleController;
 use Illuminate\Support\Facades\Route;
@@ -68,8 +69,17 @@ Route::prefix('portal')->name('client.')->middleware('auth:client')->group(funct
 Route::prefix('staff')->name('staff.')->middleware('auth:staff')->group(function () {
     Route::get('/', [StaffDashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('/appointments', [StaffModuleController::class, 'show'])
-        ->defaults('module', 'appointments')->name('appointments.index');
+    Route::prefix('appointments')->name('appointments.')->group(function () {
+        Route::get('/', [StaffAppointmentController::class, 'index'])->name('index');
+        Route::get('/create', [StaffAppointmentController::class, 'create'])->name('create');
+        Route::post('/', [StaffAppointmentController::class, 'store'])->name('store');
+        Route::get('/{appointment:uuid}', [StaffAppointmentController::class, 'show'])->name('show');
+        Route::get('/{appointment:uuid}/edit', [StaffAppointmentController::class, 'edit'])->name('edit');
+        Route::put('/{appointment:uuid}', [StaffAppointmentController::class, 'update'])->name('update');
+        Route::patch('/{appointment:uuid}/cancel', [StaffAppointmentController::class, 'cancel'])->name('cancel');
+        Route::patch('/{appointment:uuid}/complete', [StaffAppointmentController::class, 'complete'])->name('complete');
+        Route::patch('/{appointment:uuid}/no-show', [StaffAppointmentController::class, 'markNoShow'])->name('no-show');
+    });
     Route::get('/clients', [StaffModuleController::class, 'show'])
         ->defaults('module', 'clients')->name('clients.index');
     Route::get('/doctors', [StaffModuleController::class, 'show'])

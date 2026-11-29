@@ -196,7 +196,7 @@ function submit() {
         </section>
 
         <section class="appointment-step">
-          <header class="appointment-step__header"><span>2</span><div><h2>Especialista</h2><p>Elige el doctor con quien deseas consultar.</p></div></header>
+          <header class="appointment-step__header"><span>2</span><div><h2>Doctor</h2><p>Elige el doctor con quien deseas consultar.</p></div></header>
           <div v-if="availableDoctors.length" class="appointment-doctors">
             <button
               v-for="doctor in availableDoctors"

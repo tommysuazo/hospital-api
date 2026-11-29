@@ -120,13 +120,13 @@ class AppointmentController extends Controller
     {
         Gate::authorize('update', $appointment);
 
+        $doctor = $this->appointmentService->getReschedulingDoctor($appointment);
+
         return Inertia::render('Client/Appointments/Edit', [
             'appointment' => ClientAppointmentResource::make(
-                $appointment->load(['doctor.user', 'medicalArea.translations'])
+                $this->appointmentService->getClientAppointment($appointment)
             )->resolve($request),
-            'doctors' => AppointmentDoctorResource::collection(
-                $this->appointmentService->getCreationDoctors()
-            )->resolve($request),
+            'reschedulingDoctor' => $doctor ? AppointmentDoctorResource::make($doctor)->resolve($request) : null,
             'minimumDate' => now()->toDateString(),
         ]);
     }
@@ -142,7 +142,7 @@ class AppointmentController extends Controller
             $this->appointmentService->update($client, $appointment, $request->validated());
 
             return to_route('client.appointments.index')
-                ->with('status', 'Tu cita pendiente fue actualizada correctamente.');
+                ->with('status', 'Tu cita fue reprogramada correctamente.');
         } catch (KnownException $exception) {
             return back()->withErrors(['appointment' => $exception->getMessage()])->withInput();
         } catch (Throwable $exception) {

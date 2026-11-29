@@ -8,11 +8,54 @@ use App\Models\Appointment;
 use App\Models\AppointmentHistory;
 use App\Models\Client;
 use App\Models\Doctor;
+use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 class AppointmentRepository
 {
+    public function lockForUpdate(Appointment $appointment): Appointment
+    {
+        return Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
+    }
+
+    public function paginateForStaff(array $filters): LengthAwarePaginator
+    {
+        return Appointment::query()
+            ->with([
+                'client:id,uuid,first_name,last_name,email,phone,document_number',
+                'doctor:id,uuid,user_id,picture,consulting_room',
+                'doctor.user:id,first_name,last_name',
+                'medicalArea:id,slug',
+                'medicalArea.translations:id,medical_area_id,locale,name',
+            ])
+            ->when($filters['search'] ?? null, function ($query, string $search): void {
+                $query->where(function ($searchQuery) use ($search): void {
+                    $searchQuery
+                        ->where('uuid', 'like', "%{$search}%")
+                        ->orWhereHas('client', fn ($clientQuery) => $clientQuery
+                            ->where('first_name', 'like', "%{$search}%")
+                            ->orWhere('last_name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%")
+                            ->orWhere('document_number', 'like', "%{$search}%"))
+                        ->orWhereHas('doctor.user', fn ($userQuery) => $userQuery
+                            ->where('first_name', 'like', "%{$search}%")
+                            ->orWhere('last_name', 'like', "%{$search}%"));
+                });
+            })
+            ->when($filters['doctor'] ?? null, fn ($query, string $uuid) => $query
+                ->whereHas('doctor', fn ($doctorQuery) => $doctorQuery->where('uuid', $uuid)))
+            ->when($filters['medical_area'] ?? null, fn ($query, string $slug) => $query
+                ->whereHas('medicalArea', fn ($areaQuery) => $areaQuery->where('slug', $slug)))
+            ->when($filters['status'] ?? null, fn ($query, string $status) => $query->where('status', $status))
+            ->when($filters['date_from'] ?? null, fn ($query, string $date) => $query->whereDate('appointment_date', '>=', $date))
+            ->when($filters['date_to'] ?? null, fn ($query, string $date) => $query->whereDate('appointment_date', '<=', $date))
+            ->orderByDesc('appointment_date')
+            ->orderByDesc('turn_number')
+            ->paginate(12)
+            ->withQueryString();
+    }
+
     public function paginateForClient(Client $client, array $filters): LengthAwarePaginator
     {
         return Appointment::query()
@@ -43,13 +86,13 @@ class AppointmentRepository
     }
 
     public function clientHasConfirmedAppointment(
-        Client $client,
+        int $clientId,
         int $doctorId,
         string $appointmentDate,
         ?int $excludeAppointmentId = null,
     ): bool {
         return Appointment::query()
-            ->where('client_id', $client->id)
+            ->where('client_id', $clientId)
             ->where('doctor_id', $doctorId)
             ->whereDate('appointment_date', $appointmentDate)
             ->where('status', AppointmentStatusEnum::Confirmed->value)
@@ -79,30 +122,35 @@ class AppointmentRepository
         ]);
     }
 
-    public function update(Appointment $appointment, array $data): Appointment
+    public function reschedule(Appointment $appointment, string $date, int $turnNumber): Appointment
     {
         $appointment->update([
-            'doctor_id' => $data['doctor_id'],
-            'medical_area_id' => $data['medical_area_id'],
-            'appointment_date' => $data['appointment_date'],
-            'turn_number' => $data['turn_number'],
-            'reason' => $data['reason'] ?? null,
+            'appointment_date' => $date,
+            'turn_number' => $turnNumber,
         ]);
 
         return $appointment->refresh();
     }
 
-    public function recordRescheduledHistory(Appointment $appointment, Client $client, array $oldValues): void
+    public function updateStatus(Appointment $appointment, string $status): Appointment
+    {
+        $appointment->update(['status' => $status]);
+
+        return $appointment->refresh();
+    }
+
+    public function recordRescheduledHistory(Appointment $appointment, Client|User $actor, array $oldValues): void
     {
         AppointmentHistory::query()->create([
             'appointment_id' => $appointment->id,
             'event' => AppointmentHistoryEventEnum::Rescheduled->value,
-            'actor_type' => $client->getMorphClass(),
-            'actor_id' => $client->id,
+            'actor_type' => $actor->getMorphClass(),
+            'actor_id' => $actor->id,
             'old_values' => $oldValues,
             'new_values' => [
                 'doctor_id' => $appointment->doctor_id,
                 'medical_area_id' => $appointment->medical_area_id,
+                'appointment_for' => $appointment->appointment_for,
                 'appointment_date' => $appointment->appointment_date->toDateString(),
                 'turn_number' => $appointment->turn_number,
                 'reason' => $appointment->reason,
@@ -110,13 +158,13 @@ class AppointmentRepository
         ]);
     }
 
-    public function recordCreatedHistory(Appointment $appointment, Client $client): void
+    public function recordCreatedHistory(Appointment $appointment, Client|User $actor): void
     {
         AppointmentHistory::query()->create([
             'appointment_id' => $appointment->id,
             'event' => AppointmentHistoryEventEnum::Created->value,
-            'actor_type' => $client->getMorphClass(),
-            'actor_id' => $client->id,
+            'actor_type' => $actor->getMorphClass(),
+            'actor_id' => $actor->id,
             'old_values' => null,
             'new_values' => [
                 'doctor_id' => $appointment->doctor_id,
@@ -129,11 +177,43 @@ class AppointmentRepository
         ]);
     }
 
+    public function recordStatusHistory(
+        Appointment $appointment,
+        User $actor,
+        string $event,
+        string $oldStatus,
+        ?string $note,
+    ): void {
+        AppointmentHistory::query()->create([
+            'appointment_id' => $appointment->id,
+            'event' => $event,
+            'actor_type' => $actor->getMorphClass(),
+            'actor_id' => $actor->id,
+            'old_values' => ['status' => $oldStatus],
+            'new_values' => array_filter([
+                'status' => $appointment->status,
+                'note' => $note,
+            ], fn ($value): bool => $value !== null),
+        ]);
+    }
+
     public function loadCreationRelations(Appointment $appointment): Appointment
     {
         return $appointment->load([
             'doctor.user:id,first_name,last_name',
             'medicalArea.translations:id,medical_area_id,locale,name',
+        ]);
+    }
+
+    public function loadStaffRelations(Appointment $appointment): Appointment
+    {
+        return $appointment->load([
+            'client:id,uuid,first_name,last_name,email,phone,document_number',
+            'doctor:id,uuid,user_id,picture,consulting_room',
+            'doctor.user:id,first_name,last_name',
+            'medicalArea:id,slug',
+            'medicalArea.translations:id,medical_area_id,locale,name',
+            'histories' => fn ($query) => $query->with('actor')->latest('created_at'),
         ]);
     }
 }

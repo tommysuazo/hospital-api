@@ -1,0 +1,107 @@
+<script setup>
+import { reactive } from 'vue'
+import { Head, Link, router } from '@inertiajs/vue3'
+import {
+  CalendarDays, CalendarPlus, ChevronRight, CircleCheck, Eye, Pencil, RotateCcw, Search, UserRound,
+} from '@lucide/vue'
+import StaffLayout from '../../../Layouts/StaffLayout.vue'
+import '../../../../css/staff-appointments.css'
+
+defineOptions({ layout: StaffLayout })
+
+const props = defineProps({
+  appointments: { type: Object, required: true },
+  doctors: { type: Array, default: () => [] },
+  medicalAreas: { type: Array, default: () => [] },
+  statusOptions: { type: Array, default: () => [] },
+  filters: { type: Object, default: () => ({}) },
+  status: { type: String, default: '' },
+})
+
+const form = reactive({
+  search: props.filters.search || '',
+  doctor: props.filters.doctor || '',
+  medical_area: props.filters.medical_area || '',
+  status: props.filters.status || '',
+  date_from: props.filters.date_from || '',
+  date_to: props.filters.date_to || '',
+})
+
+const statusLabels = Object.fromEntries(props.statusOptions.map((option) => [option.value, option.label]))
+
+function applyFilters(page = 1) {
+  router.get('/staff/appointments', { ...form, page }, {
+    preserveState: true,
+    preserveScroll: true,
+    replace: true,
+  })
+}
+
+function clearFilters() {
+  Object.keys(form).forEach((key) => { form[key] = '' })
+  applyFilters()
+}
+
+function formatDate(date) {
+  return new Intl.DateTimeFormat('es-DO', {
+    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${date}T12:00:00Z`))
+}
+</script>
+
+<template>
+  <Head title="Gestión de citas" />
+  <section class="staff-appointments">
+    <header class="staff-page-heading staff-page-heading--actions">
+      <div>
+        <nav><Link href="/staff">Administración</Link><b>/</b><strong>Citas</strong></nav>
+        <h1>Gestión de citas</h1>
+        <p>Consulta la agenda, reprograma turnos y actualiza el estado de cada visita.</p>
+      </div>
+      <Link href="/staff/appointments/create" class="staff-primary-action"><CalendarPlus :size="18" /> Nueva cita</Link>
+    </header>
+
+    <div v-if="status" class="staff-feedback staff-feedback--success"><CircleCheck :size="19" /><span>{{ status }}</span></div>
+
+    <form class="staff-appointment-filters" @submit.prevent="applyFilters()">
+      <label class="staff-filter-search"><span>Buscar</span><div><Search :size="16" /><input v-model="form.search" type="search" placeholder="Paciente, correo, documento o doctor" /></div></label>
+      <label><span>Estado</span><select v-model="form.status"><option value="">Todos</option><option v-for="option in statusOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select></label>
+      <label><span>Doctor</span><select v-model="form.doctor"><option value="">Todos</option><option v-for="doctor in doctors" :key="doctor.uuid" :value="doctor.uuid">{{ doctor.name }}</option></select></label>
+      <label><span>Área médica</span><select v-model="form.medical_area"><option value="">Todas</option><option v-for="area in medicalAreas" :key="area.slug" :value="area.slug">{{ area.name }}</option></select></label>
+      <label><span>Desde</span><input v-model="form.date_from" type="date" /></label>
+      <label><span>Hasta</span><input v-model="form.date_to" type="date" :min="form.date_from" /></label>
+      <div class="staff-appointment-filters__actions"><button type="submit"><Search :size="15" /> Aplicar</button><button type="button" @click="clearFilters"><RotateCcw :size="15" /> Limpiar</button></div>
+    </form>
+
+    <article class="staff-panel staff-appointment-list">
+      <header class="staff-panel__header">
+        <div><h2>Agenda registrada</h2><p>Resultados ordenados desde la fecha más reciente.</p></div>
+        <span><strong>{{ appointments.total }}</strong> {{ appointments.total === 1 ? 'cita' : 'citas' }}</span>
+      </header>
+
+      <div v-if="appointments.data.length" class="staff-table-wrap">
+        <table class="staff-table staff-appointments-table">
+          <thead><tr><th>Fecha y turno</th><th>Paciente</th><th>Doctor</th><th>Área</th><th>Estado</th><th aria-label="Acciones"></th></tr></thead>
+          <tbody>
+            <tr v-for="appointment in appointments.data" :key="appointment.uuid">
+              <td><strong>{{ formatDate(appointment.date) }}</strong><small>Turno #{{ appointment.turnNumber }}</small></td>
+              <td><div class="staff-person"><span><UserRound :size="16" /></span><div><strong>{{ appointment.client.name }}</strong><small>{{ appointment.client.document || appointment.client.email }}</small></div></div></td>
+              <td><strong>{{ appointment.doctor.name }}</strong><small v-if="appointment.doctor.room">Consultorio {{ appointment.doctor.room }}</small></td>
+              <td>{{ appointment.medicalArea.name }}</td>
+              <td><span class="staff-status" :class="`staff-status--${appointment.status}`">{{ statusLabels[appointment.status] }}</span></td>
+              <td><div class="staff-row-actions"><Link :href="`/staff/appointments/${appointment.uuid}`" title="Ver detalle"><Eye :size="16" /></Link><Link v-if="appointment.canManage" :href="`/staff/appointments/${appointment.uuid}/edit`" title="Reprogramar"><Pencil :size="15" /></Link></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div v-else class="staff-empty"><CalendarDays :size="28" /><strong>No encontramos citas</strong><p>Cambia los filtros o registra una nueva cita administrativa.</p></div>
+
+      <footer v-if="appointments.lastPage > 1" class="staff-pagination">
+        <button v-for="page in appointments.lastPage" :key="page" type="button" :class="{ active: page === appointments.currentPage }" @click="applyFilters(page)">{{ page }}</button>
+      </footer>
+    </article>
+
+    <Link href="/staff" class="staff-back-link">Volver al dashboard <ChevronRight :size="15" /></Link>
+  </section>
+</template>

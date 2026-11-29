@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Client;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 class ClientRepository
@@ -21,6 +22,25 @@ class ClientRepository
             ->whereKey($id)
             ->where('is_active', true)
             ->first();
+    }
+
+    public function findActiveByUuid(string $uuid): ?Client
+    {
+        return Client::query()
+            ->where('uuid', $uuid)
+            ->where('is_active', true)
+            ->first();
+    }
+
+    /** @return Collection<int, Client> */
+    public function getActiveAppointmentDirectory(): Collection
+    {
+        return Client::query()
+            ->select(['id', 'uuid', 'first_name', 'last_name', 'document_number', 'email', 'phone'])
+            ->where('is_active', true)
+            ->orderBy('first_name')
+            ->orderBy('last_name')
+            ->get();
     }
 
     public function create(array $data): Client
