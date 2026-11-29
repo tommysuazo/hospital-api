@@ -1,8 +1,10 @@
 <script setup>
 import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { todayInCenter } from '../../Utils/directoryUtils'
 
 const props = defineProps({
+  triggerId: { type: String, required: true },
   value: { type: String, default: '' },
   english: { type: Boolean, default: false },
 })
@@ -11,18 +13,20 @@ const emit = defineEmits(['change'])
 const open = ref(false)
 const root = ref(null)
 const trigger = ref(null)
+const today = ref(todayInCenter())
 
 function parseValue(value) {
   return value ? new Date(`${value}T12:00:00`) : null
 }
 
-const initialDate = parseValue(props.value) || new Date()
+const initialDate = parseValue(props.value) || today.value
 const displayedMonth = ref(new Date(initialDate.getFullYear(), initialDate.getMonth(), 1))
 const selectedDate = computed(() => parseValue(props.value))
+const todayKey = computed(() => toIso(today.value))
 const locale = computed(() => (props.english ? 'en-US' : 'es-DO'))
 const weekdays = computed(() => (props.english ? ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] : ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá']))
 const monthLabel = computed(() => displayedMonth.value.toLocaleDateString(locale.value, { month: 'long', year: 'numeric' }))
-const triggerLabel = computed(() => selectedDate.value?.toLocaleDateString(locale.value) || (props.english ? 'Availability' : 'Disponibilidad'))
+const triggerLabel = computed(() => selectedDate.value?.toLocaleDateString(locale.value) || (props.english ? 'Choose date' : 'Elegir fecha'))
 
 const days = computed(() => {
   const first = new Date(displayedMonth.value)
@@ -40,15 +44,25 @@ function toIso(date) {
 }
 
 function isSelected(date) {
-  return props.value === toIso(date)
+  return props.value === toIso(date) && !isPast(date)
 }
 
 function isToday(date) {
-  const today = new Date()
-  return date.toDateString() === today.toDateString()
+  return toIso(date) === todayKey.value
+}
+
+function isPast(date) {
+  return toIso(date) < todayKey.value
+}
+
+function toggleCalendar() {
+  if (!open.value) today.value = todayInCenter()
+  open.value = !open.value
 }
 
 function selectDate(date) {
+  if (isPast(date)) return
+
   emit('change', toIso(date))
   displayedMonth.value = new Date(date.getFullYear(), date.getMonth(), 1)
   open.value = false
@@ -73,8 +87,8 @@ function handleKeyDown(event) {
 }
 
 watch(() => props.value, (value) => {
-  const date = parseValue(value)
-  if (date) displayedMonth.value = new Date(date.getFullYear(), date.getMonth(), 1)
+  const date = parseValue(value) || today.value
+  displayedMonth.value = new Date(date.getFullYear(), date.getMonth(), 1)
 })
 
 onMounted(() => {
@@ -91,15 +105,17 @@ onBeforeUnmount(() => {
 <template>
   <div ref="root" class="date-picker">
     <button
+      :id="triggerId"
       ref="trigger"
       type="button"
       class="directory-field date-picker__trigger"
       aria-haspopup="dialog"
+      :aria-describedby="`${triggerId}-date`"
       :aria-expanded="open"
-      @click="open = !open"
+      @click="toggleCalendar"
     >
-      <CalendarDays :size="18" />
-      <span>{{ triggerLabel }}</span>
+      <CalendarDays :size="16" aria-hidden="true" />
+      <span :id="`${triggerId}-date`">{{ triggerLabel }}</span>
     </button>
 
     <Transition name="calendar-pop">
@@ -129,6 +145,7 @@ onBeforeUnmount(() => {
               }"
               :aria-label="day.toLocaleDateString(locale, { dateStyle: 'full' })"
               :aria-pressed="isSelected(day)"
+              :disabled="isPast(day)"
               @click="selectDate(day)"
             >
               {{ day.getDate() }}

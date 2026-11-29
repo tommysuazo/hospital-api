@@ -36,7 +36,7 @@ const localizedDoctors = computed(() => props.doctors.map((doctor, index) => ({
 })))
 
 const results = computed(() => [...localizedDoctors.value]
-  .filter((doctor) => matchesDoctor(doctor, appliedFilters.value))
+  .filter((doctor) => matchesDoctor(doctor, appliedFilters.value, today))
   .sort((doctorA, doctorB) => (sort.value === 'name'
     ? doctorA.name.localeCompare(doctorB.name, 'es')
     : nextDay(doctorA, today) - nextDay(doctorB, today))))

@@ -22,12 +22,15 @@ export function nextDay(doctor, today) {
   return 7
 }
 
-export function matchesDoctor(doctor, filters) {
+export function matchesDoctor(doctor, filters, today) {
   const text = normalize(`${doctor.name} ${doctor.medicalAreas.join(' ')}`)
   if (!text.includes(normalize(filters.search.trim()))) return false
   if (filters.medicalArea && !doctor.medicalAreas.includes(filters.medicalArea)) return false
-  if (filters.date && !isAvailableOnDate(doctor, new Date(`${filters.date}T12:00:00`))) return false
-  return true
+
+  if (!filters.date) return true
+
+  const date = new Date(`${filters.date}T12:00:00`)
+  return date >= today && isAvailableOnDate(doctor, date)
 }
 
 export function availabilityLabel(doctor, today, english) {

@@ -46,6 +46,17 @@ h4 {
   font-family: var(--font-heading);
 }
 
+.directory-title {
+  max-width: 56rem;
+  margin: 0 auto;
+  color: #1a2c4e;
+  font-size: clamp(1.875rem, 4.2vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  text-align: center;
+}
+
 .site-container {
   width: 100%;
   max-width: var(--container-width);

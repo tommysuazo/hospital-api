@@ -13,40 +13,51 @@ const text = (english, es, en) => (english ? en : es)
 </script>
 
 <template>
-  <form class="directory-filters" @submit.prevent="emit('search')">
+  <form class="directory-filters" role="search" @submit.prevent="emit('search')">
     <div class="directory-filters__row">
-      <label class="directory-field directory-field--search">
-        <Search :size="18" />
-        <input
-          :aria-label="text(english, 'Buscar doctor', 'Search doctors')"
-          :placeholder="text(english, 'Buscar por médico o área médica…', 'Search by doctor or medical area…')"
-          :value="filters.search"
-          @input="emit('update-filter', 'search', $event.target.value)"
+      <div class="directory-filter">
+        <label for="directory-doctor-search">{{ text(english, 'Médico o área médica', 'Doctor or medical area') }}</label>
+        <div class="directory-field directory-field--search">
+          <Search :size="16" aria-hidden="true" />
+          <input
+            id="directory-doctor-search"
+            type="search"
+            :placeholder="text(english, 'Ej. Ana Peña, Cardiología…', 'E.g. Ana Peña, Cardiology…')"
+            :value="filters.search"
+            @input="emit('update-filter', 'search', $event.target.value)"
+          />
+        </div>
+      </div>
+      <div class="directory-filter">
+        <label for="directory-medical-area">{{ text(english, 'Área médica', 'Medical area') }}</label>
+        <div class="directory-field directory-field--area">
+          <Stethoscope :size="16" aria-hidden="true" />
+          <select
+            id="directory-medical-area"
+            :value="filters.medicalArea"
+            @change="emit('update-filter', 'medicalArea', $event.target.value)"
+          >
+            <option value="">{{ text(english, 'Todas las áreas médicas', 'All medical areas') }}</option>
+            <option v-for="medicalArea in medicalAreas" :key="medicalArea" :value="medicalArea">{{ medicalArea }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="directory-filter">
+        <label for="directory-availability">{{ text(english, 'Disponibilidad', 'Availability') }}</label>
+        <DirectoryDatePicker
+          trigger-id="directory-availability"
+          :value="filters.date"
+          :english="english"
+          @change="emit('update-filter', 'date', $event)"
         />
-      </label>
-      <label class="directory-field">
-        <Stethoscope :size="18" />
-        <select
-          :aria-label="text(english, 'Área médica', 'Medical area')"
-          :value="filters.medicalArea"
-          @change="emit('update-filter', 'medicalArea', $event.target.value)"
-        >
-          <option value="">{{ text(english, 'Todas las áreas médicas', 'All medical areas') }}</option>
-          <option v-for="medicalArea in medicalAreas" :key="medicalArea" :value="medicalArea">{{ medicalArea }}</option>
-        </select>
-      </label>
-      <DirectoryDatePicker
-        :value="filters.date"
-        :english="english"
-        @change="emit('update-filter', 'date', $event)"
-      />
-      <button class="directory-search" type="submit" :aria-label="text(english, 'Buscar', 'Search')">
-        <Search :size="20" />
+      </div>
+      <button class="directory-search" type="submit">
+        <Search :size="16" aria-hidden="true" />{{ text(english, 'Buscar', 'Search') }}
       </button>
     </div>
     <div class="directory-filters__footer">
       <button type="button" class="directory-clear" @click="emit('clear')">
-        <RotateCcw :size="14" />{{ text(english, 'Limpiar filtros', 'Clear filters') }}
+        <RotateCcw :size="14" aria-hidden="true" />{{ text(english, 'Limpiar filtros', 'Clear filters') }}
       </button>
     </div>
   </form>

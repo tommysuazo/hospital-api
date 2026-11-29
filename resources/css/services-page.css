@@ -28,16 +28,6 @@
   text-align: center;
 }
 
-.services-directory__title {
-  max-width: 56rem;
-  margin: 0 auto;
-  color: var(--services-ink);
-  font-size: clamp(1.875rem, 4.2vw, 3rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.25;
-}
-
 .services-search {
   max-width: 48rem;
   margin: 2rem auto 0;

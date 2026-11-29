@@ -67,7 +67,7 @@ function servicesCountLabel(count) {
   <div class="services-page">
     <section class="services-directory" aria-labelledby="services-page-title">
       <header class="services-directory__header">
-        <h1 id="services-page-title" class="services-directory__title">
+        <h1 id="services-page-title" class="directory-title">
           {{ t.servicesPage.title }}
         </h1>
 
