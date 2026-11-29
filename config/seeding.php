@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'doctor_count' => env('DOCTOR_SEED_COUNT', 10),
+    'doctor_count' => env('DOCTOR_SEED_COUNT', 40),
 
     'super_admin' => [
         'first_name' => env('SUPER_ADMIN_FIRST_NAME'),

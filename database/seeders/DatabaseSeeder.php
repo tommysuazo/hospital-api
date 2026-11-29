@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             ClientSeeder::class,
             MedicalAreaSeeder::class,
             DoctorSeeder::class,
+            AppointmentSeeder::class,
             MedicalServiceSeeder::class,
         ]);
     }

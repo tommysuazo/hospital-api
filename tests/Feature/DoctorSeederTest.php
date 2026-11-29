@@ -11,6 +11,7 @@ use Database\Seeders\DoctorSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class DoctorSeederTest extends TestCase
@@ -53,6 +54,8 @@ class DoctorSeederTest extends TestCase
             ->each(function (Doctor $doctor): void {
                 $this->assertNotNull($doctor->user);
                 $this->assertTrue($doctor->user->is_active);
+                $this->assertTrue($doctor->user->hasRole('doctor'));
+                $this->assertTrue(Hash::check('password', $doctor->user->password));
                 $this->assertCount(2, $doctor->translations);
                 $this->assertNotEmpty($doctor->medicalAreas);
                 $titles = $doctor->translations->pluck('title', 'locale');
@@ -67,16 +70,16 @@ class DoctorSeederTest extends TestCase
             });
     }
 
-    public function test_each_run_creates_the_configured_number_of_doctors(): void
+    public function test_seeder_does_not_duplicate_doctors_on_a_second_run(): void
     {
         $this->seed(DoctorSeeder::class);
         $this->seed(DoctorSeeder::class);
 
-        $this->assertDatabaseCount('users', 8);
-        $this->assertDatabaseCount('doctors', 8);
-        $this->assertSame(8, Doctor::query()->distinct('user_id')->count('user_id'));
-        $this->assertDatabaseCount('doctor_translations', 16);
-        $this->assertDatabaseCount('doctor_unavailabilities', 8);
+        $this->assertDatabaseCount('users', 4);
+        $this->assertDatabaseCount('doctors', 4);
+        $this->assertSame(4, Doctor::query()->distinct('user_id')->count('user_id'));
+        $this->assertDatabaseCount('doctor_translations', 8);
+        $this->assertDatabaseCount('doctor_unavailabilities', 4);
         $this->assertDatabaseCount('appointments', 0);
     }
 

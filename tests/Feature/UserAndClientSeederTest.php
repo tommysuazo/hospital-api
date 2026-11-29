@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Appointment;
 use App\Models\Client;
 use App\Models\User;
 use Database\Seeders\ClientSeeder;
@@ -55,18 +56,28 @@ class UserAndClientSeederTest extends TestCase
         $this->assertTrue(Schema::hasColumn('clients', 'email_verified_at'));
     }
 
-    public function test_client_seeder_creates_a_client_ready_to_log_in(): void
+    public function test_user_seeder_creates_staff_with_distinct_roles(): void
+    {
+        $this->seed(UserSeeder::class);
+
+        foreach (['administrator', 'receptionist', 'laboratory', 'records-manager', 'viewer'] as $role) {
+            $user = User::query()->where('email', "{$role}@example.test")->firstOrFail();
+            $this->assertTrue($user->is_active);
+            $this->assertTrue(Hash::check('password', $user->password));
+            $this->assertSame([$role], $user->getRoleNames()->all());
+        }
+    }
+
+    public function test_client_seeder_creates_ten_clients_ready_to_log_in(): void
     {
         $this->seed(ClientSeeder::class);
 
-        $client = Client::query()
-            ->where('email', 'tommysuazoxd@gmail.com')
-            ->firstOrFail();
+        $this->assertDatabaseCount('clients', 10);
+        $this->assertEqualsCanonicalizing(ClientSeeder::emails(), Client::query()->pluck('email')->all());
+        $client = Client::query()->where('email', 'client1@example.test')->firstOrFail();
 
-        $this->assertSame('Tommy', $client->first_name);
-        $this->assertSame('Suazo', $client->last_name);
-        $this->assertSame('male', $client->gender);
-        $this->assertSame('8096531356', $client->phone);
+        $this->assertSame('Cliente', $client->first_name);
+        $this->assertSame('1', $client->last_name);
         $this->assertNotEmpty($client->uuid);
         $this->assertNotEmpty($client->document_type);
         $this->assertNotEmpty($client->document_number);
@@ -75,19 +86,25 @@ class UserAndClientSeederTest extends TestCase
         $this->assertNotNull($client->email_verified_at);
         $this->assertTrue(Hash::check('password', $client->password));
         $this->assertTrue(Auth::guard('client')->attempt([
-            'email' => 'tommysuazoxd@gmail.com',
+            'email' => 'client1@example.test',
             'password' => 'password',
         ]));
     }
 
     public function test_seeders_are_idempotent(): void
     {
+        $legacy = Client::factory()->create(['email' => 'tommysuazoxd@gmail.com']);
+        $appointment = Appointment::factory()->for($legacy)->create();
+
         $this->seed(UserSeeder::class);
         $this->seed(ClientSeeder::class);
         $this->seed(UserSeeder::class);
         $this->seed(ClientSeeder::class);
 
-        $this->assertSame(1, User::query()->where('email', 'tommysuazoxd@gmail.com')->count());
-        $this->assertSame(1, Client::query()->where('email', 'tommysuazoxd@gmail.com')->count());
+        $this->assertDatabaseCount('users', 6);
+        $this->assertTrue(User::query()->where('email', 'tommysuazoxd@gmail.com')->firstOrFail()->hasRole('super-admin'));
+        $this->assertSame(10, Client::query()->count());
+        $this->assertSoftDeleted($legacy);
+        $this->assertSame($legacy->id, $appointment->refresh()->client->id);
     }
 }

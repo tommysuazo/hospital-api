@@ -4,37 +4,40 @@ namespace Database\Seeders;
 
 use App\Models\Client;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class ClientSeeder extends Seeder
 {
-    private const EMAIL = 'tommysuazoxd@gmail.com';
+    private const LEGACY_EMAIL = 'tommysuazoxd@gmail.com';
+
+    /** @return list<string> */
+    public static function emails(): array
+    {
+        return array_map(fn (int $number): string => "client{$number}@example.test", range(1, 10));
+    }
 
     public function run(): void
     {
-        $client = Client::withTrashed()
-            ->where('email', self::EMAIL)
-            ->first();
+        DB::transaction(function (): void {
+            Client::query()->where('email', self::LEGACY_EMAIL)->delete();
 
-        $data = [
-            'first_name' => 'Tommy',
-            'last_name' => 'Suazo',
-            'gender' => 'male',
-            'phone' => '8096531356',
-            'email' => self::EMAIL,
-            'password' => 'password',
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ];
+            foreach (self::emails() as $index => $email) {
+                $client = Client::withTrashed()->where('email', $email)->first();
+                $data = [
+                    'first_name' => 'Cliente',
+                    'last_name' => (string) ($index + 1),
+                    'email' => $email,
+                    'password' => 'password',
+                    'is_active' => true,
+                    'email_verified_at' => $client?->email_verified_at ?? now(),
+                ];
 
-        if ($client === null) {
-            Client::factory()->create($data);
-
-            return;
-        }
-
-        $client->forceFill([
-            ...$data,
-            'deleted_at' => null,
-        ])->save();
+                if ($client === null) {
+                    Client::factory()->create($data);
+                } else {
+                    $client->forceFill([...$data, 'deleted_at' => null])->save();
+                }
+            }
+        });
     }
 }
