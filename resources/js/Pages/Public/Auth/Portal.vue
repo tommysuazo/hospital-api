@@ -2,21 +2,26 @@
 import { computed, ref, watch } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import { Eye, EyeOff, LockKeyhole, ShieldCheck, Stethoscope, UserRound } from '@lucide/vue'
+import DatePicker from '../../../Components/DatePicker.vue'
 import { useLanguage } from '../../../Composables/useLanguage'
 import heroImage from '../../../Assets/images/hero.jpg'
 import PublicLayout from '../../../Layouts/PublicLayout.vue'
+import { todayInCenter, toIsoDate } from '../../../Utils/directoryUtils'
 import '../../../../css/auth-page.css'
 
 defineOptions({ layout: PublicLayout })
 const props = defineProps({ mode: { type: String, default: 'login' }, status: { type: String, default: '' } })
-const { t } = useLanguage()
+const { t, language } = useLanguage()
 const showPassword = ref(false)
 const showConfirmation = ref(false)
 const loginRole = ref('client')
 const form = useForm({
   access_type: 'client', first_name: '', last_name: '', document_type: 'id_card', document_number: '',
-  birth_date: '', gender: '', email: '', phone: '', password: '', password_confirmation: '', remember: false, terms: false,
+  birth_date: '', gender: 'male', email: '', phone: '', password: '', password_confirmation: '', remember: false, terms: false,
 })
+const yesterday = todayInCenter()
+yesterday.setDate(yesterday.getDate() - 1)
+const latestBirthDate = toIsoDate(yesterday)
 const isRegister = computed(() => props.mode === 'register')
 const isStaffLogin = computed(() => !isRegister.value && loginRole.value === 'staff')
 const content = computed(() => {
@@ -26,7 +31,13 @@ const content = computed(() => {
 })
 watch(() => props.mode, () => { form.clearErrors(); showPassword.value = false; showConfirmation.value = false; selectLoginRole('client') })
 function selectLoginRole(role) { loginRole.value = role; form.access_type = role; form.clearErrors() }
+
 function submitForm() {
+  if (isRegister.value && !form.birth_date) {
+    form.setError('birth_date', t.value.auth.invalidBirthDate)
+    return
+  }
+
   form.post(isRegister.value ? '/register' : '/login', {
     preserveScroll: true,
     onFinish: () => form.reset('password', 'password_confirmation'),
@@ -60,12 +71,28 @@ function submitForm() {
               <label class="auth-field"><span>{{ t.auth.firstName }}</span><input v-model.trim="form.first_name" name="first_name" type="text" autocomplete="given-name" required /><small v-if="form.errors.first_name" class="auth-field__error">{{ form.errors.first_name }}</small></label>
               <label class="auth-field"><span>{{ t.auth.lastName }}</span><input v-model.trim="form.last_name" name="last_name" type="text" autocomplete="family-name" required /><small v-if="form.errors.last_name" class="auth-field__error">{{ form.errors.last_name }}</small></label>
             </div>
-            <div class="auth-form__row">
+            <div class="auth-form__row auth-form__row--document">
               <label class="auth-field"><span>{{ t.auth.documentType }}</span><select v-model="form.document_type" name="document_type" required><option value="id_card">{{ t.auth.idCard }}</option><option value="passport">{{ t.auth.passport }}</option></select></label>
               <label class="auth-field"><span>{{ t.auth.documentNumber }}</span><input v-model.trim="form.document_number" name="document_number" type="text" required /><small v-if="form.errors.document_number" class="auth-field__error">{{ form.errors.document_number }}</small></label>
             </div>
-            <div class="auth-form__row">
-              <label class="auth-field"><span>{{ t.auth.birthDate }}</span><input v-model="form.birth_date" name="birth_date" type="date" required /><small v-if="form.errors.birth_date" class="auth-field__error">{{ form.errors.birth_date }}</small></label>
+            <div class="auth-form__row auth-form__row--personal">
+              <div class="auth-field auth-birth-date">
+                <label for="birth-date">{{ t.auth.birthDate }}</label>
+                <DatePicker
+                  trigger-id="birth-date"
+                  input-autocomplete="bday"
+                  minimum-date="0001-01-01"
+                  :maximum-date="latestBirthDate"
+                  :english="language === 'en'"
+                  :error-id="form.errors.birth_date ? 'birth-date-error' : ''"
+                  :value="form.birth_date"
+                  editable
+                  allow-past
+                  required
+                  @change="form.birth_date = $event; form.clearErrors('birth_date')"
+                />
+                <small v-if="form.errors.birth_date" id="birth-date-error" class="auth-field__error" role="alert">{{ form.errors.birth_date }}</small>
+              </div>
               <label class="auth-field"><span>{{ t.auth.gender }}</span><select v-model="form.gender" name="gender" required><option disabled value="">{{ t.auth.selectOption }}</option><option value="female">{{ t.auth.female }}</option><option value="male">{{ t.auth.male }}</option><option value="other">{{ t.auth.other }}</option></select><small v-if="form.errors.gender" class="auth-field__error">{{ form.errors.gender }}</small></label>
             </div>
           </template>

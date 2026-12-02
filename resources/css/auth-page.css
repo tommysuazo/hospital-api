@@ -212,6 +212,13 @@
   gap: 1rem;
 }
 
+.auth-form__row--document {
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 0.75rem;
+}
+
+.auth-form__row--personal { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+
 .auth-field {
   display: flex;
   flex-direction: column;
@@ -222,7 +229,7 @@
 }
 
 .auth-field input,
-.auth-field select {
+.auth-field > select {
   width: 100%;
   min-height: 48px;
   padding: 0.78rem 0.95rem;
@@ -236,7 +243,13 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
-.auth-field select {
+.auth-form__row--document select { padding-inline-end: 2rem; }
+
+.auth-birth-date { --date-picker-panel-inset: 0 auto; }
+.auth-birth-date .date-picker__input { padding-inline-end: 2.75rem; }
+.auth-birth-date .calendar { max-width: calc(100vw - 5rem); }
+
+.auth-field > select {
   appearance: none;
   background-image: linear-gradient(45deg, transparent 50%, #748096 50%), linear-gradient(135deg, #748096 50%, transparent 50%);
   background-position: calc(100% - 18px) 20px, calc(100% - 13px) 20px;
@@ -249,7 +262,7 @@
 }
 
 .auth-field input:focus,
-.auth-field select:focus {
+.auth-field > select:focus {
   border-color: var(--color-accent);
   background: var(--color-white);
   box-shadow: 0 0 0 4px rgba(43, 174, 120, 0.11);
@@ -503,5 +516,9 @@
   .auth-visual__content p { display: none; }
   .auth-panel { padding: 2.25rem 1.35rem 2rem; }
   .auth-panel__heading { margin-bottom: 1.7rem; }
-  .auth-form__row { grid-template-columns: 1fr; }
+  .auth-form__row:not(.auth-form__row--document) { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 360px) {
+  .auth-form__row--document { grid-template-columns: 1fr; }
 }

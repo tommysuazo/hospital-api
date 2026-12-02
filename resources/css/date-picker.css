@@ -17,6 +17,27 @@
 
 .date-picker__trigger svg { flex-shrink: 0; }
 
+.date-picker__editable { position: relative; }
+
+.date-picker__toggle {
+  position: absolute;
+  inset-inline-end: 0.35rem;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--color-primary);
+  background: transparent;
+  transform: translateY(-50%);
+}
+
+.date-picker__toggle:enabled { cursor: pointer; }
+.date-picker__toggle:hover:enabled { background: var(--directory-mint, #e8f7ef); }
+
 .date-picker__panel {
   position: absolute;
   top: calc(100% + 0.5rem);
@@ -51,6 +72,22 @@
   text-transform: capitalize;
 }
 
+.calendar__caption--select { grid-template-columns: minmax(0, 1fr) minmax(0, 0.65fr); }
+
+.calendar__caption select {
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-primary);
+  background: var(--directory-field, #f8fafc);
+  font: inherit;
+  font-size: 0.85rem;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
 .calendar__caption button {
   display: grid;
   place-items: center;
@@ -69,7 +106,7 @@
 .calendar__weekdays,
 .calendar__days {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
 .calendar__weekdays span {
@@ -81,7 +118,7 @@
 }
 
 .calendar__days button {
-  width: 34px;
+  width: min(34px, 100%);
   height: 34px;
   margin: 0.15rem auto;
   padding: 0;
