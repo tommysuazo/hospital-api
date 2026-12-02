@@ -16,17 +16,22 @@
 .staff-appointment-filters label,
 .staff-field { display: flex; min-width: 0; flex-direction: column; gap: .35rem; }
 .staff-appointment-filters label > span,
-.staff-field > span { color: #69758a; font-size: .75rem; font-weight: 750; }
+.staff-field > span,
+.staff-field > label { color: #69758a; font-size: .75rem; font-weight: 750; }
+.staff-field .staff-date-trigger,
 .staff-appointment-filters input,
 .staff-appointment-filters select,
 .staff-field input,
 .staff-field select,
 .staff-field textarea { width: 100%; min-height: 42px; padding: .65rem .72rem; border: 1px solid #dce3eb; border-radius: 9px; outline: none; color: #3b495e; background: white; font: inherit; font-size: .75rem; box-sizing: border-box; transition: border-color .2s, box-shadow .2s; }
+.staff-field .staff-date-trigger:focus-visible,
 .staff-appointment-filters input:focus,
 .staff-appointment-filters select:focus,
 .staff-field input:focus,
 .staff-field select:focus,
 .staff-field textarea:focus { border-color: #6485b9; box-shadow: 0 0 0 3px rgba(39, 68, 129, .08); }
+.staff-field .staff-date-trigger:disabled { color: #a5adb9; background: #f1f3f6; cursor: not-allowed; }
+.staff-field--date { --date-picker-panel-inset: 0 auto; }
 .staff-filter-search > div { position: relative; }
 .staff-filter-search > div svg { position: absolute; top: 50%; left: .72rem; color: #8c96a5; transform: translateY(-50%); }
 .staff-filter-search input { padding-left: 2.15rem; }
@@ -131,6 +136,7 @@
 @media (max-width: 1280px) {
   .staff-appointment-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .staff-filter-search { grid-column: span 2; }
+  .staff-date-filter--end { --date-picker-panel-inset: 0 auto; }
 }
 
 @media (max-width: 900px) {

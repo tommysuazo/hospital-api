@@ -1,6 +1,6 @@
 <script setup>
 import { RotateCcw, Search, Stethoscope } from '@lucide/vue'
-import DirectoryDatePicker from './DirectoryDatePicker.vue'
+import DatePicker from '../DatePicker.vue'
 
 defineProps({
   filters: { type: Object, required: true },
@@ -44,10 +44,12 @@ const text = (english, es, en) => (english ? en : es)
       </div>
       <div class="directory-filter">
         <label for="directory-availability">{{ text(english, 'Disponibilidad', 'Availability') }}</label>
-        <DirectoryDatePicker
+        <DatePicker
           trigger-id="directory-availability"
+          trigger-class="directory-field"
           :value="filters.date"
           :english="english"
+          clearable
           @change="emit('update-filter', 'date', $event)"
         />
       </div>

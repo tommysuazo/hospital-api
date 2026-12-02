@@ -9,8 +9,10 @@
 .appointment-history__new { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: 0 1rem; border-radius: 10px; color: white; background: var(--color-accent); box-shadow: 0 8px 18px rgba(43,174,120,.22); font-size: .76rem; font-weight: 750; text-decoration: none; }
 .appointment-filters { display: grid; grid-template-columns: repeat(3,minmax(150px,1fr)) auto; align-items: end; gap: .85rem; padding: 1.15rem; border: 1px solid #e2e7ef; border-radius: 16px; background: white; box-shadow: 0 5px 18px rgba(28,51,100,.035); }
 .appointment-filters label { display: flex; flex-direction: column; gap: .4rem; color: #4a586d; font-size: .7rem; font-weight: 700; }
-.appointment-filters input,.appointment-filters select { height: 42px; padding: 0 .75rem; border: 1px solid #dfe5ed; border-radius: 10px; outline: 0; color: #35445b; background: #f8fafc; font: inherit; font-size: .75rem; }
-.appointment-filters input:focus,.appointment-filters select:focus { border-color: rgba(43,174,120,.7); background: white; box-shadow: 0 0 0 4px rgba(43,174,120,.08); }
+.appointment-date-filter { display: flex; min-width: 0; flex-direction: column; gap: .4rem; --date-picker-panel-inset: 0 auto; }
+.appointment-date-filter > label { font-size: .75rem; }
+.appointment-filters .appointment-filter__date-trigger,.appointment-filters select { height: 42px; padding: 0 .75rem; border: 1px solid #dfe5ed; border-radius: 10px; outline: 0; color: #35445b; background: #f8fafc; font: inherit; font-size: .75rem; }
+.appointment-filters .appointment-filter__date-trigger:focus-visible,.appointment-filters select:focus { border-color: rgba(43,174,120,.7); background: white; box-shadow: 0 0 0 4px rgba(43,174,120,.08); }
 .appointment-filters__actions { display: flex; gap: .45rem; }
 .appointment-filters__actions button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 42px; padding: 0 .85rem; border: 0; border-radius: 9px; color: white; background: var(--color-primary); font-size: .72rem; font-weight: 700; cursor: pointer; }
 .appointment-filters__actions .appointment-filters__clear { border: 1px solid #dfe5ed; color: #657186; background: white; }

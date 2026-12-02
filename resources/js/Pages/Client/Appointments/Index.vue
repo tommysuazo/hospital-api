@@ -2,6 +2,8 @@
 import { reactive } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import { CalendarDays, CalendarPlus, CircleCheck, MapPin, Pencil, RotateCcw, Search, Stethoscope, UserRound } from '@lucide/vue'
+import DatePicker from '../../../Components/DatePicker.vue'
+import { useLanguage } from '../../../Composables/useLanguage'
 import ClientPortalLayout from '../../../Layouts/ClientPortalLayout.vue'
 import '../../../../css/appointment-history.css'
 
@@ -15,6 +17,7 @@ const props = defineProps({
   status: { type: String, default: '' },
 })
 
+const { language } = useLanguage()
 const form = reactive({
   date: props.filters.date || '',
   doctor: props.filters.doctor || '',
@@ -59,7 +62,18 @@ function formatDate(date) {
     </div>
 
     <form class="appointment-filters" @submit.prevent="applyFilters()">
-      <label><span>Fecha</span><input v-model="form.date" type="date" /></label>
+      <div class="appointment-date-filter">
+        <label for="appointment-filter-date">Fecha</label>
+        <DatePicker
+          trigger-id="appointment-filter-date"
+          trigger-class="appointment-filter__date-trigger"
+          :value="form.date"
+          :english="language === 'en'"
+          allow-past
+          clearable
+          @change="form.date = $event"
+        />
+      </div>
       <label><span>Doctor</span><select v-model="form.doctor"><option value="">Todos los doctores</option><option v-for="doctor in doctors" :key="doctor.uuid" :value="doctor.uuid">{{ doctor.name }}</option></select></label>
       <label><span>Estado</span><select v-model="form.status"><option value="">Todos los estados</option><option v-for="option in statusOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select></label>
       <div class="appointment-filters__actions"><button type="submit"><Search :size="16" /> Filtrar</button><button type="button" class="appointment-filters__clear" @click="clearFilters"><RotateCcw :size="15" /> Limpiar</button></div>

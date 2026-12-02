@@ -39,21 +39,26 @@
 .appointment-step__header p { margin: 0.2rem 0 0; color: #8a94a3; font-size: 0.72rem; }
 
 .appointment-field { position: relative; display: flex; flex-direction: column; gap: 0.42rem; }
-.appointment-field > span:first-child { color: #4a586d; font-size: 0.74rem; font-weight: 700; }
+.appointment-field > span:first-child,
+.appointment-field--date > label { color: #4a586d; font-size: 0.74rem; font-weight: 700; }
 .appointment-field > span:first-child small { margin-left: 0.3rem; color: #9ca4af; font-size: 0.63rem; font-weight: 500; }
 .appointment-field select,
 .appointment-field input,
-.appointment-field textarea { width: 100%; border: 1px solid #dfe5ed; border-radius: 10px; outline: 0; color: #35445b; background: #f8fafc; font: inherit; font-size: 0.8rem; transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; }
+.appointment-field textarea,
+.appointment-field button.appointment-field__date-trigger { width: 100%; border: 1px solid #dfe5ed; border-radius: 10px; outline: 0; color: #35445b; background: #f8fafc; font: inherit; font-size: 0.8rem; transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; }
 .appointment-field select,
-.appointment-field input { height: 44px; padding: 0 0.85rem; }
+.appointment-field input,
+.appointment-field__date-trigger { height: 44px; padding: 0 0.85rem; }
 .appointment-field textarea { min-height: 110px; padding: 0.8rem; resize: vertical; line-height: 1.55; }
 .appointment-field select:focus,
 .appointment-field input:focus,
-.appointment-field textarea:focus { border-color: rgba(43, 174, 120, 0.7); background: white; box-shadow: 0 0 0 4px rgba(43, 174, 120, 0.08); }
-.appointment-field input:disabled { color: #a5adb9; background: #f1f3f6; cursor: not-allowed; }
-.appointment-field__control { position: relative; display: flex; align-items: center; }
-.appointment-field__control svg { position: absolute; left: 0.85rem; z-index: 1; color: #788599; pointer-events: none; }
-.appointment-field__control input { padding-left: 2.6rem; }
+.appointment-field textarea:focus,
+.appointment-field .appointment-field__date-trigger:focus-visible { border-color: rgba(43, 174, 120, 0.7); background: white; box-shadow: 0 0 0 4px rgba(43, 174, 120, 0.08); }
+.appointment-field input:disabled,
+.appointment-field button.appointment-field__date-trigger:disabled { color: #a5adb9; background: #f1f3f6; cursor: not-allowed; }
+.appointment-field--date { --date-picker-panel-inset: 0 auto; }
+.appointment-field button.appointment-field__date-trigger { gap: 0.7rem; }
+.appointment-field__date-trigger svg { color: #788599; }
 .appointment-field__error { display: block; color: #b53f4d; font-size: 0.68rem; }
 .appointment-field__counter { position: absolute; right: 0.7rem; bottom: 0.55rem; color: #a1a9b5; font-size: 0.62rem; }
 .appointment-field--reason { margin-top: 1rem; }

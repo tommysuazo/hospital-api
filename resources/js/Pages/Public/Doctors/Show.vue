@@ -4,15 +4,15 @@ import { Head, Link } from '@inertiajs/vue3'
 import {
   ArrowLeft,
   CalendarDays,
-  ChevronLeft,
   ChevronRight,
   DoorClosed,
   Phone,
   Stethoscope,
 } from '@lucide/vue'
+import DatePicker from '../../../Components/DatePicker.vue'
 import { useLanguage } from '../../../Composables/useLanguage'
 import { resolveDoctorPhoto } from '../../../Data/doctorPhotos'
-import { isAvailableOnDate, todayInCenter } from '../../../Utils/directoryUtils'
+import { isAvailableOnDate, todayInCenter, toIsoDate } from '../../../Utils/directoryUtils'
 import PublicLayout from '../../../Layouts/PublicLayout.vue'
 import '../../../../css/doctor-profile.css'
 
@@ -26,8 +26,9 @@ const props = defineProps({
 
 const { language } = useLanguage()
 const today = todayInCenter()
-const monthOffset = ref(0)
-const selectedDate = ref(null)
+const minimumDate = toIsoDate(today)
+const maximumDate = toIsoDate(new Date(today.getFullYear(), today.getMonth() + 10, 0))
+const selectedDate = ref('')
 
 const doctor = computed(() => ({
   ...props.doctor,
@@ -48,8 +49,6 @@ const copy = computed(() => english.value ? {
   availability: 'Upcoming availability',
   nextConsultation: 'Next consultation',
   availabilityDescription: 'Available consultation dates are highlighted. Explore the upcoming months and choose the day that works best for you.',
-  previous: 'Previous months',
-  next: 'Next months',
   available: 'Available',
   unavailable: 'Unavailable',
   selected: 'Selected date',
@@ -57,7 +56,6 @@ const copy = computed(() => english.value ? {
   selectPrompt: 'Select an available date to request your appointment.',
   notFound: 'Specialist not found',
   notFoundDescription: 'The requested profile is not available.',
-  weekdays: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
 } : {
   back: 'Volver a especialistas',
   about: 'Sobre el doctor',
@@ -66,8 +64,6 @@ const copy = computed(() => english.value ? {
   availability: 'Próxima disponibilidad',
   nextConsultation: 'Próxima consulta',
   availabilityDescription: 'Las fechas de consulta disponibles están resaltadas. Explora los próximos meses y elige el día que más te convenga.',
-  previous: 'Meses anteriores',
-  next: 'Próximos meses',
   available: 'Disponible',
   unavailable: 'No disponible',
   selected: 'Fecha seleccionada',
@@ -75,24 +71,7 @@ const copy = computed(() => english.value ? {
   selectPrompt: 'Selecciona una fecha disponible para solicitar tu cita.',
   notFound: 'Especialista no encontrado',
   notFoundDescription: 'El perfil solicitado no está disponible.',
-  weekdays: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
 })
-
-const months = computed(() => Array.from({ length: 1 }, () => {
-  const date = new Date(today.getFullYear(), today.getMonth() + monthOffset.value, 1)
-  const totalDays = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
-  const leadingDays = date.getDay()
-  const days = [
-    ...Array.from({ length: leadingDays }, () => null),
-    ...Array.from({ length: totalDays }, (_, dayIndex) => new Date(date.getFullYear(), date.getMonth(), dayIndex + 1, 12)),
-  ]
-
-  return {
-    key: `${date.getFullYear()}-${date.getMonth()}`,
-    label: date.toLocaleDateString(locale.value, { month: 'long', year: 'numeric' }),
-    days,
-  }
-}))
 
 const nextAvailableDate = computed(() => {
   if (!doctor.value) return null
@@ -112,7 +91,7 @@ const nextConsultationLabel = computed(() => nextAvailableDate.value?.toLocaleDa
   month: 'long',
 }))
 
-const selectedLabel = computed(() => selectedDate.value?.toLocaleDateString(locale.value, {
+const selectedLabel = computed(() => selectedDate.value && new Date(`${selectedDate.value}T12:00:00`).toLocaleDateString(locale.value, {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
@@ -127,34 +106,12 @@ const appointmentUrl = computed(() => {
   return `https://wa.me/18095562555?text=${encodeURIComponent(message)}`
 })
 
-function toIso(date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-}
-
-function isAvailable(date) {
-  return date >= today && doctor.value && isAvailableOnDate(doctor.value, date)
-}
-
-function isToday(date) {
-  return date.toDateString() === today.toDateString()
-}
-
-function isSelected(date) {
-  return selectedDate.value?.toDateString() === date.toDateString()
-}
-
-function selectDate(date) {
-  if (isAvailable(date)) selectedDate.value = date
-}
-
-function changeMonths(direction) {
-  monthOffset.value = Math.min(9, Math.max(0, monthOffset.value + direction))
-  selectedDate.value = null
+function isConsultationDate(date) {
+  return isAvailableOnDate(doctor.value, new Date(`${date}T12:00:00`))
 }
 
 watch(() => props.doctor.uuid, () => {
-  monthOffset.value = 0
-  selectedDate.value = null
+  selectedDate.value = ''
 })
 </script>
 
@@ -201,10 +158,6 @@ watch(() => props.doctor.uuid, () => {
                 </div>
                 <p>{{ copy.availabilityDescription }}</p>
               </div>
-              <div class="availability-section__navigation">
-                <button type="button" :disabled="monthOffset === 0" :aria-label="copy.previous" @click="changeMonths(-1)"><ChevronLeft :size="19" /></button>
-                <button type="button" :disabled="monthOffset === 9" :aria-label="copy.next" @click="changeMonths(1)"><ChevronRight :size="19" /></button>
-              </div>
             </div>
 
             <div class="availability-legend">
@@ -212,33 +165,19 @@ watch(() => props.doctor.uuid, () => {
               <span><i class="availability-legend__dot"></i>{{ copy.unavailable }}</span>
             </div>
 
-            <div class="profile-calendars">
-              <article v-for="month in months" :key="month.key" class="profile-calendar">
-                <h3>{{ month.label }}</h3>
-                <div class="profile-calendar__weekdays" aria-hidden="true">
-                  <span v-for="weekday in copy.weekdays" :key="weekday">{{ weekday }}</span>
-                </div>
-                <div class="profile-calendar__days">
-                  <span v-for="(day, index) in month.days" :key="day ? toIso(day) : `blank-${index}`" class="profile-calendar__cell">
-                    <button
-                      v-if="day"
-                      type="button"
-                      :disabled="!isAvailable(day)"
-                      :class="{
-                        'profile-calendar__day--available': isAvailable(day),
-                        'profile-calendar__day--today': isToday(day),
-                        'profile-calendar__day--selected': isSelected(day),
-                      }"
-                      :aria-label="day.toLocaleDateString(locale, { dateStyle: 'full' })"
-                      :aria-pressed="isSelected(day)"
-                      @click="selectDate(day)"
-                    >
-                      {{ day.getDate() }}
-                    </button>
-                  </span>
-                </div>
-              </article>
-            </div>
+            <DatePicker
+              :key="doctor.uuid"
+              class="profile-calendar"
+              trigger-id="doctor-availability-calendar"
+              :value="selectedDate"
+              :minimum-date="minimumDate"
+              :maximum-date="maximumDate"
+              :is-date-available="isConsultationDate"
+              :english="english"
+              inline
+              @change="selectedDate = $event"
+              @month-change="selectedDate = ''"
+            />
 
             <div class="availability-selection" :class="{ 'availability-selection--active': selectedDate }">
               <div>

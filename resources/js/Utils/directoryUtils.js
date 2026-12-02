@@ -13,6 +13,10 @@ export function todayInCenter() {
   return new Date(`${day}T12:00:00`)
 }
 
+export function toIsoDate(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
 export function nextDay(doctor, today) {
   for (let offset = 0; offset < 7; offset += 1) {
     const day = new Date(today)

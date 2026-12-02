@@ -2,7 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import { CalendarDays, CircleAlert, Clock3, MapPin, Save, Stethoscope, UserRound } from '@lucide/vue'
+import DatePicker from '../../../Components/DatePicker.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
+import { consultationDateStatus } from '../../../Utils/appointmentDates'
 import '../../../../css/staff-appointments.css'
 
 defineOptions({ layout: StaffLayout })
@@ -27,8 +29,13 @@ const form = useForm(editing.value ? { appointment_date: props.appointment.date 
 })
 const areaFilter = ref('')
 
-const jsDays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
 const dayLabels = { monday: 'lunes', tuesday: 'martes', wednesday: 'miércoles', thursday: 'jueves', friday: 'viernes', saturday: 'sábado', sunday: 'domingo' }
+const dateMessages = {
+  past: 'La fecha no puede estar en el pasado.',
+  'no-schedule': 'El doctor no consulta ese día.',
+  absence: 'El doctor tiene una ausencia registrada en esa fecha.',
+  available: 'La fecha está dentro de la disponibilidad habitual.',
+}
 const medicalAreas = computed(() => {
   const areas = new Map()
   props.doctors.forEach((doctor) => doctor.medicalAreas.forEach((area) => areas.set(area.slug, area)))
@@ -41,16 +48,12 @@ const selectedDoctor = computed(() => editing.value
 const selectedDoctorAreas = computed(() => selectedDoctor.value?.medicalAreas || [])
 const selectedArea = computed(() => selectedDoctorAreas.value.find((area) => area.slug === form.medical_area_slug))
 const onlyAreaSlug = computed(() => selectedDoctorAreas.value.length === 1 ? selectedDoctorAreas.value[0].slug : '')
-const dateAvailability = computed(() => {
-  if (!form.appointment_date || !selectedDoctor.value) return null
-  if (form.appointment_date < props.minimumDate) return { valid: false, message: 'La fecha no puede estar en el pasado.' }
-  const [year, month, day] = form.appointment_date.split('-').map(Number)
-  const dayName = jsDays[new Date(year, month - 1, day, 12).getDay()]
-  if (!selectedDoctor.value.schedules.some((schedule) => schedule.dayOfWeek === dayName)) return { valid: false, message: 'El doctor no consulta ese día.' }
-  if (selectedDoctor.value.unavailabilities.some((period) => form.appointment_date >= period.startsOn && form.appointment_date <= period.endsOn)) return { valid: false, message: 'El doctor tiene una ausencia registrada en esa fecha.' }
-  return { valid: true, message: 'La fecha está dentro de la disponibilidad habitual.' }
-})
-const canSubmit = computed(() => (editing.value || (form.client_uuid && selectedArea.value)) && dateAvailability.value?.valid && !form.processing)
+const dateAvailability = computed(() => consultationDateStatus(selectedDoctor.value, form.appointment_date, props.minimumDate))
+const canSubmit = computed(() => (editing.value || (form.client_uuid && selectedArea.value)) && dateAvailability.value === 'available' && !form.processing)
+
+function isConsultationDate(date) {
+  return consultationDateStatus(selectedDoctor.value, date, props.minimumDate) === 'available'
+}
 
 if (!editing.value) {
   watch(areaFilter, (slug) => {
@@ -118,10 +121,22 @@ function submit() {
         <section class="staff-form-section">
           <header><span v-if="!editing">3</span><div><h2>Fecha y disponibilidad</h2><p>El turno se asignará automáticamente.</p></div></header>
           <div class="staff-form-grid">
-            <label class="staff-field"><span>Fecha de la cita</span><input v-model="form.appointment_date" type="date" :min="minimumDate" :disabled="!selectedDoctor" required /><small v-if="form.errors.appointment_date">{{ form.errors.appointment_date }}</small></label>
+            <div class="staff-field staff-field--date">
+              <label for="appointment-date">Fecha de la cita</label>
+              <DatePicker
+                trigger-id="appointment-date"
+                trigger-class="staff-date-trigger"
+                :value="form.appointment_date"
+                :minimum-date="minimumDate"
+                :is-date-available="isConsultationDate"
+                :disabled="!selectedDoctor"
+                @change="form.appointment_date = $event; form.clearErrors('appointment_date', 'appointment')"
+              />
+              <small v-if="form.errors.appointment_date">{{ form.errors.appointment_date }}</small>
+            </div>
             <div class="staff-schedule-summary"><span><Clock3 :size="16" /> Horario habitual</span><template v-if="selectedDoctor"><p>{{ [...new Set(selectedDoctor.schedules.map((item) => dayLabels[item.dayOfWeek]))].join(', ') }}</p><small v-for="schedule in selectedDoctor.schedules" :key="`${schedule.dayOfWeek}-${schedule.startTime}`">{{ dayLabels[schedule.dayOfWeek] }} · {{ formatTime(schedule.startTime) }}–{{ formatTime(schedule.endTime) }}</small></template><p v-else>{{ editing ? 'El doctor de esta cita no tiene disponibilidad para reprogramarla.' : 'Selecciona un doctor.' }}</p></div>
           </div>
-          <p v-if="dateAvailability" class="staff-availability" :class="{ 'staff-availability--valid': dateAvailability.valid }"><CalendarDays :size="16" /> {{ dateAvailability.message }}</p>
+          <p v-if="dateAvailability" class="staff-availability" :class="{ 'staff-availability--valid': dateAvailability === 'available' }"><CalendarDays :size="16" /> {{ dateMessages[dateAvailability] }}</p>
         </section>
 
         <section v-if="!editing" class="staff-form-section">

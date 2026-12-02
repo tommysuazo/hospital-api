@@ -4,6 +4,7 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import {
   CalendarDays, CalendarPlus, ChevronRight, CircleCheck, Eye, Pencil, RotateCcw, Search, UserRound,
 } from '@lucide/vue'
+import DatePicker from '../../../Components/DatePicker.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
 
@@ -68,8 +69,30 @@ function formatDate(date) {
       <label><span>Estado</span><select v-model="form.status"><option value="">Todos</option><option v-for="option in statusOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select></label>
       <label><span>Doctor</span><select v-model="form.doctor"><option value="">Todos</option><option v-for="doctor in doctors" :key="doctor.uuid" :value="doctor.uuid">{{ doctor.name }}</option></select></label>
       <label><span>Área médica</span><select v-model="form.medical_area"><option value="">Todas</option><option v-for="area in medicalAreas" :key="area.slug" :value="area.slug">{{ area.name }}</option></select></label>
-      <label><span>Desde</span><input v-model="form.date_from" type="date" /></label>
-      <label><span>Hasta</span><input v-model="form.date_to" type="date" :min="form.date_from" /></label>
+      <div class="staff-field staff-date-filter">
+        <label for="appointment-date-from">Desde</label>
+        <DatePicker
+          trigger-id="appointment-date-from"
+          trigger-class="staff-date-trigger"
+          :value="form.date_from"
+          :maximum-date="form.date_to"
+          allow-past
+          clearable
+          @change="form.date_from = $event"
+        />
+      </div>
+      <div class="staff-field staff-date-filter staff-date-filter--end">
+        <label for="appointment-date-to">Hasta</label>
+        <DatePicker
+          trigger-id="appointment-date-to"
+          trigger-class="staff-date-trigger"
+          :value="form.date_to"
+          :minimum-date="form.date_from"
+          allow-past
+          clearable
+          @change="form.date_to = $event"
+        />
+      </div>
       <div class="staff-appointment-filters__actions"><button type="submit"><Search :size="15" /> Aplicar</button><button type="button" @click="clearFilters"><RotateCcw :size="15" /> Limpiar</button></div>
     </form>
 
