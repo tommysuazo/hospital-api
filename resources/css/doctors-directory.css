@@ -76,8 +76,7 @@
 .directory-field--search svg { color: var(--directory-muted); }
 .directory-field--area svg { color: var(--directory-teal); }
 
-.directory-field input,
-.directory-field select {
+.directory-field input {
   width: 100%;
   min-width: 0;
   border: 0;
@@ -89,7 +88,7 @@
 }
 
 .directory-field input::placeholder { color: var(--directory-muted); }
-.directory-field select { cursor: pointer; }
+.directory-field--area .select-dropdown__chevron { color: var(--directory-navy); }
 
 .directory-search {
   display: flex;
@@ -155,8 +154,10 @@
 
 .directory-toolbar__count h2 { margin: 0; font-size: 1rem; font-weight: 700; }
 .directory-toolbar__count > span { padding: 0.15rem 0.5rem; border-radius: 4px; background: var(--directory-button); font-size: 0.8rem; }
-.directory-toolbar__controls label { display: flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; }
-.directory-toolbar__controls select { padding: 0.4rem; border: 0; border-radius: 7px; color: var(--directory-navy); background: var(--color-white); font: inherit; }
+.directory-toolbar__controls .directory-toolbar__sort { flex-direction: row; align-items: center; }
+.directory-toolbar__sort > label { flex: 0 0 auto; font-size: 0.75rem; }
+.directory-toolbar__sort .select-dropdown { inline-size: 12rem; }
+.directory-toolbar__sort .select-dropdown__trigger { min-height: 2.125rem; padding: 0.35rem 0.55rem; border-radius: 7px; color: var(--directory-navy); background: var(--color-white); font-size: 0.75rem; }
 .directory-toolbar__views { gap: 0.2rem; }
 .directory-toolbar__views button { display: flex; padding: 0.4rem; border: 0; border-radius: 4px; color: var(--directory-muted); background: transparent; cursor: pointer; }
 .directory-toolbar__views button[aria-pressed="true"] { color: var(--directory-navy); background: var(--color-white); }
@@ -291,8 +292,7 @@
 .directory-pagination button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .directory-page button:focus-visible,
-.directory-page a:focus-visible,
-.directory-page select:focus-visible { outline: 2px solid var(--directory-teal); outline-offset: 3px; }
+.directory-page a:focus-visible { outline: 2px solid var(--directory-teal); outline-offset: 3px; }
 
 @media (max-width: 1100px) {
   .directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

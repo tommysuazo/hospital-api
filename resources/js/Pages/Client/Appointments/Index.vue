@@ -1,8 +1,9 @@
 <script setup>
-import { reactive } from 'vue'
+import { computed, reactive } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import { CalendarDays, CalendarPlus, CircleCheck, MapPin, Pencil, RotateCcw, Search, Stethoscope, UserRound } from '@lucide/vue'
 import DatePicker from '../../../Components/DatePicker.vue'
+import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import { useLanguage } from '../../../Composables/useLanguage'
 import ClientPortalLayout from '../../../Layouts/ClientPortalLayout.vue'
 import '../../../../css/appointment-history.css'
@@ -25,6 +26,11 @@ const form = reactive({
 })
 
 const statusLabels = Object.fromEntries(props.statusOptions.map((option) => [option.value, option.label]))
+const statusFilterOptions = computed(() => [{ value: '', label: 'Todos los estados' }, ...props.statusOptions])
+const doctorOptions = computed(() => [
+  { value: '', label: 'Todos los doctores' },
+  ...props.doctors.map((doctor) => ({ value: doctor.uuid, label: doctor.name })),
+])
 
 function applyFilters(page = 1) {
   router.get('/portal/appointments', { ...form, page }, { preserveState: true, preserveScroll: true, replace: true })
@@ -74,8 +80,18 @@ function formatDate(date) {
           @change="form.date = $event"
         />
       </div>
-      <label><span>Doctor</span><select v-model="form.doctor"><option value="">Todos los doctores</option><option v-for="doctor in doctors" :key="doctor.uuid" :value="doctor.uuid">{{ doctor.name }}</option></select></label>
-      <label><span>Estado</span><select v-model="form.status"><option value="">Todos los estados</option><option v-for="option in statusOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select></label>
+      <SelectDropdown
+        v-model="form.doctor"
+        trigger-id="appointment-filter-doctor"
+        label="Doctor"
+        :options="doctorOptions"
+      />
+      <SelectDropdown
+        v-model="form.status"
+        trigger-id="appointment-filter-status"
+        label="Estado"
+        :options="statusFilterOptions"
+      />
       <div class="appointment-filters__actions"><button type="submit"><Search :size="16" /> Filtrar</button><button type="button" class="appointment-filters__clear" @click="clearFilters"><RotateCcw :size="15" /> Limpiar</button></div>
     </form>
 

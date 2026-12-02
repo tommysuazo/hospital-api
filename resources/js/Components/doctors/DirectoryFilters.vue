@@ -1,8 +1,10 @@
 <script setup>
 import { RotateCcw, Search, Stethoscope } from '@lucide/vue'
+import { computed } from 'vue'
 import DatePicker from '../DatePicker.vue'
+import SelectDropdown from '../SelectDropdown.vue'
 
-defineProps({
+const props = defineProps({
   filters: { type: Object, required: true },
   english: { type: Boolean, default: false },
   medicalAreas: { type: Array, default: () => [] },
@@ -10,6 +12,10 @@ defineProps({
 
 const emit = defineEmits(['update-filter', 'search', 'clear'])
 const text = (english, es, en) => (english ? en : es)
+const areaOptions = computed(() => [
+  { value: '', label: text(props.english, 'Todas las áreas médicas', 'All medical areas') },
+  ...props.medicalAreas.map((area) => ({ value: area, label: area })),
+])
 </script>
 
 <template>
@@ -28,20 +34,19 @@ const text = (english, es, en) => (english ? en : es)
           />
         </div>
       </div>
-      <div class="directory-filter">
-        <label for="directory-medical-area">{{ text(english, 'Área médica', 'Medical area') }}</label>
-        <div class="directory-field directory-field--area">
+      <SelectDropdown
+        class="directory-filter"
+        trigger-id="directory-medical-area"
+        trigger-class="directory-field directory-field--area"
+        :label="text(english, 'Área médica', 'Medical area')"
+        :model-value="filters.medicalArea"
+        :options="areaOptions"
+        @update:model-value="emit('update-filter', 'medicalArea', $event)"
+      >
+        <template #icon>
           <Stethoscope :size="16" aria-hidden="true" />
-          <select
-            id="directory-medical-area"
-            :value="filters.medicalArea"
-            @change="emit('update-filter', 'medicalArea', $event.target.value)"
-          >
-            <option value="">{{ text(english, 'Todas las áreas médicas', 'All medical areas') }}</option>
-            <option v-for="medicalArea in medicalAreas" :key="medicalArea" :value="medicalArea">{{ medicalArea }}</option>
-          </select>
-        </div>
-      </div>
+        </template>
+      </SelectDropdown>
       <div class="directory-filter">
         <label for="directory-availability">{{ text(english, 'Disponibilidad', 'Availability') }}</label>
         <DatePicker

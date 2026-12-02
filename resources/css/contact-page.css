@@ -240,7 +240,7 @@
 }
 
 .contact-field input,
-.contact-field select,
+.contact-field .select-dropdown__trigger,
 .contact-field textarea {
   width: 100%;
   min-height: 48px;
@@ -266,7 +266,7 @@
 }
 
 .contact-field input:focus,
-.contact-field select:focus,
+.contact-field .select-dropdown__trigger:focus-visible,
 .contact-field textarea:focus {
   border-color: var(--color-accent);
   background: var(--color-white);

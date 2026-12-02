@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import { CalendarDays, CircleAlert, Clock3, MapPin, Save, Stethoscope, UserRound } from '@lucide/vue'
 import DatePicker from '../../../Components/DatePicker.vue'
+import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import { consultationDateStatus } from '../../../Utils/appointmentDates'
 import '../../../../css/staff-appointments.css'
@@ -42,10 +43,20 @@ const medicalAreas = computed(() => {
   return [...areas.values()].sort((a, b) => areaName(a).localeCompare(areaName(b), 'es'))
 })
 const availableDoctors = computed(() => props.doctors.filter((doctor) => !areaFilter.value || doctor.medicalAreas.some((area) => area.slug === areaFilter.value)))
+const clientOptions = computed(() => props.clients.map((client) => ({
+  value: client.uuid,
+  label: `${client.name} · ${client.document || client.email}`,
+})))
+const areaFilterOptions = computed(() => [
+  { value: '', label: 'Todas las áreas médicas' },
+  ...medicalAreas.value.map((area) => ({ value: area.slug, label: areaName(area) })),
+])
+const doctorOptions = computed(() => availableDoctors.value.map((doctor) => ({ value: doctor.uuid, label: doctor.name })))
 const selectedDoctor = computed(() => editing.value
   ? props.reschedulingDoctor
   : availableDoctors.value.find((doctor) => doctor.uuid === form.doctor_uuid))
 const selectedDoctorAreas = computed(() => selectedDoctor.value?.medicalAreas || [])
+const appointmentAreaOptions = computed(() => selectedDoctorAreas.value.map((area) => ({ value: area.slug, label: areaName(area) })))
 const selectedArea = computed(() => selectedDoctorAreas.value.find((area) => area.slug === form.medical_area_slug))
 const onlyAreaSlug = computed(() => selectedDoctorAreas.value.length === 1 ? selectedDoctorAreas.value[0].slug : '')
 const dateAvailability = computed(() => consultationDateStatus(selectedDoctor.value, form.appointment_date, props.minimumDate))
@@ -91,29 +102,50 @@ function submit() {
       <div class="staff-appointment-form__fields">
         <section v-if="!editing" class="staff-form-section">
           <header><span>1</span><div><h2>Paciente</h2><p>Selecciona la persona para quien registrarás la cita.</p></div></header>
-          <label class="staff-field"><span>Paciente activo</span><select v-model="form.client_uuid" required><option disabled value="">Selecciona un paciente</option><option v-for="client in clients" :key="client.uuid" :value="client.uuid">{{ client.name }} · {{ client.document || client.email }}</option></select><small v-if="form.errors.client_uuid">{{ form.errors.client_uuid }}</small></label>
+          <SelectDropdown
+            v-model="form.client_uuid"
+            class="staff-field"
+            trigger-id="staff-appointment-client"
+            label="Paciente activo"
+            placeholder="Selecciona un paciente"
+            :options="clientOptions"
+            :error="form.errors.client_uuid"
+            required
+          />
         </section>
 
         <section v-if="!editing" class="staff-form-section">
           <header><span>2</span><div><h2>Especialidad y doctor</h2><p>Solo aparecen doctores con agenda activa.</p></div></header>
           <div class="staff-form-grid">
-            <label class="staff-field">
-              <span>Área médica</span>
-              <select v-model="areaFilter">
-                <option value="">Todas las áreas médicas</option>
-                <option v-for="area in medicalAreas" :key="area.slug" :value="area.slug">{{ areaName(area) }}</option>
-              </select>
-              <small v-if="form.errors.medical_area_slug && (areaFilter || selectedDoctorAreas.length < 2)">{{ form.errors.medical_area_slug }}</small>
-            </label>
-            <label class="staff-field"><span>Doctor</span><select v-model="form.doctor_uuid" required><option disabled value="">Selecciona un doctor</option><option v-for="doctor in availableDoctors" :key="doctor.uuid" :value="doctor.uuid">{{ doctor.name }}</option></select><small v-if="form.errors.doctor_uuid">{{ form.errors.doctor_uuid }}</small></label>
-            <label v-if="!areaFilter && selectedDoctorAreas.length > 1" class="staff-field staff-field--wide">
-              <span>Área de la cita</span>
-              <select v-model="form.medical_area_slug" required>
-                <option disabled value="">Selecciona un área</option>
-                <option v-for="area in selectedDoctorAreas" :key="area.slug" :value="area.slug">{{ areaName(area) }}</option>
-              </select>
-              <small v-if="form.errors.medical_area_slug">{{ form.errors.medical_area_slug }}</small>
-            </label>
+            <SelectDropdown
+              v-model="areaFilter"
+              class="staff-field"
+              trigger-id="staff-appointment-area-filter"
+              label="Área médica"
+              :options="areaFilterOptions"
+              :error="areaFilter || selectedDoctorAreas.length < 2 ? form.errors.medical_area_slug : undefined"
+            />
+            <SelectDropdown
+              v-model="form.doctor_uuid"
+              class="staff-field"
+              trigger-id="staff-appointment-doctor"
+              label="Doctor"
+              placeholder="Selecciona un doctor"
+              :options="doctorOptions"
+              :error="form.errors.doctor_uuid"
+              required
+            />
+            <SelectDropdown
+              v-if="!areaFilter && selectedDoctorAreas.length > 1"
+              v-model="form.medical_area_slug"
+              class="staff-field staff-field--wide"
+              trigger-id="staff-appointment-area"
+              label="Área de la cita"
+              placeholder="Selecciona un área"
+              :options="appointmentAreaOptions"
+              :error="form.errors.medical_area_slug"
+              required
+            />
           </div>
           <div v-if="selectedDoctor" class="staff-doctor-summary"><span><Stethoscope :size="19" /></span><div><strong>{{ selectedDoctor.name }}</strong><small><MapPin :size="13" /> Consultorio {{ selectedDoctor.room || 'por asignar' }}</small></div></div>
         </section>
@@ -142,7 +174,13 @@ function submit() {
         <section v-if="!editing" class="staff-form-section">
           <header><span>4</span><div><h2>Detalles</h2><p>Indica para quién es la visita y el motivo clínico.</p></div></header>
           <div class="staff-form-grid">
-            <label class="staff-field"><span>La cita es para</span><select v-model="form.appointment_for"><option v-for="option in appointmentForOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select></label>
+            <SelectDropdown
+              v-model="form.appointment_for"
+              class="staff-field"
+              trigger-id="staff-appointment-for"
+              label="La cita es para"
+              :options="appointmentForOptions"
+            />
             <label class="staff-field staff-field--wide"><span>Motivo de consulta <em>Opcional</em></span><textarea v-model.trim="form.reason" rows="4" maxlength="1000" placeholder="Información relevante para la consulta"></textarea><small v-if="form.errors.reason">{{ form.errors.reason }}</small></label>
           </div>
         </section>

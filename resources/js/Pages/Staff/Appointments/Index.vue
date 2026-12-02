@@ -1,10 +1,11 @@
 <script setup>
-import { reactive } from 'vue'
+import { computed, reactive } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import {
   CalendarDays, CalendarPlus, ChevronRight, CircleCheck, Eye, Pencil, RotateCcw, Search, UserRound,
 } from '@lucide/vue'
 import DatePicker from '../../../Components/DatePicker.vue'
+import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
 
@@ -29,6 +30,15 @@ const form = reactive({
 })
 
 const statusLabels = Object.fromEntries(props.statusOptions.map((option) => [option.value, option.label]))
+const statusFilterOptions = computed(() => [{ value: '', label: 'Todos' }, ...props.statusOptions])
+const doctorOptions = computed(() => [
+  { value: '', label: 'Todos' },
+  ...props.doctors.map((doctor) => ({ value: doctor.uuid, label: doctor.name })),
+])
+const areaOptions = computed(() => [
+  { value: '', label: 'Todas' },
+  ...props.medicalAreas.map((area) => ({ value: area.slug, label: area.name })),
+])
 
 function applyFilters(page = 1) {
   router.get('/staff/appointments', { ...form, page }, {
@@ -66,9 +76,27 @@ function formatDate(date) {
 
     <form class="staff-appointment-filters" @submit.prevent="applyFilters()">
       <label class="staff-filter-search"><span>Buscar</span><div><Search :size="16" /><input v-model="form.search" type="search" placeholder="Paciente, correo, documento o doctor" /></div></label>
-      <label><span>Estado</span><select v-model="form.status"><option value="">Todos</option><option v-for="option in statusOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select></label>
-      <label><span>Doctor</span><select v-model="form.doctor"><option value="">Todos</option><option v-for="doctor in doctors" :key="doctor.uuid" :value="doctor.uuid">{{ doctor.name }}</option></select></label>
-      <label><span>Área médica</span><select v-model="form.medical_area"><option value="">Todas</option><option v-for="area in medicalAreas" :key="area.slug" :value="area.slug">{{ area.name }}</option></select></label>
+      <SelectDropdown
+        v-model="form.status"
+        class="staff-field"
+        trigger-id="staff-appointment-status"
+        label="Estado"
+        :options="statusFilterOptions"
+      />
+      <SelectDropdown
+        v-model="form.doctor"
+        class="staff-field"
+        trigger-id="staff-appointment-filter-doctor"
+        label="Doctor"
+        :options="doctorOptions"
+      />
+      <SelectDropdown
+        v-model="form.medical_area"
+        class="staff-field"
+        trigger-id="staff-appointment-filter-area"
+        label="Área médica"
+        :options="areaOptions"
+      />
       <div class="staff-field staff-date-filter">
         <label for="appointment-date-from">Desde</label>
         <DatePicker

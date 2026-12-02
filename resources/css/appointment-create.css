@@ -40,17 +40,18 @@
 
 .appointment-field { position: relative; display: flex; flex-direction: column; gap: 0.42rem; }
 .appointment-field > span:first-child,
-.appointment-field--date > label { color: #4a586d; font-size: 0.74rem; font-weight: 700; }
+.appointment-field--date > label,
+.appointment-field.select-field > label { color: #4a586d; font-size: 0.75rem; font-weight: 700; }
 .appointment-field > span:first-child small { margin-left: 0.3rem; color: #9ca4af; font-size: 0.63rem; font-weight: 500; }
-.appointment-field select,
+.appointment-field .select-dropdown__trigger,
 .appointment-field input,
 .appointment-field textarea,
 .appointment-field button.appointment-field__date-trigger { width: 100%; border: 1px solid #dfe5ed; border-radius: 10px; outline: 0; color: #35445b; background: #f8fafc; font: inherit; font-size: 0.8rem; transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; }
-.appointment-field select,
+.appointment-field .select-dropdown__trigger,
 .appointment-field input,
 .appointment-field__date-trigger { height: 44px; padding: 0 0.85rem; }
 .appointment-field textarea { min-height: 110px; padding: 0.8rem; resize: vertical; line-height: 1.55; }
-.appointment-field select:focus,
+.appointment-field .select-dropdown__trigger:focus-visible,
 .appointment-field input:focus,
 .appointment-field textarea:focus,
 .appointment-field .appointment-field__date-trigger:focus-visible { border-color: rgba(43, 174, 120, 0.7); background: white; box-shadow: 0 0 0 4px rgba(43, 174, 120, 0.08); }

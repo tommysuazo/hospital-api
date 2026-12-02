@@ -2,6 +2,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { todayInCenter, toIsoDate } from '../Utils/directoryUtils'
+import '../../css/form-popover.css'
 import '../../css/date-picker.css'
 
 const props = defineProps({
@@ -285,11 +286,11 @@ onBeforeUnmount(() => {
       <span :id="`${triggerId}-date`">{{ triggerLabel }}</span>
     </button>
 
-    <Transition name="calendar-pop">
+    <Transition name="form-popover">
       <div
         v-if="inline || open"
         :id="inline ? triggerId : `${triggerId}-calendar`"
-        :class="inline ? 'date-picker__inline' : 'date-picker__panel'"
+        :class="inline ? 'date-picker__inline' : 'form-popover date-picker__panel'"
         :role="inline ? 'group' : 'dialog'"
         :aria-label="english ? 'Choose date' : 'Elegir fecha'"
       >

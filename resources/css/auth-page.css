@@ -229,7 +229,7 @@
 }
 
 .auth-field input,
-.auth-field > select {
+.auth-field .select-dropdown__trigger {
   width: 100%;
   min-height: 48px;
   padding: 0.78rem 0.95rem;
@@ -243,26 +243,18 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
-.auth-form__row--document select { padding-inline-end: 2rem; }
+.auth-form__row--document .select-field { min-inline-size: 8rem; }
 
 .auth-birth-date { --date-picker-panel-inset: 0 auto; }
 .auth-birth-date .date-picker__input { padding-inline-end: 2.75rem; }
 .auth-birth-date .calendar { max-width: calc(100vw - 5rem); }
-
-.auth-field > select {
-  appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, #748096 50%), linear-gradient(135deg, #748096 50%, transparent 50%);
-  background-position: calc(100% - 18px) 20px, calc(100% - 13px) 20px;
-  background-repeat: no-repeat;
-  background-size: 5px 5px;
-}
 
 .auth-field input::placeholder {
   color: #a4adbb;
 }
 
 .auth-field input:focus,
-.auth-field > select:focus {
+.auth-field .select-dropdown__trigger:focus-visible {
   border-color: var(--color-accent);
   background: var(--color-white);
   box-shadow: 0 0 0 4px rgba(43, 174, 120, 0.11);
@@ -274,7 +266,8 @@
   font-weight: 500;
 }
 
-.auth-field .auth-field__error {
+.auth-field .auth-field__error,
+.auth-field .select-field__error {
   color: #b54324;
 }
 

@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import { Clock3, Mail, MapPin, MessageCircle, Phone, Send, ShieldCheck } from '@lucide/vue'
+import SelectDropdown from '../../Components/SelectDropdown.vue'
 import { useLanguage } from '../../Composables/useLanguage'
 import heroImage from '../../Assets/images/hero.jpg'
 import PublicLayout from '../../Layouts/PublicLayout.vue'
@@ -11,6 +12,8 @@ defineOptions({ layout: PublicLayout })
 
 const { t } = useLanguage()
 const submitted = ref(false)
+const subjectDropdown = ref(null)
+const subjectMissing = ref(false)
 const form = reactive({
   name: '',
   email: '',
@@ -25,8 +28,15 @@ const contactItems = computed(() => [
   { icon: Mail, label: t.value.contactPage.emailLabel, value: 'centromedicooriental@gmail.com', href: 'mailto:centromedicooriental@gmail.com' },
   { icon: MapPin, label: t.value.contactPage.addressLabel, value: t.value.contact.address },
 ])
+const subjectOptions = computed(() => t.value.contactPage.subjects.map((subject) => ({ value: subject, label: subject })))
 
 function submitForm() {
+  if (!form.subject) {
+    subjectMissing.value = true
+    subjectDropdown.value?.focus()
+    return
+  }
+
   submitted.value = true
 }
 </script>
@@ -94,13 +104,18 @@ function submitForm() {
                 <input v-model.trim="form.email" name="email" type="email" autocomplete="email" placeholder="nombre@correo.com" required />
               </label>
 
-              <label class="contact-field">
-                <span>{{ t.contactPage.subject }}</span>
-                <select v-model="form.subject" name="subject" required>
-                  <option value="" disabled>{{ t.contactPage.subjectPlaceholder }}</option>
-                  <option v-for="option in t.contactPage.subjects" :key="option" :value="option">{{ option }}</option>
-                </select>
-              </label>
+              <SelectDropdown
+                ref="subjectDropdown"
+                v-model="form.subject"
+                class="contact-field"
+                trigger-id="contact-subject"
+                :label="t.contactPage.subject"
+                :placeholder="t.contactPage.subjectPlaceholder"
+                :options="subjectOptions"
+                :error="subjectMissing ? t.contactPage.subjectPlaceholder : undefined"
+                required
+                @update:model-value="subjectMissing = false"
+              />
 
               <label class="contact-field">
                 <span>{{ t.contactPage.message }}</span>

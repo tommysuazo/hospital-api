@@ -15,6 +15,7 @@ import {
 } from '@lucide/vue'
 import ClientPortalLayout from '../../../Layouts/ClientPortalLayout.vue'
 import DatePicker from '../../../Components/DatePicker.vue'
+import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import { useLanguage } from '../../../Composables/useLanguage'
 import { consultationDateStatus } from '../../../Utils/appointmentDates'
 import '../../../../css/appointment-create.css'
@@ -66,6 +67,7 @@ const medicalAreas = computed(() => {
     areaName(areaA).localeCompare(areaName(areaB), language.value === 'en' ? 'en' : 'es')
   ))
 })
+const areaOptions = computed(() => medicalAreas.value.map((area) => ({ value: area.slug, label: areaName(area) })))
 
 const availableDoctors = computed(() => props.doctors.filter((doctor) => (
   !form.medical_area_slug
@@ -174,14 +176,16 @@ function submit() {
       <div class="appointment-form">
         <section class="appointment-step">
           <header class="appointment-step__header"><span>1</span><div><h2>Área médica</h2><p>¿Qué tipo de atención necesitas?</p></div></header>
-          <label class="appointment-field">
-            <span>Selecciona un área</span>
-            <select v-model="form.medical_area_slug" name="medical_area_slug" required @change="form.clearErrors('medical_area_slug', 'appointment')">
-              <option disabled value="">Selecciona una opción</option>
-              <option v-for="area in medicalAreas" :key="area.slug" :value="area.slug">{{ areaName(area) }}</option>
-            </select>
-            <small v-if="form.errors.medical_area_slug" class="appointment-field__error">{{ form.errors.medical_area_slug }}</small>
-          </label>
+          <SelectDropdown
+            v-model="form.medical_area_slug"
+            class="appointment-field"
+            trigger-id="appointment-medical-area"
+            label="Selecciona un área"
+            :options="areaOptions"
+            :error="form.errors.medical_area_slug"
+            required
+            @update:model-value="form.clearErrors('medical_area_slug', 'appointment')"
+          />
         </section>
 
         <section class="appointment-step">

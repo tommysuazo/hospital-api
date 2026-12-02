@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import { Eye, EyeOff, LockKeyhole, ShieldCheck, Stethoscope, UserRound } from '@lucide/vue'
 import DatePicker from '../../../Components/DatePicker.vue'
+import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import { useLanguage } from '../../../Composables/useLanguage'
 import heroImage from '../../../Assets/images/hero.jpg'
 import PublicLayout from '../../../Layouts/PublicLayout.vue'
@@ -24,6 +25,15 @@ yesterday.setDate(yesterday.getDate() - 1)
 const latestBirthDate = toIsoDate(yesterday)
 const isRegister = computed(() => props.mode === 'register')
 const isStaffLogin = computed(() => !isRegister.value && loginRole.value === 'staff')
+const documentOptions = computed(() => [
+  { value: 'id_card', label: t.value.auth.idCard },
+  { value: 'passport', label: t.value.auth.passport },
+])
+const genderOptions = computed(() => [
+  { value: 'female', label: t.value.auth.female },
+  { value: 'male', label: t.value.auth.male },
+  { value: 'other', label: t.value.auth.other },
+])
 const content = computed(() => {
   if (isRegister.value) return t.value.auth.register
   if (!isStaffLogin.value) return t.value.auth.login
@@ -72,7 +82,16 @@ function submitForm() {
               <label class="auth-field"><span>{{ t.auth.lastName }}</span><input v-model.trim="form.last_name" name="last_name" type="text" autocomplete="family-name" required /><small v-if="form.errors.last_name" class="auth-field__error">{{ form.errors.last_name }}</small></label>
             </div>
             <div class="auth-form__row auth-form__row--document">
-              <label class="auth-field"><span>{{ t.auth.documentType }}</span><select v-model="form.document_type" name="document_type" required><option value="id_card">{{ t.auth.idCard }}</option><option value="passport">{{ t.auth.passport }}</option></select></label>
+              <SelectDropdown
+                v-model="form.document_type"
+                class="auth-field"
+                trigger-id="registration-document-type"
+                :label="t.auth.documentType"
+                :options="documentOptions"
+                :error="form.errors.document_type"
+                required
+                @update:model-value="form.clearErrors('document_type', 'document_number')"
+              />
               <label class="auth-field"><span>{{ t.auth.documentNumber }}</span><input v-model.trim="form.document_number" name="document_number" type="text" required /><small v-if="form.errors.document_number" class="auth-field__error">{{ form.errors.document_number }}</small></label>
             </div>
             <div class="auth-form__row auth-form__row--personal">
@@ -93,7 +112,16 @@ function submitForm() {
                 />
                 <small v-if="form.errors.birth_date" id="birth-date-error" class="auth-field__error" role="alert">{{ form.errors.birth_date }}</small>
               </div>
-              <label class="auth-field"><span>{{ t.auth.gender }}</span><select v-model="form.gender" name="gender" required><option disabled value="">{{ t.auth.selectOption }}</option><option value="female">{{ t.auth.female }}</option><option value="male">{{ t.auth.male }}</option><option value="other">{{ t.auth.other }}</option></select><small v-if="form.errors.gender" class="auth-field__error">{{ form.errors.gender }}</small></label>
+              <SelectDropdown
+                v-model="form.gender"
+                class="auth-field"
+                trigger-id="registration-gender"
+                :label="t.auth.gender"
+                :options="genderOptions"
+                :error="form.errors.gender"
+                required
+                @update:model-value="form.clearErrors('gender')"
+              />
             </div>
           </template>
           <label class="auth-field"><span>{{ isStaffLogin ? t.auth.staffEmail : t.auth.email }}</span><input v-model.trim="form.email" name="email" type="email" autocomplete="email" :placeholder="isStaffLogin ? 'usuario@centromedicooriental.com' : 'nombre@correo.com'" required /><small v-if="form.errors.email" class="auth-field__error">{{ form.errors.email }}</small></label>

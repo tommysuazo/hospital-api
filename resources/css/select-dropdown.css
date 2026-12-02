@@ -1,0 +1,72 @@
+.select-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.select-dropdown { position: relative; min-width: 0; }
+
+.select-dropdown__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 42px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  background: #f8fafc;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+.select-dropdown__trigger:enabled { cursor: pointer; }
+.select-dropdown__trigger:disabled { opacity: 0.55; }
+
+.select-dropdown__content { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
+.select-dropdown__content svg { flex: 0 0 auto; }
+
+.select-dropdown__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-field__error { color: #b53f4d; font-size: 0.75rem; font-weight: 500; }
+
+.select-dropdown__chevron { flex: 0 0 auto; transition: transform 0.15s ease; }
+.select-dropdown__trigger[aria-expanded='true'] .select-dropdown__chevron { transform: rotate(180deg); }
+
+.select-dropdown__options {
+  inset-inline: 0;
+  max-height: min(12rem, 45vh);
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.select-dropdown__option {
+  display: flex;
+  align-items: center;
+  min-height: 2.4rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.select-dropdown__option:not([aria-disabled='true']) { cursor: pointer; }
+.select-dropdown__option[aria-disabled='true'] { opacity: 0.4; }
+.select-dropdown__option[aria-selected='true'] { background: #f1f7f4; font-weight: 650; }
+.select-dropdown__option--active,
+.select-dropdown__option:hover:not([aria-disabled='true']) { color: var(--color-accent-dark); background: var(--directory-mint, #e8f7ef); }
+
+@media (prefers-reduced-motion: reduce) {
+  .select-dropdown__chevron { transition: none; }
+}
