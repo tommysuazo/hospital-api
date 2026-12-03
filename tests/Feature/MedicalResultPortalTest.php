@@ -273,6 +273,32 @@ class MedicalResultPortalTest extends TestCase
         }
     }
 
+    public function test_zero_is_a_search_term_in_both_results_portals(): void
+    {
+        $staff = User::factory()->create()->assignRole('viewer');
+        $client = Client::factory()->create(['document_number' => '12345678911']);
+        $other = Client::factory()->create(['document_number' => '01234567891']);
+        $byTitle = MedicalResult::factory()->for($client)->published()->create();
+        MedicalResultTranslation::factory()->for($byTitle)->create(['title' => 'Estudio 0']);
+        $unmatched = MedicalResult::factory()->for($client)->published()->create();
+        MedicalResultTranslation::factory()->for($unmatched)->create(['title' => 'Hemograma']);
+        $byDocument = MedicalResult::factory()->for($other)->published()->create();
+
+        $this->actingAs($staff, 'staff')->get(route('staff.medical-results.index', ['search' => '0']))
+            ->assertInertia(fn (Assert $page) => $page->where('filters.search', '0')
+                ->has('results.data', 2)
+                ->where('results.data.0.uuid', $byDocument->uuid)
+                ->where('results.data.1.uuid', $byTitle->uuid));
+        $this->get(route('staff.medical-results.index', ['search' => '']))
+            ->assertInertia(fn (Assert $page) => $page->has('results.data', 3));
+
+        $this->actingAs($client, 'client')->get(route('client.medical-results.index', ['search' => '0']))
+            ->assertInertia(fn (Assert $page) => $page->where('filters.search', '0')
+                ->has('results.data', 1)->where('results.data.0.uuid', $byTitle->uuid));
+        $this->get(route('client.medical-results.index', ['search' => '']))
+            ->assertInertia(fn (Assert $page) => $page->has('results.data', 2));
+    }
+
     public function test_staff_can_repair_and_publish_a_result_with_a_missing_publication_timestamp(): void
     {
         $staff = User::factory()->create()->assignRole('super-admin');

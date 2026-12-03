@@ -15,10 +15,11 @@ class MedicalResultRepository
 {
     public function paginate(array $filters, ?int $clientId = null): LengthAwarePaginator
     {
+        $search = $filters['search'] ?? '';
         $query = MedicalResult::query()
             ->when($clientId !== null, fn (Builder $query) => $query
                 ->published()->where('client_id', $clientId))
-            ->when($filters['search'] ?? null, function (Builder $query, string $search) use ($clientId): void {
+            ->when($search !== '', function (Builder $query) use ($clientId, $search): void {
                 $query->where(function (Builder $match) use ($search, $clientId): void {
                     $match->whereHas('translations', fn (Builder $translation) => $translation
                         ->when($clientId !== null, fn (Builder $query) => $query->reviewed())
