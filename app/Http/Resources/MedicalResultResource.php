@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\LocaleEnum;
 use App\Models\Client;
 use App\Models\MedicalResultDocument;
 use App\Models\User;
@@ -23,6 +24,7 @@ class MedicalResultResource extends JsonResource
             'uuid' => $this->uuid,
             'title' => $translation?->title ?? 'Resultado médico',
             'description' => $this->when($this->relationLoaded('documents'), fn () => $translation?->description),
+            'englishTranslation' => $this->when($request->routeIs('staff.medical-results.edit'), fn () => $this->englishTranslation()),
             'status' => $this->displayStatus(),
             'registeredAt' => $this->created_at?->toDateString(),
             'publishedAt' => $this->published_at?->toIso8601String(),
@@ -50,6 +52,17 @@ class MedicalResultResource extends JsonResource
             'withdrawnBy' => $this->when($staff && $this->relationLoaded('withdrawer'), fn () => $this->name($this->withdrawer)),
             'withdrawnAt' => $this->when($staff, fn () => $this->withdrawn_at?->toIso8601String()),
         ];
+    }
+
+    private function englishTranslation(): ?array
+    {
+        $translation = $this->translations->firstWhere('locale', LocaleEnum::English->value);
+
+        return $translation ? [
+            'title' => $translation->title,
+            'description' => $translation->description,
+            'requiresReview' => $translation->requires_review,
+        ] : null;
     }
 
     private function name(Client|User|null $account): ?string

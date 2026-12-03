@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\LocaleEnum;
 use App\Enums\MedicalResultStatusEnum;
 use App\Exceptions\KnownException;
 use App\Models\MedicalResult;
@@ -99,14 +100,15 @@ class MedicalResultService
                     $result = $this->results->createDraft($clientId, $appointmentId, $staff->id);
                 }
 
-                $this->results->saveSpanishTranslation($result, $data['title'], $data['description'] ?? null);
+                $textChanged = $this->results->saveTranslation($result, LocaleEnum::Spanish, $data['title'], $data['description'] ?? null);
 
                 $removed = $data['remove_documents'] ?? [];
                 if ($removed && $this->results->removeDocuments($result, $removed) !== count($removed)) {
                     throw new KnownException('Revisa los documentos seleccionados para retirar.');
                 }
 
-                foreach ($data['files'] ?? [] as $file) {
+                $files = $data['files'] ?? [];
+                foreach ($files as $file) {
                     $path = $disk->putFile("medical-results/{$result->uuid}", $file, 'private');
 
                     if ($path === false) {
@@ -116,6 +118,14 @@ class MedicalResultService
                     $savedPaths[] = $path;
                     $name = Str::limit(preg_replace('/[[:cntrl:]]/', '', $file->getClientOriginalName()), 255, '');
                     $this->results->addDocument($result, $path, $name ?: 'Documento', $file->getMimeType(), $file->getSize());
+                }
+
+                if ($textChanged || $removed || $files) {
+                    $this->results->markOtherTranslationsForReview($result);
+                }
+
+                if ($data['review_english'] ?? false) {
+                    $this->results->saveTranslation($result, LocaleEnum::English, $data['english_title'], $data['english_description'] ?? null);
                 }
 
                 return $result;

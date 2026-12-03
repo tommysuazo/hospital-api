@@ -6,6 +6,7 @@ use App\Models\Appointment;
 use App\Models\Client;
 use App\Models\MedicalResult;
 use App\Models\MedicalResultDocument;
+use App\Models\MedicalResultTranslation;
 use App\Models\User;
 use App\Services\MedicalResultService;
 use Database\Seeders\RoleAndPermissionSeeder;
@@ -247,6 +248,75 @@ class MedicalResultPortalTest extends TestCase
         $this->get(route('staff.medical-results.documents.show', [$result, $document]))->assertNotFound();
         $this->patch(route('staff.medical-results.publish', $result))->assertSessionHasNoErrors();
         $this->assertTrue($result->refresh()->isPublished());
+    }
+
+    public function test_client_sees_the_corrected_spanish_text_until_staff_reviews_the_english_translation(): void
+    {
+        $staff = User::factory()->create()->assignRole('laboratory');
+        $client = Client::factory()->create();
+        $result = MedicalResult::factory()->for($client)->published()->create();
+        $document = MedicalResultDocument::factory()->for($result)->create();
+        Storage::disk('local')->put($document->file_path, $this->pdfContent());
+        MedicalResultTranslation::factory()->for($result)->create([
+            'locale' => 'es', 'title' => 'Estudio anterior', 'description' => 'Descripción anterior',
+        ]);
+        $english = MedicalResultTranslation::factory()->for($result)->create([
+            'locale' => 'en', 'title' => 'Previous report', 'description' => 'Previous description',
+        ]);
+        $show = route('client.medical-results.show', $result);
+        $edit = route('staff.medical-results.update', $result);
+        $withdraw = route('staff.medical-results.withdraw', $result);
+        $publish = route('staff.medical-results.publish', $result);
+        $correction = ['title' => 'Estudio corregido', 'description' => 'Descripción corregida'];
+
+        $this->actingAs($client, 'client')->get($show)->assertInertia(fn (Assert $page) => $page
+            ->where('result.title', 'Previous report'));
+
+        $this->actingAs($staff, 'staff')->patch($withdraw);
+        $this->put($edit, $correction)->assertSessionHasNoErrors();
+        $this->assertTrue($english->refresh()->requires_review);
+        $this->get(route('staff.medical-results.edit', $result))->assertInertia(fn (Assert $page) => $page
+            ->where('result.englishTranslation.requiresReview', true)
+            ->where('result.englishTranslation.title', 'Previous report'));
+        $this->patch($publish)->assertSessionHasNoErrors();
+
+        $this->actingAs($client, 'client')->get($show)->assertInertia(fn (Assert $page) => $page
+            ->where('result.title', 'Estudio corregido')
+            ->where('result.description', 'Descripción corregida')
+            ->missing('result.englishTranslation'));
+        $this->get(route('client.medical-results.index', ['search' => 'Previous report']))
+            ->assertInertia(fn (Assert $page) => $page->has('results.data', 0));
+
+        $this->actingAs($staff, 'staff')->patch($withdraw);
+        $this->put($edit, [...$correction, 'review_english' => true])->assertSessionHasErrors('english_title');
+        $this->put($edit, [
+            ...$correction,
+            'review_english' => true,
+            'english_title' => 'Corrected report',
+            'english_description' => 'Corrected description',
+        ])->assertSessionHasNoErrors();
+        $this->assertFalse($english->refresh()->requires_review);
+        $this->patch($publish)->assertSessionHasNoErrors();
+
+        $this->actingAs($client, 'client')->get($show)->assertInertia(fn (Assert $page) => $page
+            ->where('result.title', 'Corrected report')->where('result.description', 'Corrected description'));
+    }
+
+    public function test_adding_a_document_requires_review_even_when_the_spanish_text_is_unchanged(): void
+    {
+        $staff = User::factory()->create()->assignRole('laboratory');
+        $result = MedicalResult::factory()->create();
+        MedicalResultTranslation::factory()->for($result)->create([
+            'locale' => 'es', 'title' => 'Estudio', 'description' => null,
+        ]);
+        $english = MedicalResultTranslation::factory()->for($result)->create(['locale' => 'en']);
+        $update = route('staff.medical-results.update', $result);
+
+        $this->actingAs($staff, 'staff')->put($update, ['title' => 'Estudio'])->assertSessionHasNoErrors();
+        $this->assertFalse($english->refresh()->requires_review);
+        $this->post($update, ['_method' => 'put', 'title' => 'Estudio', 'files' => [$this->pdf()]])
+            ->assertSessionHasNoErrors();
+        $this->assertTrue($english->refresh()->requires_review);
     }
 
     private function editAfterRouteBinding(MedicalResult $result): void

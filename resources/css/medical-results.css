@@ -71,6 +71,9 @@
 .medical-results__card h2 { margin: 0 0 .85rem; color: var(--color-primary-dark); font-size: 1rem; }
 .medical-results__form-grid, .medical-results__metadata { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .medical-results__field--wide { grid-column: 1 / -1; }
+.medical-results__translation { display: grid; gap: .5rem; padding-top: .75rem; border-top: 1px solid #edf1f6; }
+.medical-results__translation-toggle { display: flex; align-items: center; gap: .45rem; color: #485870; font-size: .85rem; font-weight: 650; }
+.medical-results__translation p { margin: 0; }
 .medical-results__metadata { margin: 0; }
 .medical-results__metadata dt { color: #65748a; font-size: .75rem; }
 .medical-results__metadata dd { margin: 0; color: var(--color-text); font-size: .85rem; font-weight: 650; }

@@ -22,7 +22,9 @@ class MedicalResultRepository
                 ->whereNotNull('published_at'))
             ->when($filters['search'] ?? null, function (Builder $query, string $search) use ($clientId): void {
                 $query->where(function (Builder $match) use ($search, $clientId): void {
-                    $match->whereHas('translations', fn (Builder $translation) => $translation->where('title', 'like', "%{$search}%"));
+                    $match->whereHas('translations', fn (Builder $translation) => $translation
+                        ->when($clientId !== null, fn (Builder $query) => $query->reviewed())
+                        ->where('title', 'like', "%{$search}%"));
 
                     if ($clientId === null) {
                         $match->orWhereHas('client', fn (Builder $client) => $client
@@ -55,7 +57,7 @@ class MedicalResultRepository
 
         return $query->sharedLock()
             ->with([
-                'translations' => fn ($relation) => $relation->sharedLock(),
+                'translations' => fn ($relation) => $relation->reviewed()->sharedLock(),
                 'documents' => fn ($relation) => $relation->select(['id', 'medical_result_id'])->sharedLock(),
             ])
             ->paginate(12, total: $total)
@@ -70,7 +72,7 @@ class MedicalResultRepository
     public function loadClientDetails(MedicalResult $result): MedicalResult
     {
         $snapshot = $this->lockForRead($result)->load([
-            'translations' => fn ($relation) => $relation->sharedLock(),
+            'translations' => fn ($relation) => $relation->reviewed()->sharedLock(),
             'documents' => fn ($relation) => $relation->sharedLock(),
             'appointment' => fn ($relation) => $relation->sharedLock(),
         ]);
@@ -133,12 +135,21 @@ class MedicalResultRepository
         $result->update(['appointment_id' => $appointmentId]);
     }
 
-    public function saveSpanishTranslation(MedicalResult $result, string $title, ?string $description): void
+    public function saveTranslation(MedicalResult $result, LocaleEnum $locale, string $title, ?string $description): bool
     {
-        $result->translations()->updateOrCreate(['locale' => LocaleEnum::Spanish->value], [
+        $translation = $result->translations()->updateOrCreate(['locale' => $locale->value], [
             'title' => $title,
             'description' => $description,
+            'requires_review' => false,
         ]);
+
+        return $translation->wasRecentlyCreated || $translation->wasChanged(['title', 'description']);
+    }
+
+    public function markOtherTranslationsForReview(MedicalResult $result): void
+    {
+        $result->translations()->where('locale', '!=', LocaleEnum::Spanish->value)
+            ->update(['requires_review' => true]);
     }
 
     public function addDocument(MedicalResult $result, string $path, string $name, string $mimeType, int $size): void

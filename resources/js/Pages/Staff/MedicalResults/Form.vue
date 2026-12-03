@@ -21,6 +21,9 @@ const form = useForm({
   appointment_uuid: props.result?.appointment?.uuid || '',
   title: props.result?.title || '',
   description: props.result?.description || '',
+  review_english: false,
+  english_title: props.result?.englishTranslation?.title || '',
+  english_description: props.result?.englishTranslation?.description || '',
   files: [],
   remove_documents: [],
 })
@@ -132,6 +135,24 @@ function submit() {
             <textarea v-model.trim="form.description" rows="4" maxlength="5000" />
             <small v-if="form.errors.description" class="medical-results__error">{{ form.errors.description }}</small>
           </label>
+          <div class="medical-results__field--wide medical-results__translation">
+            <label class="medical-results__translation-toggle"><input v-model="form.review_english" type="checkbox" /> Revisar traducción al inglés</label>
+            <p v-if="result?.englishTranslation?.requiresReview" class="medical-results__muted">La traducción está pendiente de revisión. Mientras tanto, el paciente verá el texto en español.</p>
+            <small v-if="form.errors.review_english" class="medical-results__error">{{ form.errors.review_english }}</small>
+            <div v-if="form.review_english" class="medical-results__form-grid">
+              <p class="medical-results__field--wide medical-results__muted">Al guardar, confirmas que estos textos corresponden al informe actualizado.</p>
+              <label class="medical-results__field medical-results__field--wide">
+                <span>Nombre del estudio en inglés</span>
+                <input v-model.trim="form.english_title" type="text" maxlength="255" required />
+                <small v-if="form.errors.english_title" class="medical-results__error">{{ form.errors.english_title }}</small>
+              </label>
+              <label class="medical-results__field medical-results__field--wide">
+                <span>Descripción en inglés</span>
+                <textarea v-model.trim="form.english_description" rows="4" maxlength="5000" />
+                <small v-if="form.errors.english_description" class="medical-results__error">{{ form.errors.english_description }}</small>
+              </label>
+            </div>
+          </div>
         </div>
       </section>
 
