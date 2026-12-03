@@ -11,6 +11,12 @@ class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
 
+    public function version(Request $request): string
+    {
+        // Invalidate page history created before medical results were encrypted.
+        return hash('xxh128', parent::version($request).':medical-results-history');
+    }
+
     public function share(Request $request): array
     {
         return [

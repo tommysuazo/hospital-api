@@ -11,6 +11,7 @@ use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -26,6 +27,50 @@ class MedicalResultPortalTest extends TestCase
         $this->seed(RoleAndPermissionSeeder::class);
         Storage::fake('local');
         Storage::fake('public');
+    }
+
+    public function test_result_pages_use_encrypted_history_and_prevent_response_caching(): void
+    {
+        $staff = User::factory()->create()->assignRole('laboratory');
+        $client = Client::factory()->create();
+        $result = MedicalResult::factory()->for($client)->published()->create();
+        $draft = MedicalResult::factory()->for($client)->create();
+
+        $this->actingAs($client, 'client');
+        foreach ([route('client.medical-results.index'), route('client.medical-results.show', $result)] as $url) {
+            Inertia::encryptHistory(false);
+            $response = $this->get($url)->assertOk()->assertHeaderContains('Cache-Control', 'no-store');
+            $this->assertTrue($response->inertiaPage()['encryptHistory']);
+        }
+
+        $this->actingAs($staff, 'staff');
+        foreach ([
+            route('staff.dashboard'),
+            route('staff.medical-results.index'),
+            route('staff.medical-results.show', $result),
+            route('staff.medical-results.create'),
+            route('staff.medical-results.edit', $draft),
+        ] as $url) {
+            Inertia::encryptHistory(false);
+            $response = $this->get($url)->assertOk()->assertHeaderContains('Cache-Control', 'no-store');
+            $this->assertTrue($response->inertiaPage()['encryptHistory']);
+        }
+    }
+
+    public function test_logout_invalidates_the_session_and_clears_inertia_history(): void
+    {
+        $staff = User::factory()->create()->assignRole('viewer');
+        $client = Client::factory()->create();
+        $result = MedicalResult::factory()->for($client)->published()->create();
+
+        $this->actingAs($staff, 'staff')->actingAs($client, 'client');
+        $this->post(route('public.auth.logout'))->assertRedirectToRoute('public.login');
+
+        $this->assertGuest('staff');
+        $this->assertGuest('client');
+        $this->assertTrue($this->get(route('public.login'))->assertOk()->inertiaPage()['clearHistory']);
+        $this->assertFalse($this->get(route('public.login'))->assertOk()->inertiaPage()['clearHistory']);
+        $this->get(route('client.medical-results.show', $result))->assertRedirectToRoute('public.login');
     }
 
     public function test_staff_can_upload_publish_and_withdraw_a_result_for_its_patient(): void

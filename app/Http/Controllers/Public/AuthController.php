@@ -224,6 +224,7 @@ class AuthController extends Controller
         $this->authService->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        Inertia::clearHistory();
 
         return to_route('public.login')->with('status', 'Tu sesión se cerró correctamente.');
     }

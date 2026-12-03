@@ -13,6 +13,7 @@ use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\MedicalResultController as StaffMedicalResultController;
 use App\Http\Controllers\Staff\ModuleController as StaffModuleController;
 use Illuminate\Support\Facades\Route;
+use Inertia\EncryptHistoryMiddleware;
 
 Route::name('public.')->group(function () {
     Route::get('/', [PageController::class, 'home'])->name('home');
@@ -58,7 +59,10 @@ Route::prefix('portal')->name('client.')->middleware('auth:client')->group(funct
             ->name('update');
     });
 
-    Route::prefix('medical-results')->name('medical-results.')->scopeBindings()->group(function () {
+    Route::prefix('medical-results')->name('medical-results.')->middleware([
+        EncryptHistoryMiddleware::class,
+        'cache.headers:private;no_store',
+    ])->scopeBindings()->group(function () {
         Route::get('/', [ClientMedicalResultController::class, 'index'])->name('index');
         Route::get('/{medicalResult}', [ClientMedicalResultController::class, 'show'])->name('show');
         Route::get('/{medicalResult}/documents/{document}', MedicalResultDocumentController::class)->name('documents.show');
@@ -76,7 +80,10 @@ Route::prefix('portal')->name('client.')->middleware('auth:client')->group(funct
 });
 
 Route::prefix('staff')->name('staff.')->middleware('auth:staff')->group(function () {
-    Route::get('/', [StaffDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', [StaffDashboardController::class, 'index'])->middleware([
+        EncryptHistoryMiddleware::class,
+        'cache.headers:private;no_store',
+    ])->name('dashboard');
 
     Route::prefix('appointments')->name('appointments.')->group(function () {
         Route::get('/', [StaffAppointmentController::class, 'index'])->name('index');
@@ -93,7 +100,10 @@ Route::prefix('staff')->name('staff.')->middleware('auth:staff')->group(function
         ->defaults('module', 'clients')->name('clients.index');
     Route::get('/doctors', [StaffModuleController::class, 'show'])
         ->defaults('module', 'doctors')->name('doctors.index');
-    Route::prefix('medical-results')->name('medical-results.')->scopeBindings()->group(function () {
+    Route::prefix('medical-results')->name('medical-results.')->middleware([
+        EncryptHistoryMiddleware::class,
+        'cache.headers:private;no_store',
+    ])->scopeBindings()->group(function () {
         Route::get('/', [StaffMedicalResultController::class, 'index'])->name('index');
         Route::get('/create', [StaffMedicalResultController::class, 'create'])->name('create');
         Route::post('/', [StaffMedicalResultController::class, 'store'])->name('store');
