@@ -8,9 +8,6 @@
 .staff-secondary-action { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 42px; padding: .7rem 1rem; border: 0; border-radius: 10px; font-size: .75rem; font-weight: 750; text-decoration: none; white-space: nowrap; }
 .staff-primary-action { color: white; background: #2bae78; box-shadow: 0 8px 18px rgba(43, 174, 120, .2); }
 .staff-secondary-action { border: 1px solid #dce3ed; color: #274481; background: white; }
-.staff-feedback { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; padding: .8rem 1rem; border: 1px solid; border-radius: 11px; font-size: .75rem; font-weight: 650; }
-.staff-feedback--success { border-color: #cde9db; color: #257052; background: #effaf5; }
-.staff-feedback--error { border-color: #f1cdd2; color: #a13f4b; background: #fff3f4; }
 
 .staff-appointment-filters { display: grid; grid-template-columns: minmax(240px, 1.5fr) repeat(3, minmax(145px, .8fr)) repeat(2, minmax(135px, .65fr)); gap: .75rem; margin-bottom: 1rem; padding: 1rem; border: 1px solid #e1e7ef; border-radius: 15px; background: white; box-shadow: 0 4px 16px rgba(28, 51, 100, .03); }
 .staff-appointment-filters label,

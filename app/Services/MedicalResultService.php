@@ -108,6 +108,10 @@ class MedicalResultService
                 }
 
                 $files = $data['files'] ?? [];
+                if ($files && ! $result->wasUploadedBy($staff) && $this->results->hasDocuments($result)) {
+                    throw new KnownException('Para cargar archivos con tu cuenta, primero retira todos los adjuntos anteriores.');
+                }
+
                 foreach ($files as $file) {
                     $path = $disk->putFile("medical-results/{$result->uuid}", $file, 'private');
 
@@ -118,6 +122,12 @@ class MedicalResultService
                     $savedPaths[] = $path;
                     $name = Str::limit(preg_replace('/[[:cntrl:]]/', '', $file->getClientOriginalName()), 255, '');
                     $this->results->addDocument($result, $path, $name ?: 'Documento', $file->getMimeType(), $file->getSize());
+                }
+
+                if ($files) {
+                    $this->results->recordUploader($result, $staff->id);
+                } elseif ($removed && ! $this->results->hasDocuments($result)) {
+                    $this->results->recordUploader($result, null);
                 }
 
                 if ($textChanged || $removed || $files) {
@@ -143,6 +153,10 @@ class MedicalResultService
     {
         DB::transaction(function () use ($result, $staff): void {
             $result = $this->results->lock($result);
+            if (! $result->wasUploadedBy($staff)) {
+                throw new KnownException('Solo quien cargó los documentos puede publicar el resultado.');
+            }
+
             if ($result->isPublished()) {
                 return;
             }

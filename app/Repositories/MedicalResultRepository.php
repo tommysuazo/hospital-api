@@ -102,7 +102,7 @@ class MedicalResultRepository
 
     public function loadStaffDetails(MedicalResult $result): MedicalResult
     {
-        return $result->load(['translations', 'documents', 'appointment', 'client', 'creator', 'publisher', 'withdrawer'])
+        return $result->load(['translations', 'documents', 'appointment', 'client', 'creator', 'uploader', 'publisher', 'withdrawer'])
             ->loadCount('documents');
     }
 
@@ -179,6 +179,16 @@ class MedicalResultRepository
     public function documents(MedicalResult $result): Collection
     {
         return $result->documents()->get();
+    }
+
+    public function hasDocuments(MedicalResult $result): bool
+    {
+        return $result->documents()->exists();
+    }
+
+    public function recordUploader(MedicalResult $result, ?int $userId): void
+    {
+        $result->update(['uploaded_by' => $userId]);
     }
 
     public function markPublished(MedicalResult $result, int $userId): void

@@ -48,6 +48,7 @@ class MedicalResultResource extends JsonResource
                     'canPreview' => in_array($document->mime_type, MedicalResultService::DOCUMENT_MIME_TYPES, true),
                 ])->values()->all()),
             'createdBy' => $this->when($staff && $this->relationLoaded('creator'), fn () => $this->name($this->creator)),
+            'uploadedBy' => $this->when($staff && $this->relationLoaded('uploader'), fn () => $this->name($this->uploader)),
             'publishedBy' => $this->when($staff && $this->relationLoaded('publisher'), fn () => $this->name($this->publisher)),
             'withdrawnBy' => $this->when($staff && $this->relationLoaded('withdrawer'), fn () => $this->name($this->withdrawer)),
             'withdrawnAt' => $this->when($staff, fn () => $this->withdrawn_at?->toIso8601String()),

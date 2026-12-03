@@ -25,6 +25,7 @@ function formatSize(bytes) {
         <div v-if="result.publishedAt"><dt>Última publicación</dt><dd>{{ formatResultDate(result.publishedAt) }}<template v-if="staff && result.publishedBy"> · {{ result.publishedBy }}</template></dd></div>
         <div v-if="result.appointment"><dt>Cita asociada</dt><dd>{{ formatResultDate(result.appointment.date) }} · Turno #{{ result.appointment.turnNumber }}</dd></div>
         <div v-if="staff && result.createdBy"><dt>Registrado por</dt><dd>{{ result.createdBy }}</dd></div>
+        <div v-if="staff && result.uploadedBy"><dt>Archivos cargados por</dt><dd>{{ result.uploadedBy }}</dd></div>
         <div v-if="staff && result.withdrawnAt"><dt>Último retiro</dt><dd>{{ formatResultDate(result.withdrawnAt) }}<template v-if="result.withdrawnBy"> · {{ result.withdrawnBy }}</template></dd></div>
       </dl>
       <p v-if="result.description" class="medical-results__description">{{ result.description }}</p>

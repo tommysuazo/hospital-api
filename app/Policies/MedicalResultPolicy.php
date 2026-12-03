@@ -34,6 +34,16 @@ class MedicalResultPolicy
 
     public function publish(User $user, MedicalResult $medicalResult): bool
     {
+        return $this->uploadDocuments($user) && $medicalResult->wasUploadedBy($user);
+    }
+
+    public function uploadDocuments(User $user): bool
+    {
+        return $user->hasAnyRole(['doctor', 'laboratory']) && $this->allows($user, 'publish');
+    }
+
+    public function withdraw(User $user, MedicalResult $medicalResult): bool
+    {
         return $this->allows($user, 'publish');
     }
 

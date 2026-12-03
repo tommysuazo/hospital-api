@@ -236,7 +236,7 @@ class AppointmentStructureTest extends TestCase
 
     public function test_appointment_history_records_are_immutable_and_permanent(): void
     {
-        $history = AppointmentHistory::factory()->create();
+        $history = AppointmentHistory::factory()->create(['event' => AppointmentHistoryEventEnum::Created->value]);
 
         try {
             $history->update(['event' => AppointmentHistoryEventEnum::Cancelled->value]);
@@ -246,7 +246,7 @@ class AppointmentStructureTest extends TestCase
 
             $this->assertDatabaseHas('appointment_histories', [
                 'id' => $history->id,
-                'event' => $history->event,
+                'event' => AppointmentHistoryEventEnum::Created->value,
             ]);
         }
 

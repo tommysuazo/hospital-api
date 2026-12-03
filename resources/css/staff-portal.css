@@ -101,6 +101,10 @@
 .staff-page-heading__date span { display: flex; flex-direction: column; font-size: 0.72rem; font-weight: 650; text-transform: capitalize; }
 .staff-page-heading__date small { color: #929baa; font-size: 0.59rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
 
+.staff-feedback { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; padding: .8rem 1rem; border: 1px solid; border-radius: 11px; font-size: .75rem; font-weight: 650; }
+.staff-feedback--success { border-color: #cde9db; color: #257052; background: #effaf5; }
+.staff-feedback--error { border-color: #f1cdd2; color: #a13f4b; background: #fff3f4; }
+
 .staff-stat-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.9rem; }
 .staff-stat-card { min-width: 0; padding: 1.1rem; border: 1px solid #e2e7ee; border-radius: 16px; background: white; box-shadow: 0 5px 18px rgba(28, 51, 100, 0.035); transition: transform 0.2s ease, box-shadow 0.2s ease; }
 .staff-stat-card--link { display: block; color: inherit; text-decoration: none; }

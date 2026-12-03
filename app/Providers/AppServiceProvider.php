@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\MedicalResult;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Gate;
@@ -22,12 +23,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::before(function (Authenticatable $account): ?bool {
-            if ($account instanceof User && $account->hasRole('super-admin')) {
-                return true;
+        Gate::before(function (Authenticatable $account, string $ability, array $arguments): ?bool {
+            if (! ($account instanceof User && $account->hasRole('super-admin'))) {
+                return null;
             }
 
-            return null;
+            $target = $arguments[0] ?? null;
+            $medicalResult = $target === MedicalResult::class || $target instanceof MedicalResult;
+            if ($medicalResult && in_array($ability, ['uploadDocuments', 'publish'], true)) {
+                return null;
+            }
+
+            return true;
         });
     }
 }

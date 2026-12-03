@@ -15,6 +15,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -110,6 +111,7 @@ class MedicalResultPortalTest extends TestCase
         $this->actingAs($staff, 'staff')->get(route('staff.medical-results.create', ['client_uuid' => $client->uuid]))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Staff/MedicalResults/Form')->has('appointments', 1)
+                ->where('canUploadDocuments', true)
                 ->where('appointments.0.value', $appointment->uuid));
 
         $this->post(route('staff.medical-results.store'), [
@@ -126,6 +128,7 @@ class MedicalResultPortalTest extends TestCase
         $result = MedicalResult::query()->sole();
         $this->assertSame('draft', $result->status);
         $this->assertSame($staff->id, $result->created_by);
+        $this->assertSame($staff->id, $result->uploaded_by);
         $this->assertSame($appointment->id, $result->appointment_id);
         $this->assertCount(2, $result->documents);
         $this->assertEqualsCanonicalizing(['application/pdf', 'image/png'], $result->documents->pluck('mime_type')->all());
@@ -159,6 +162,7 @@ class MedicalResultPortalTest extends TestCase
             ->where('result.title', 'Hemograma completo')
             ->has('result.documents', 2)
             ->missing('result.documents.0.file_path')
+            ->missing('result.uploadedBy')
             ->missing('result.client'));
         $this->get(route('client.medical-results.index', ['search' => 'Hemograma']))->assertInertia(fn (Assert $page) => $page
             ->has('results.data', 1)->where('results.meta.total', 1)->where('results.data.0.uuid', $result->uuid)
@@ -221,7 +225,158 @@ class MedicalResultPortalTest extends TestCase
         $this->actingAs($worker, 'staff')->patch(route('staff.medical-results.publish', $result))->assertForbidden();
 
         $publisher = User::factory()->create()->assignRole(Role::findByName('doctor', 'web'));
-        $this->actingAs($publisher, 'staff')->patch(route('staff.medical-results.publish', $result))->assertSessionHasErrors('medical_result');
+        $this->actingAs($publisher, 'staff')->patch(route('staff.medical-results.publish', $result))->assertForbidden();
+    }
+
+    public function test_only_doctors_and_laboratory_staff_can_upload_and_only_the_uploader_can_publish(): void
+    {
+        $recordsManager = User::factory()->create()->assignRole('records-manager');
+        $recordsManager->givePermissionTo(Permission::findByName('medical-results.publish', 'web'));
+        $admin = User::factory()->create()->assignRole('super-admin');
+        $doctor = User::factory()->create()->assignRole('doctor');
+        $technician = User::factory()->create()->assignRole('laboratory');
+        $client = Client::factory()->create();
+        $data = ['client_uuid' => $client->uuid, 'title' => 'Informe'];
+        $store = route('staff.medical-results.store');
+
+        foreach ([$recordsManager, $admin] as $staff) {
+            $this->actingAs($staff, 'staff')->get(route('staff.medical-results.create'))->assertInertia(
+                fn (Assert $page) => $page->where('canUploadDocuments', false)
+            );
+            $this->post($store, [...$data, 'files' => [$this->pdf()]])->assertForbidden();
+        }
+
+        $this->actingAs($recordsManager, 'staff')->post($store, [...$data, 'uploaded_by' => $doctor->id])
+            ->assertSessionHasNoErrors()->assertRedirect();
+        $result = MedicalResult::query()->sole();
+        $this->assertSame($recordsManager->id, $result->created_by);
+        $this->assertNull($result->uploaded_by);
+
+        $show = route('staff.medical-results.show', $result);
+        $update = route('staff.medical-results.update', $result);
+        $publish = route('staff.medical-results.publish', $result);
+
+        foreach ([$recordsManager, $admin] as $staff) {
+            $this->actingAs($staff, 'staff')->post($update, [
+                '_method' => 'put', 'title' => 'Informe', 'files' => [$this->pdf()],
+            ])->assertForbidden();
+        }
+        $this->assertSame([], Storage::disk('local')->allFiles());
+
+        $this->actingAs($doctor, 'staff')->post($update, [
+            '_method' => 'put', 'title' => 'Informe', 'files' => [$this->pdf()],
+        ])->assertSessionHasNoErrors()->assertRedirect($show);
+        $this->assertSame($doctor->id, $result->refresh()->uploaded_by);
+        $this->get($show)->assertInertia(fn (Assert $page) => $page
+            ->where('canPublish', true)
+            ->where('result.uploadedBy', trim("{$doctor->first_name} {$doctor->last_name}")));
+
+        foreach ([$technician, $recordsManager, $admin] as $staff) {
+            $this->actingAs($staff, 'staff')->get($show)
+                ->assertInertia(fn (Assert $page) => $page->where('canPublish', false));
+            $this->patch($publish)->assertForbidden();
+        }
+        $this->assertFalse($result->refresh()->isPublished());
+
+        $this->actingAs($doctor, 'staff')->patch($publish)->assertRedirect($show);
+        $this->assertSame($doctor->id, $result->refresh()->published_by);
+    }
+
+    public function test_a_different_uploader_must_replace_all_existing_attachments_to_publish(): void
+    {
+        $original = User::factory()->create()->assignRole('laboratory');
+        $replacement = User::factory()->create()->assignRole('doctor');
+        $result = MedicalResult::factory()->create(['uploaded_by' => $original->id]);
+        $documents = MedicalResultDocument::factory()->count(2)->for($result)->create();
+        $update = route('staff.medical-results.update', $result);
+        $publish = route('staff.medical-results.publish', $result);
+
+        $this->actingAs($replacement, 'staff')->post($update, [
+            '_method' => 'put',
+            'title' => 'Informe',
+            'remove_documents' => [$documents->first()->uuid],
+            'files' => [$this->pdf()],
+        ])->assertSessionHasErrors('medical_result');
+        $this->assertSame($original->id, $result->refresh()->uploaded_by);
+        $this->assertCount(2, $result->documents);
+
+        $this->post($update, [
+            '_method' => 'put',
+            'title' => 'Informe actualizado',
+            'remove_documents' => $documents->pluck('uuid')->all(),
+            'files' => [$this->pdf()],
+        ])->assertSessionHasNoErrors();
+        $this->assertCount(1, $result->refresh()->documents);
+        $this->assertSame($replacement->id, $result->uploaded_by);
+        $this->actingAs($original, 'staff')->patch($publish)->assertForbidden();
+        $this->actingAs($replacement, 'staff')->patch($publish)->assertSessionHasNoErrors();
+        $this->assertSame($replacement->id, $result->refresh()->published_by);
+    }
+
+    public function test_staff_with_only_write_permissions_returns_to_the_dashboard_after_result_changes(): void
+    {
+        $role = Role::findByName('laboratory', 'web');
+        $role->syncPermissions(
+            Permission::findByName('medical-results.create', 'web'),
+            Permission::findByName('medical-results.update', 'web'),
+            Permission::findByName('medical-results.publish', 'web'),
+            Permission::findByName('medical-results.delete', 'web'),
+        );
+        $staff = User::factory()->create()->assignRole($role);
+        $client = Client::factory()->create();
+        $dashboard = route('staff.dashboard');
+
+        $this->actingAs($staff, 'staff')->post(route('staff.medical-results.store'), [
+            'client_uuid' => $client->uuid,
+            'title' => 'Informe',
+            'files' => [$this->pdf()],
+        ])->assertRedirect($dashboard)->assertSessionHas('status', 'Borrador guardado.');
+
+        $result = MedicalResult::query()->sole();
+        $this->get($dashboard)->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Staff/Dashboard')->where('status', 'Borrador guardado.'));
+        $this->get(route('staff.medical-results.index'))->assertForbidden();
+        $this->get(route('staff.medical-results.show', $result))->assertForbidden();
+
+        $this->put(route('staff.medical-results.update', $result), ['title' => 'Informe actualizado'])
+            ->assertRedirect($dashboard)->assertSessionHas('status', 'Cambios guardados.');
+        $this->assertSame('Informe actualizado', $result->translations()->sole()->title);
+
+        $this->patch(route('staff.medical-results.publish', $result))
+            ->assertRedirect($dashboard)->assertSessionHas('status', 'Resultado publicado.');
+        $this->assertTrue($result->refresh()->isPublished());
+
+        $this->patch(route('staff.medical-results.withdraw', $result))
+            ->assertRedirect($dashboard)->assertSessionHas('status', 'Resultado retirado.');
+        $this->assertSame('withdrawn', $result->refresh()->displayStatus());
+
+        $this->delete(route('staff.medical-results.destroy', $result))
+            ->assertRedirect($dashboard)->assertSessionHas('status', 'Borrador eliminado.');
+        $this->assertSoftDeleted($result);
+    }
+
+    public function test_staff_with_list_access_returns_to_the_list_when_the_detail_is_unavailable(): void
+    {
+        $staff = User::factory()->create();
+        $staff->givePermissionTo(
+            Permission::findByName('medical-results.create', 'web'),
+            Permission::findByName('medical-results.delete', 'web'),
+            Permission::findByName('medical-results.viewAny', 'web'),
+        );
+        $client = Client::factory()->create();
+        $index = route('staff.medical-results.index');
+
+        $this->actingAs($staff, 'staff')->post(route('staff.medical-results.store'), [
+            'client_uuid' => $client->uuid,
+            'title' => 'Informe',
+        ])->assertRedirect($index)->assertSessionHas('status', 'Borrador guardado.');
+
+        $result = MedicalResult::query()->sole();
+        $this->get($index)->assertOk();
+        $this->get(route('staff.medical-results.show', $result))->assertForbidden();
+        $this->delete(route('staff.medical-results.destroy', $result))
+            ->assertRedirect($index)->assertSessionHas('status', 'Borrador eliminado.');
+        $this->assertSoftDeleted($result);
     }
 
     public function test_editing_replaces_documents_only_after_a_result_is_withdrawn(): void
@@ -302,7 +457,7 @@ class MedicalResultPortalTest extends TestCase
 
     public function test_staff_can_repair_and_publish_a_result_with_a_missing_publication_timestamp(): void
     {
-        $staff = User::factory()->create()->assignRole('super-admin');
+        $staff = User::factory()->create()->assignRole('super-admin', 'laboratory');
         $client = Client::factory()->create();
         $result = MedicalResult::factory()->for($client)->published()->create(['published_at' => null]);
         $show = route('client.medical-results.show', $result);
@@ -318,7 +473,7 @@ class MedicalResultPortalTest extends TestCase
             ->has('results.data', 1)->where('results.data.0.uuid', $result->uuid));
         $this->get(route('staff.medical-results.index', ['status' => 'published']))
             ->assertInertia(fn (Assert $page) => $page->has('results.data', 0));
-        $this->patch(route('staff.medical-results.publish', $result))->assertSessionHasErrors('medical_result');
+        $this->patch(route('staff.medical-results.publish', $result))->assertForbidden();
 
         $this->post(route('staff.medical-results.update', $result), [
             '_method' => 'put',
@@ -354,7 +509,7 @@ class MedicalResultPortalTest extends TestCase
     {
         $staff = User::factory()->create()->assignRole('laboratory');
         $client = Client::factory()->create();
-        $result = MedicalResult::factory()->for($client)->published()->create();
+        $result = MedicalResult::factory()->for($client)->published()->create(['uploaded_by' => $staff->id]);
         $document = MedicalResultDocument::factory()->for($result)->create();
         Storage::disk('local')->put($document->file_path, $this->pdfContent());
         MedicalResultTranslation::factory()->for($result)->create([

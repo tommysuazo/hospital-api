@@ -11,6 +11,8 @@ const props = defineProps({
   result: { type: Object, required: true },
   canEdit: Boolean,
   canPublish: Boolean,
+  canWithdraw: Boolean,
+  canUploadDocuments: Boolean,
   canDelete: Boolean,
   status: String,
 })
@@ -53,15 +55,16 @@ function deleteDraft() {
       </div>
       <div class="medical-results__actions">
         <Link v-if="canEdit" :href="`${base}/${result.uuid}/edit`" class="medical-results__button"><Pencil :size="16" /> Editar</Link>
-        <button v-if="canPublish && result.status === 'published'" class="medical-results__button" type="button" :disabled="processing" @click="setPublication(false)"><EyeOff :size="16" /> Retirar</button>
-        <button v-else-if="canPublish" class="medical-results__button medical-results__button--primary" type="button" :disabled="processing || !result.documentCount" @click="setPublication(true)"><Send :size="16" /> Publicar</button>
+        <button v-if="canWithdraw && result.status === 'published'" class="medical-results__button" type="button" :disabled="processing" @click="setPublication(false)"><EyeOff :size="16" /> Retirar</button>
+        <button v-else-if="canPublish && result.status !== 'published'" class="medical-results__button medical-results__button--primary" type="button" :disabled="processing || !result.documentCount" @click="setPublication(true)"><Send :size="16" /> Publicar</button>
         <button v-if="canDelete" class="medical-results__button medical-results__button--danger" type="button" :disabled="processing" @click="deleteDraft"><Trash2 :size="16" /> Eliminar borrador</button>
       </div>
     </header>
 
     <p v-if="status" class="medical-results__notice" role="status">{{ status }}</p>
     <p v-if="page.props?.errors?.medical_result" class="medical-results__notice medical-results__notice--error" role="alert">{{ page.props.errors.medical_result }}</p>
-    <p v-else-if="canPublish && result.status !== 'published' && !result.documentCount" class="medical-results__notice">Adjunta al menos un archivo antes de publicar.</p>
+    <p v-else-if="canEdit && canUploadDocuments && !result.documentCount" class="medical-results__notice">Adjunta al menos un archivo antes de publicar.</p>
+    <p v-else-if="canEdit && canUploadDocuments && !result.uploadedBy && !canPublish" class="medical-results__notice">Reemplaza los archivos sin autor registrado para poder publicar este resultado.</p>
 
     <ResultDetails :result="result" staff />
   </section>

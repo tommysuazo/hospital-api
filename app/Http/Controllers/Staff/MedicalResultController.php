@@ -42,6 +42,7 @@ class MedicalResultController extends Controller
 
         return Inertia::render('Staff/MedicalResults/Form', [
             'selectedClientUuid' => $data['client_uuid'] ?? '',
+            'canUploadDocuments' => Gate::allows('uploadDocuments', MedicalResult::class),
             'clients' => fn () => $this->service->activeClients()->map(fn (Client $client): array => [
                 'value' => $client->uuid,
                 'label' => trim("{$client->first_name} {$client->last_name}").($client->document_number ? " · {$client->document_number}" : ''),
@@ -53,14 +54,15 @@ class MedicalResultController extends Controller
     public function store(SaveMedicalResultRequest $request): RedirectResponse
     {
         Gate::authorize('create', MedicalResult::class);
+        $data = $this->authorizedDraftData($request);
 
         try {
-            $result = $this->service->saveDraft($request->user(), $request->validated());
+            $result = $this->service->saveDraft($request->user(), $data);
         } catch (KnownException $exception) {
             return back()->withErrors(['medical_result' => $exception->getMessage()]);
         }
 
-        return $this->redirectToResult($result, 'Borrador guardado.');
+        return $this->redirectToAccessiblePage('Borrador guardado.', $result);
     }
 
     public function show(Request $request, MedicalResult $medicalResult): Response
@@ -72,6 +74,8 @@ class MedicalResultController extends Controller
             'result' => MedicalResultResource::make($this->service->details($medicalResult, staff: true))->resolve($request),
             'canEdit' => $draft && Gate::allows('update', $medicalResult),
             'canPublish' => Gate::allows('publish', $medicalResult),
+            'canWithdraw' => Gate::allows('withdraw', $medicalResult),
+            'canUploadDocuments' => Gate::allows('uploadDocuments', MedicalResult::class),
             'canDelete' => $draft && Gate::allows('delete', $medicalResult),
             'status' => $request->session()->get('status'),
         ]);
@@ -82,11 +86,12 @@ class MedicalResultController extends Controller
         Gate::authorize('update', $medicalResult);
 
         if ($medicalResult->isPublished()) {
-            return $this->redirectToResult($medicalResult, 'Retira el resultado publicado antes de modificarlo.');
+            return $this->redirectToAccessiblePage('Retira el resultado publicado antes de modificarlo.', $medicalResult);
         }
 
         return Inertia::render('Staff/MedicalResults/Form', [
             'result' => MedicalResultResource::make($this->service->details($medicalResult, staff: true))->resolve($request),
+            'canUploadDocuments' => Gate::allows('uploadDocuments', MedicalResult::class),
             'appointments' => $this->appointmentOptions($this->service->appointmentsForResult($medicalResult)),
         ]);
     }
@@ -94,14 +99,15 @@ class MedicalResultController extends Controller
     public function update(SaveMedicalResultRequest $request, MedicalResult $medicalResult): RedirectResponse
     {
         Gate::authorize('update', $medicalResult);
+        $data = $this->authorizedDraftData($request);
 
         try {
-            $this->service->saveDraft($request->user(), $request->validated(), $medicalResult);
+            $this->service->saveDraft($request->user(), $data, $medicalResult);
         } catch (KnownException $exception) {
             return back()->withErrors(['medical_result' => $exception->getMessage()]);
         }
 
-        return $this->redirectToResult($medicalResult, 'Cambios guardados.');
+        return $this->redirectToAccessiblePage('Cambios guardados.', $medicalResult);
     }
 
     public function publish(Request $request, MedicalResult $medicalResult): RedirectResponse
@@ -114,15 +120,15 @@ class MedicalResultController extends Controller
             return back()->withErrors(['medical_result' => $exception->getMessage()]);
         }
 
-        return $this->redirectToResult($medicalResult, 'Resultado publicado.');
+        return $this->redirectToAccessiblePage('Resultado publicado.', $medicalResult);
     }
 
     public function withdraw(Request $request, MedicalResult $medicalResult): RedirectResponse
     {
-        Gate::authorize('publish', $medicalResult);
+        Gate::authorize('withdraw', $medicalResult);
         $this->service->withdraw($medicalResult, $request->user());
 
-        return $this->redirectToResult($medicalResult, 'Resultado retirado.');
+        return $this->redirectToAccessiblePage('Resultado retirado.', $medicalResult);
     }
 
     public function destroy(MedicalResult $medicalResult): RedirectResponse
@@ -135,7 +141,18 @@ class MedicalResultController extends Controller
             return back()->withErrors(['medical_result' => $exception->getMessage()]);
         }
 
-        return to_route('staff.medical-results.index')->with('status', 'Borrador eliminado.');
+        return $this->redirectToAccessiblePage('Borrador eliminado.');
+    }
+
+    private function authorizedDraftData(SaveMedicalResultRequest $request): array
+    {
+        $data = $request->validated();
+
+        if ($data['files'] ?? []) {
+            Gate::authorize('uploadDocuments', MedicalResult::class);
+        }
+
+        return $data;
     }
 
     private function appointmentOptions(Collection $appointments): Collection
@@ -146,11 +163,13 @@ class MedicalResultController extends Controller
         ])->values();
     }
 
-    private function redirectToResult(MedicalResult $result, string $status): RedirectResponse
+    private function redirectToAccessiblePage(string $status, ?MedicalResult $result = null): RedirectResponse
     {
-        $redirect = Gate::allows('view', $result)
-            ? to_route('staff.medical-results.show', $result)
-            : to_route('staff.medical-results.index');
+        $redirect = match (true) {
+            $result !== null && Gate::allows('view', $result) => to_route('staff.medical-results.show', $result),
+            Gate::allows('viewAny', MedicalResult::class) => to_route('staff.medical-results.index'),
+            default => to_route('staff.dashboard'),
+        };
 
         return $redirect->with('status', $status);
     }

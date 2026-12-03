@@ -8,6 +8,7 @@ import {
   CalendarClock,
   CalendarDays,
   ChevronRight,
+  CircleCheck,
   CircleUserRound,
   Clock3,
   FlaskConical,
@@ -27,6 +28,7 @@ const props = defineProps({
   upcomingAppointments: { type: Array, default: () => [] },
   recentResults: { type: Array, default: () => [] },
   canViewMedicalResults: { type: Boolean, default: false },
+  status: { type: String, default: '' },
 })
 
 const page = usePage()
@@ -64,6 +66,8 @@ const resultLabels = { draft: 'Borrador', published: 'Publicado', withdrawn: 'Re
       <div><nav><span>Administración</span><b>/</b><strong>Dashboard</strong></nav><h1>Hola, {{ firstName }}</h1><p>Este es el resumen operativo del Centro Médico Oriental.</p></div>
       <div class="staff-page-heading__date"><CalendarCheck :size="20" /><span><small>Hoy</small>{{ todayLabel }}</span></div>
     </header>
+
+    <div v-if="status" class="staff-feedback staff-feedback--success" role="status"><CircleCheck :size="19" /><span>{{ status }}</span></div>
 
     <div class="staff-stat-grid">
       <StaffStatCard v-for="card in cards" :key="card.label" v-bind="card" />

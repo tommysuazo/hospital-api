@@ -23,6 +23,7 @@ use Illuminate\Support\Str;
     'withdrawn_at',
     'withdrawn_by',
     'created_by',
+    'uploaded_by',
 ])]
 class MedicalResult extends Model
 {
@@ -49,6 +50,16 @@ class MedicalResult extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function uploader(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'uploaded_by')->withTrashed();
+    }
+
+    public function wasUploadedBy(User $user): bool
+    {
+        return $this->uploaded_by === $user->id;
     }
 
     public function publisher(): BelongsTo
@@ -106,6 +117,7 @@ class MedicalResult extends Model
     {
         return [
             'status' => 'string',
+            'uploaded_by' => 'integer',
             'published_at' => 'datetime',
             'withdrawn_at' => 'datetime',
         ];

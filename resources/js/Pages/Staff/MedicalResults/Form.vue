@@ -12,6 +12,7 @@ const props = defineProps({
   clients: { type: Array, default: () => [] },
   appointments: { type: Array, default: () => [] },
   selectedClientUuid: { type: String, default: '' },
+  canUploadDocuments: Boolean,
 })
 
 const base = '/staff/medical-results'
@@ -156,7 +157,7 @@ function submit() {
         </div>
       </section>
 
-      <section class="medical-results__card">
+      <section v-if="canUploadDocuments || result?.documents?.length" class="medical-results__card">
         <h2>Archivos</h2>
         <ul v-if="result?.documents?.length" class="medical-results__uploads">
           <li v-for="document in result.documents" :key="document.uuid">
@@ -164,7 +165,7 @@ function submit() {
             <label><input v-model="form.remove_documents" type="checkbox" :value="document.uuid" /> Retirar al guardar</label>
           </li>
         </ul>
-        <label class="medical-results__field medical-results__upload">
+        <label v-if="canUploadDocuments" class="medical-results__field medical-results__upload">
           <span><Upload :size="17" /> Añadir PDF o fotos</span>
           <input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" @change="addFiles" />
           <small>PDF, JPG, PNG o WebP. Hasta cinco archivos por carga y 10 MB por archivo.</small>
