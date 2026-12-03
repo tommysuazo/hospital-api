@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\MedicalResultStatusEnum;
 use Database\Factories\MedicalResultFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -63,6 +64,18 @@ class MedicalResult extends Model
     public function isPublished(): bool
     {
         return $this->status === MedicalResultStatusEnum::Published->value && $this->published_at !== null;
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', MedicalResultStatusEnum::Published->value)->whereNotNull('published_at');
+    }
+
+    public function scopeUnpublished(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $result) => $result
+            ->where('status', '!=', MedicalResultStatusEnum::Published->value)
+            ->orWhereNull('published_at'));
     }
 
     public function displayStatus(): string

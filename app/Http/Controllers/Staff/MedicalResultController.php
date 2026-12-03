@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Staff;
 
-use App\Enums\MedicalResultStatusEnum;
 use App\Exceptions\KnownException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\FilterMedicalResultsRequest;
@@ -67,7 +66,7 @@ class MedicalResultController extends Controller
     public function show(Request $request, MedicalResult $medicalResult): Response
     {
         Gate::authorize('view', $medicalResult);
-        $draft = $medicalResult->status === MedicalResultStatusEnum::Draft->value;
+        $draft = ! $medicalResult->isPublished();
 
         return Inertia::render('Staff/MedicalResults/Show', [
             'result' => MedicalResultResource::make($this->service->details($medicalResult, staff: true))->resolve($request),
@@ -82,7 +81,7 @@ class MedicalResultController extends Controller
     {
         Gate::authorize('update', $medicalResult);
 
-        if ($medicalResult->status !== MedicalResultStatusEnum::Draft->value) {
+        if ($medicalResult->isPublished()) {
             return $this->redirectToResult($medicalResult, 'Retira el resultado publicado antes de modificarlo.');
         }
 

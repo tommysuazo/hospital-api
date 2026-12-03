@@ -17,9 +17,7 @@ class MedicalResultRepository
     {
         $query = MedicalResult::query()
             ->when($clientId !== null, fn (Builder $query) => $query
-                ->where('client_id', $clientId)
-                ->where('status', MedicalResultStatusEnum::Published->value)
-                ->whereNotNull('published_at'))
+                ->published()->where('client_id', $clientId))
             ->when($filters['search'] ?? null, function (Builder $query, string $search) use ($clientId): void {
                 $query->where(function (Builder $match) use ($search, $clientId): void {
                     $match->whereHas('translations', fn (Builder $translation) => $translation
@@ -37,9 +35,9 @@ class MedicalResultRepository
             ->when($filters['date'] ?? null, fn (Builder $query, string $date) => $query->whereDate('created_at', $date))
             ->when($filters['status'] ?? null, function (Builder $query, string $status): void {
                 match ($status) {
-                    'withdrawn' => $query->where('status', 'draft')->whereNotNull('withdrawn_at'),
-                    'draft' => $query->where('status', 'draft')->whereNull('withdrawn_at'),
-                    'published' => $query->where('status', 'published')->whereNotNull('published_at'),
+                    'withdrawn' => $query->unpublished()->whereNotNull('withdrawn_at'),
+                    'draft' => $query->unpublished()->whereNull('withdrawn_at'),
+                    'published' => $query->published(),
                 };
             })
             ->latest($clientId === null ? 'created_at' : 'published_at')
@@ -130,9 +128,12 @@ class MedicalResultRepository
         ]);
     }
 
-    public function assignAppointment(MedicalResult $result, ?int $appointmentId): void
+    public function updateDraftAppointment(MedicalResult $result, ?int $appointmentId): void
     {
-        $result->update(['appointment_id' => $appointmentId]);
+        $result->update([
+            'appointment_id' => $appointmentId,
+            'status' => MedicalResultStatusEnum::Draft->value,
+        ]);
     }
 
     public function saveTranslation(MedicalResult $result, LocaleEnum $locale, string $title, ?string $description): bool

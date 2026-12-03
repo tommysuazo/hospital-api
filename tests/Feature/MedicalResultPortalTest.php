@@ -250,6 +250,56 @@ class MedicalResultPortalTest extends TestCase
         $this->assertTrue($result->refresh()->isPublished());
     }
 
+    public function test_staff_can_repair_and_publish_a_result_with_a_missing_publication_timestamp(): void
+    {
+        $staff = User::factory()->create()->assignRole('super-admin');
+        $client = Client::factory()->create();
+        $result = MedicalResult::factory()->for($client)->published()->create(['published_at' => null]);
+        $show = route('client.medical-results.show', $result);
+
+        $this->actingAs($client, 'client')->get($show)->assertForbidden();
+        $this->get(route('client.medical-results.index'))->assertInertia(fn (Assert $page) => $page->has('results.data', 0));
+
+        $this->actingAs($staff, 'staff')->get(route('staff.medical-results.show', $result))
+            ->assertInertia(fn (Assert $page) => $page->where('result.status', 'draft')->where('canEdit', true)->where('canDelete', true));
+        $this->get(route('staff.medical-results.edit', $result))->assertOk();
+        $this->get(route('staff.dashboard'))->assertInertia(fn (Assert $page) => $page->where('stats.draftResults', 1));
+        $this->get(route('staff.medical-results.index', ['status' => 'draft']))->assertInertia(fn (Assert $page) => $page
+            ->has('results.data', 1)->where('results.data.0.uuid', $result->uuid));
+        $this->get(route('staff.medical-results.index', ['status' => 'published']))
+            ->assertInertia(fn (Assert $page) => $page->has('results.data', 0));
+        $this->patch(route('staff.medical-results.publish', $result))->assertSessionHasErrors('medical_result');
+
+        $this->post(route('staff.medical-results.update', $result), [
+            '_method' => 'put',
+            'title' => 'Informe reparado',
+            'files' => [$this->pdf()],
+        ])->assertSessionHasNoErrors()->assertRedirect(route('staff.medical-results.show', $result));
+        $this->assertSame('draft', $result->refresh()->status);
+        $this->assertNull($result->published_at);
+
+        $this->patch(route('staff.medical-results.publish', $result))->assertSessionHasNoErrors();
+        $this->assertNotNull($result->refresh()->published_at);
+        $this->actingAs($client, 'client')->get($show)->assertInertia(fn (Assert $page) => $page
+            ->where('result.status', 'published')->where('result.title', 'Informe reparado')->has('result.documents', 1));
+    }
+
+    public function test_staff_can_withdraw_or_delete_results_with_a_missing_publication_timestamp(): void
+    {
+        $staff = User::factory()->create()->assignRole('super-admin');
+        $withdrawn = MedicalResult::factory()->published()->create(['published_at' => null]);
+        $deleted = MedicalResult::factory()->published()->create(['published_at' => null]);
+
+        $this->actingAs($staff, 'staff')->patch(route('staff.medical-results.withdraw', $withdrawn))
+            ->assertRedirect(route('staff.medical-results.show', $withdrawn));
+        $this->assertSame('draft', $withdrawn->refresh()->status);
+        $this->assertNotNull($withdrawn->withdrawn_at);
+        $this->get(route('staff.medical-results.edit', $withdrawn))->assertOk();
+
+        $this->delete(route('staff.medical-results.destroy', $deleted))->assertRedirect(route('staff.medical-results.index'));
+        $this->assertSoftDeleted($deleted);
+    }
+
     public function test_client_sees_the_corrected_spanish_text_until_staff_reviews_the_english_translation(): void
     {
         $staff = User::factory()->create()->assignRole('laboratory');

@@ -95,7 +95,7 @@ class MedicalResultService
                 }
 
                 if ($result) {
-                    $this->results->assignAppointment($result, $appointmentId);
+                    $this->results->updateDraftAppointment($result, $appointmentId);
                 } else {
                     $result = $this->results->createDraft($clientId, $appointmentId, $staff->id);
                 }
@@ -164,7 +164,7 @@ class MedicalResultService
     {
         DB::transaction(function () use ($result, $staff): void {
             $result = $this->results->lock($result);
-            if ($result->isPublished()) {
+            if ($result->status === MedicalResultStatusEnum::Published->value) {
                 $this->results->markWithdrawn($result, $staff->id);
             }
         });
@@ -188,7 +188,7 @@ class MedicalResultService
 
     private function requireDraft(MedicalResult $result): void
     {
-        if ($result->status !== MedicalResultStatusEnum::Draft->value) {
+        if ($result->isPublished()) {
             throw new KnownException('Retira el resultado publicado antes de modificarlo.');
         }
     }
