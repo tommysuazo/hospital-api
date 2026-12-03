@@ -7,6 +7,7 @@ use App\Models\Client;
 use App\Models\MedicalResult;
 use App\Models\MedicalResultDocument;
 use App\Models\User;
+use App\Services\MedicalResultService;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -73,6 +74,30 @@ class MedicalResultPortalTest extends TestCase
         $this->get(route('client.medical-results.show', $result))->assertRedirectToRoute('public.login');
     }
 
+    public function test_client_cannot_see_a_correction_saved_after_the_route_loads_the_published_result(): void
+    {
+        $client = Client::factory()->create();
+        $result = MedicalResult::factory()->for($client)->published()->create();
+        $this->editAfterRouteBinding($result);
+
+        $this->actingAs($client, 'client')->get(route('client.medical-results.show', $result))
+            ->assertForbidden()->assertDontSee('Corrección inédita');
+        $this->assertSame('withdrawn', $result->refresh()->displayStatus());
+    }
+
+    public function test_client_cannot_download_a_document_if_the_result_is_withdrawn_after_route_binding(): void
+    {
+        $client = Client::factory()->create();
+        $result = MedicalResult::factory()->for($client)->published()->create();
+        $document = MedicalResultDocument::factory()->for($result)->create();
+        Storage::disk('local')->put($document->file_path, $this->pdfContent());
+        $this->editAfterRouteBinding($result);
+
+        $this->actingAs($client, 'client')->get(route('client.medical-results.documents.show', [$result, $document]))
+            ->assertForbidden();
+        $this->assertSame('withdrawn', $result->refresh()->displayStatus());
+    }
+
     public function test_staff_can_upload_publish_and_withdraw_a_result_for_its_patient(): void
     {
         $staff = User::factory()->create()->assignRole('laboratory');
@@ -135,7 +160,8 @@ class MedicalResultPortalTest extends TestCase
             ->missing('result.documents.0.file_path')
             ->missing('result.client'));
         $this->get(route('client.medical-results.index', ['search' => 'Hemograma']))->assertInertia(fn (Assert $page) => $page
-            ->has('results.data', 1)->where('results.meta.total', 1)->where('results.data.0.uuid', $result->uuid));
+            ->has('results.data', 1)->where('results.meta.total', 1)->where('results.data.0.uuid', $result->uuid)
+            ->where('results.data.0.documentCount', 2)->missing('results.data.0.documents'));
         $this->get($downloadUrl)->assertOk()->assertDownload('informe.pdf')->assertStreamedContent($this->pdfContent());
         $this->get(route('client.medical-results.documents.show', [$result, $photo, 'preview' => 1]))
             ->assertOk()->assertHeader('Content-Type', 'image/png')->assertHeader('Content-Disposition', 'inline; filename=foto.png');
@@ -221,6 +247,23 @@ class MedicalResultPortalTest extends TestCase
         $this->get(route('staff.medical-results.documents.show', [$result, $document]))->assertNotFound();
         $this->patch(route('staff.medical-results.publish', $result))->assertSessionHasNoErrors();
         $this->assertTrue($result->refresh()->isPublished());
+    }
+
+    private function editAfterRouteBinding(MedicalResult $result): void
+    {
+        $staff = User::factory()->create();
+        $service = app(MedicalResultService::class);
+        $edited = false;
+
+        MedicalResult::retrieved(function (MedicalResult $bound) use ($result, $staff, $service, &$edited): void {
+            if ($edited || ! $bound->is($result)) {
+                return;
+            }
+
+            $edited = true;
+            $service->withdraw($bound, $staff);
+            $service->saveDraft($staff, ['title' => 'Corrección inédita'], $bound);
+        });
     }
 
     private function pdf(): UploadedFile

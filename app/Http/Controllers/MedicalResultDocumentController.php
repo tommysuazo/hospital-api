@@ -16,6 +16,10 @@ class MedicalResultDocumentController extends Controller
 
     public function __invoke(Request $request, MedicalResult $medicalResult, MedicalResultDocument $document): StreamedResponse
     {
+        if ($request->routeIs('client.*')) {
+            [$medicalResult, $document] = $this->service->clientDocument($medicalResult, $document);
+        }
+
         Gate::authorize('view', $medicalResult);
         abort_unless($this->service->documentAvailable($document), 404);
 

@@ -6,6 +6,7 @@ use App\Enums\LocaleEnum;
 use App\Enums\MedicalResultStatusEnum;
 use App\Models\Appointment;
 use App\Models\MedicalResult;
+use App\Models\MedicalResultDocument;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -14,9 +15,7 @@ class MedicalResultRepository
 {
     public function paginate(array $filters, ?int $clientId = null): LengthAwarePaginator
     {
-        return MedicalResult::query()
-            ->with($clientId === null ? ['translations', 'client:id,uuid,first_name,last_name'] : ['translations'])
-            ->withCount('documents')
+        $query = MedicalResult::query()
             ->when($clientId !== null, fn (Builder $query) => $query
                 ->where('client_id', $clientId)
                 ->where('status', MedicalResultStatusEnum::Published->value)
@@ -42,20 +41,61 @@ class MedicalResultRepository
                 };
             })
             ->latest($clientId === null ? 'created_at' : 'published_at')
-            ->orderByDesc('id')
-            ->paginate(12)
+            ->orderByDesc('id');
+
+        if ($clientId === null) {
+            return $query->with(['translations', 'client:id,uuid,first_name,last_name'])
+                ->withCount('documents')
+                ->paginate(12)
+                ->withQueryString();
+        }
+
+        // Lock the page rows separately from the count and use current reads for their relations.
+        $total = $query->toBase()->getCountForPagination();
+
+        return $query->sharedLock()
+            ->with([
+                'translations' => fn ($relation) => $relation->sharedLock(),
+                'documents' => fn ($relation) => $relation->select(['id', 'medical_result_id'])->sharedLock(),
+            ])
+            ->paginate(12, total: $total)
+            ->through(function (MedicalResult $result): MedicalResult {
+                $result->documents_count = $result->documents->count();
+
+                return $result->unsetRelation('documents');
+            })
             ->withQueryString();
     }
 
-    public function loadDetails(MedicalResult $result, bool $staff = false): MedicalResult
+    public function loadClientDetails(MedicalResult $result): MedicalResult
     {
-        $relations = ['translations', 'documents', 'appointment'];
+        $snapshot = $this->lockForRead($result)->load([
+            'translations' => fn ($relation) => $relation->sharedLock(),
+            'documents' => fn ($relation) => $relation->sharedLock(),
+            'appointment' => fn ($relation) => $relation->sharedLock(),
+        ]);
+        $snapshot->documents_count = $snapshot->documents->count();
 
-        if ($staff) {
-            $relations = [...$relations, 'client', 'creator', 'publisher', 'withdrawer'];
-        }
+        return $snapshot;
+    }
 
-        return $result->load($relations)->loadCount('documents');
+    /** @return array{MedicalResult, MedicalResultDocument} */
+    public function loadClientDocument(MedicalResult $result, MedicalResultDocument $document): array
+    {
+        $snapshot = $this->lockForRead($result);
+
+        return [$snapshot, $snapshot->documents()->sharedLock()->findOrFail($document->id)];
+    }
+
+    private function lockForRead(MedicalResult $result): MedicalResult
+    {
+        return MedicalResult::query()->sharedLock()->findOrFail($result->id);
+    }
+
+    public function loadStaffDetails(MedicalResult $result): MedicalResult
+    {
+        return $result->load(['translations', 'documents', 'appointment', 'client', 'creator', 'publisher', 'withdrawer'])
+            ->loadCount('documents');
     }
 
     public function appointmentsFor(int $clientId): Collection

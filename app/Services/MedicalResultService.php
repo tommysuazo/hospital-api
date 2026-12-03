@@ -27,12 +27,22 @@ class MedicalResultService
 
     public function list(array $filters, ?int $clientId = null): LengthAwarePaginator
     {
-        return $this->results->paginate($filters, $clientId);
+        return $clientId === null
+            ? $this->results->paginate($filters)
+            : DB::transaction(fn () => $this->results->paginate($filters, $clientId));
     }
 
     public function details(MedicalResult $result, bool $staff = false): MedicalResult
     {
-        return $this->results->loadDetails($result, $staff);
+        return $staff
+            ? $this->results->loadStaffDetails($result)
+            : DB::transaction(fn () => $this->results->loadClientDetails($result));
+    }
+
+    /** @return array{MedicalResult, MedicalResultDocument} */
+    public function clientDocument(MedicalResult $result, MedicalResultDocument $document): array
+    {
+        return DB::transaction(fn () => $this->results->loadClientDocument($result, $document));
     }
 
     public function activeClients(): Collection

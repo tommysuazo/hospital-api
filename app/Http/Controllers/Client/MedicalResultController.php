@@ -29,10 +29,11 @@ class MedicalResultController extends Controller
 
     public function show(Request $request, MedicalResult $medicalResult): Response
     {
-        Gate::authorize('view', $medicalResult);
+        $snapshot = $this->service->details($medicalResult);
+        Gate::authorize('view', $snapshot);
 
         return Inertia::render('Client/MedicalResults/Show', [
-            'result' => MedicalResultResource::make($this->service->details($medicalResult))->resolve($request),
+            'result' => MedicalResultResource::make($snapshot)->resolve($request),
         ]);
     }
 }
