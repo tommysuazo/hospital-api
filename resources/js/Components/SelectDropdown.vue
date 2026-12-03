@@ -1,6 +1,6 @@
 <script setup>
 import { ChevronDown } from '@lucide/vue'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { normalize } from '../Utils/directoryUtils'
 import '../../css/form-popover.css'
 import '../../css/select-dropdown.css'
@@ -14,20 +14,29 @@ const props = defineProps({
   error: { type: String, default: '' },
   placeholder: { type: String, default: 'Selecciona una opción' },
   triggerClass: { type: String, default: '' },
+  filterOptions: { type: Function, default: null },
+  searchPlaceholder: { type: String, default: 'Buscar' },
 })
 
 const model = defineModel({ type: [String, Number], default: '' })
 const root = ref(null)
 const trigger = ref(null)
+const searchInput = ref(null)
 const list = ref(null)
 const open = ref(false)
 const activeIndex = ref(-1)
+const query = ref('')
 let search = ''
 let lastSearch = 0
 
-const selectedIndex = computed(() => props.options.findIndex((option) => option.value === model.value))
-const enabledIndices = computed(() => props.options.flatMap((option, index) => option.disabled ? [] : [index]))
-const disabled = computed(() => props.disabled || !enabledIndices.value.length)
+const visibleOptions = computed(() => props.filterOptions ? props.filterOptions(props.options, query.value) : props.options)
+const selectedOption = computed(() => props.options.find((option) => option.value === model.value))
+const selectedIndex = computed(() => visibleOptions.value.findIndex((option) => option.value === model.value))
+const enabledIndices = computed(() => visibleOptions.value.flatMap((option, index) => option.disabled ? [] : [index]))
+const disabled = computed(() => props.disabled || props.options.every((option) => option.disabled))
+const activeOptionId = computed(() => open.value && enabledIndices.value.includes(activeIndex.value)
+  ? `${props.triggerId}-option-${activeIndex.value}`
+  : undefined)
 
 function openList(fromEnd = false) {
   if (disabled.value) return
@@ -37,11 +46,14 @@ function openList(fromEnd = false) {
     ? selectedIndex.value
     : indices[fromEnd ? indices.length - 1 : 0]
   open.value = true
+  if (props.filterOptions) nextTick(() => searchInput.value?.focus())
 }
 
-function closeList() {
+function closeList(restoreFocus = false) {
   open.value = false
+  query.value = ''
   search = ''
+  if (restoreFocus) trigger.value?.focus()
 }
 
 function toggleList() {
@@ -50,15 +62,23 @@ function toggleList() {
 }
 
 function selectOption(index) {
-  const option = props.options[index]
+  const option = visibleOptions.value[index]
   if (!open.value || disabled.value || !option || option.disabled) return
 
   model.value = option.value
-  closeList()
+  closeList(Boolean(props.filterOptions))
+}
+
+function updateQuery(value) {
+  query.value = value
+  activeIndex.value = enabledIndices.value[0] ?? -1
+  if (list.value) list.value.scrollTop = 0
 }
 
 function moveActive(offset) {
   const indices = enabledIndices.value
+  if (!indices.length) return
+
   const position = indices.indexOf(activeIndex.value)
   const nextPosition = Math.min(indices.length - 1, Math.max(0, position + offset))
   activeIndex.value = indices[nextPosition]
@@ -79,7 +99,9 @@ function moveToLabel(key, timestamp) {
   if (match !== undefined) activeIndex.value = match
 }
 
-function handleKeyDown(event) {
+function handleKeyDown(event, fromSearch = false) {
+  if (event.isComposing) return
+
   const key = event.key
   if (!open.value) {
     if (key === 'ArrowDown' || key === 'ArrowUp') {
@@ -99,28 +121,38 @@ function handleKeyDown(event) {
       moveActive(-1)
       break
     case 'Home':
+      if (fromSearch) break
       event.preventDefault()
       activeIndex.value = enabledIndices.value[0]
       break
     case 'End':
+      if (fromSearch) break
       event.preventDefault()
       activeIndex.value = enabledIndices.value.at(-1)
       break
-    case 'Enter':
     case ' ':
+      if (fromSearch) break
+      event.preventDefault()
+      selectOption(activeIndex.value)
+      break
+    case 'Enter':
       event.preventDefault()
       selectOption(activeIndex.value)
       break
     case 'Escape':
       event.preventDefault()
       event.stopPropagation()
-      closeList()
+      closeList(fromSearch)
       break
     case 'Tab':
-      closeList()
+      if (!fromSearch) closeList()
+      else if (event.shiftKey) {
+        event.preventDefault()
+        closeList(true)
+      }
       break
     default:
-      if (key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
+      if (!props.filterOptions && key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
         event.preventDefault()
         moveToLabel(key, event.timeStamp)
       }
@@ -138,7 +170,7 @@ function handleFocusOut(event) {
 watch([disabled, enabledIndices], ([isDisabled, indices]) => {
   if (!open.value) return
   if (isDisabled) closeList()
-  else if (!indices.includes(activeIndex.value)) activeIndex.value = indices[0]
+  else if (!indices.includes(activeIndex.value)) activeIndex.value = indices[0] ?? -1
 })
 
 watch([open, activeIndex], () => {
@@ -168,50 +200,73 @@ defineExpose({ focus: () => trigger.value?.focus() })
         type="button"
         class="select-dropdown__trigger"
         :class="triggerClass"
-        role="combobox"
+        :role="filterOptions && open ? undefined : 'combobox'"
         aria-haspopup="listbox"
         :aria-labelledby="`${triggerId}-label ${triggerId}-value`"
         :aria-expanded="open"
-        :aria-required="required || undefined"
+        :aria-required="(required && (!filterOptions || !open)) || undefined"
         :aria-invalid="error ? true : undefined"
         :aria-describedby="error ? `${triggerId}-error` : undefined"
         :aria-controls="open ? `${triggerId}-options` : undefined"
-        :aria-activedescendant="open && activeIndex >= 0 ? `${triggerId}-option-${activeIndex}` : undefined"
+        :aria-activedescendant="filterOptions ? undefined : activeOptionId"
         :disabled="disabled"
         @click="toggleList"
         @keydown="handleKeyDown"
       >
         <span class="select-dropdown__content">
           <slot name="icon" />
-          <span :id="`${triggerId}-value`" class="select-dropdown__value">{{ options[selectedIndex]?.label ?? placeholder }}</span>
+          <span :id="`${triggerId}-value`" class="select-dropdown__value">{{ selectedOption?.label ?? placeholder }}</span>
         </span>
         <ChevronDown class="select-dropdown__chevron" :size="16" aria-hidden="true" />
       </button>
 
       <Transition name="form-popover">
-        <ul
+        <div
           v-if="open"
-          :id="`${triggerId}-options`"
-          ref="list"
-          class="form-popover select-dropdown__options"
-          role="listbox"
-          :aria-labelledby="`${triggerId}-label`"
+          class="form-popover select-dropdown__panel"
+          :class="{ 'select-dropdown__panel--searchable': filterOptions }"
         >
-          <li
-            v-for="(option, index) in options"
-            :id="`${triggerId}-option-${index}`"
-            :key="option.value"
-            class="select-dropdown__option"
-            :class="{ 'select-dropdown__option--active': activeIndex === index }"
-            role="option"
-            :aria-selected="index === selectedIndex"
-            :aria-disabled="option.disabled || undefined"
-            @mousedown.prevent
-            @click="selectOption(index)"
+          <input
+            v-if="filterOptions"
+            ref="searchInput"
+            type="search"
+            class="select-dropdown__search"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            autocomplete="off"
+            :aria-label="searchPlaceholder"
+            :aria-controls="`${triggerId}-options`"
+            :aria-activedescendant="activeOptionId"
+            :placeholder="searchPlaceholder"
+            :value="query"
+            @input="updateQuery($event.target.value)"
+            @keydown="handleKeyDown($event, true)"
+          />
+          <ul
+            :id="`${triggerId}-options`"
+            ref="list"
+            class="select-dropdown__options"
+            role="listbox"
+            :aria-labelledby="`${triggerId}-label`"
           >
-            {{ option.label }}
-          </li>
-        </ul>
+            <li
+              v-for="(option, index) in visibleOptions"
+              :id="`${triggerId}-option-${index}`"
+              :key="option.value"
+              class="select-dropdown__option"
+              :class="{ 'select-dropdown__option--active': activeIndex === index }"
+              role="option"
+              :aria-selected="index === selectedIndex"
+              :aria-disabled="option.disabled || undefined"
+              @mousedown.prevent
+              @click="selectOption(index)"
+            >
+              {{ option.label }}
+            </li>
+          </ul>
+          <p v-if="!visibleOptions.length" class="select-dropdown__empty" role="status">Sin resultados</p>
+        </div>
       </Transition>
     </div>
     <small v-if="error" :id="`${triggerId}-error`" class="select-field__error" role="alert">{{ error }}</small>

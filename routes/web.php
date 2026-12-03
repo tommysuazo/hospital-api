@@ -2,12 +2,15 @@
 
 use App\Http\Controllers\Client\AppointmentController;
 use App\Http\Controllers\Client\DashboardController;
+use App\Http\Controllers\Client\MedicalResultController as ClientMedicalResultController;
+use App\Http\Controllers\MedicalResultDocumentController;
 use App\Http\Controllers\Public\AuthController;
 use App\Http\Controllers\Public\DoctorController;
 use App\Http\Controllers\Public\MedicalServiceController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Staff\AppointmentController as StaffAppointmentController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
+use App\Http\Controllers\Staff\MedicalResultController as StaffMedicalResultController;
 use App\Http\Controllers\Staff\ModuleController as StaffModuleController;
 use Illuminate\Support\Facades\Route;
 
@@ -55,6 +58,12 @@ Route::prefix('portal')->name('client.')->middleware('auth:client')->group(funct
             ->name('update');
     });
 
+    Route::prefix('medical-results')->name('medical-results.')->scopeBindings()->group(function () {
+        Route::get('/', [ClientMedicalResultController::class, 'index'])->name('index');
+        Route::get('/{medicalResult}', [ClientMedicalResultController::class, 'show'])->name('show');
+        Route::get('/{medicalResult}/documents/{document}', MedicalResultDocumentController::class)->name('documents.show');
+    });
+
     Route::prefix('doctors')->name('doctors.')->group(function () {
         Route::get('/', [App\Http\Controllers\Client\DoctorController::class, 'index'])->name('index');
         Route::get('/{doctor}', [App\Http\Controllers\Client\DoctorController::class, 'show'])->name('show');
@@ -84,8 +93,18 @@ Route::prefix('staff')->name('staff.')->middleware('auth:staff')->group(function
         ->defaults('module', 'clients')->name('clients.index');
     Route::get('/doctors', [StaffModuleController::class, 'show'])
         ->defaults('module', 'doctors')->name('doctors.index');
-    Route::get('/medical-results', [StaffModuleController::class, 'show'])
-        ->defaults('module', 'medical-results')->name('medical-results.index');
+    Route::prefix('medical-results')->name('medical-results.')->scopeBindings()->group(function () {
+        Route::get('/', [StaffMedicalResultController::class, 'index'])->name('index');
+        Route::get('/create', [StaffMedicalResultController::class, 'create'])->name('create');
+        Route::post('/', [StaffMedicalResultController::class, 'store'])->name('store');
+        Route::get('/{medicalResult}', [StaffMedicalResultController::class, 'show'])->name('show');
+        Route::get('/{medicalResult}/edit', [StaffMedicalResultController::class, 'edit'])->name('edit');
+        Route::put('/{medicalResult}', [StaffMedicalResultController::class, 'update'])->name('update');
+        Route::patch('/{medicalResult}/publish', [StaffMedicalResultController::class, 'publish'])->name('publish');
+        Route::patch('/{medicalResult}/withdraw', [StaffMedicalResultController::class, 'withdraw'])->name('withdraw');
+        Route::delete('/{medicalResult}', [StaffMedicalResultController::class, 'destroy'])->name('destroy');
+        Route::get('/{medicalResult}/documents/{document}', MedicalResultDocumentController::class)->name('documents.show');
+    });
     Route::get('/schedules', [StaffModuleController::class, 'show'])
         ->defaults('module', 'schedules')->name('schedules.index');
     Route::get('/medical-areas', [StaffModuleController::class, 'show'])

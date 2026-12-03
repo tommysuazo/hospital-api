@@ -31,8 +31,8 @@ const today = new Intl.DateTimeFormat('es-DO', { weekday: 'long', day: 'numeric'
       </article>
 
       <aside class="portal-panel">
-        <header class="portal-panel__header"><div><h2>Resultados recientes</h2><p>Estudios y análisis publicados para ti.</p></div><button type="button" @click="showPortalNotice()">Consultar <ArrowRight :size="15" /></button></header>
-        <div class="portal-compact-empty"><span><FlaskConical :size="22" /></span><div><strong>No hay resultados nuevos</strong><p>Te notificaremos cuando un resultado esté disponible.</p></div></div>
+        <header class="portal-panel__header"><div><h2>Resultados médicos</h2><p>Estudios y análisis publicados para ti.</p></div></header>
+        <div class="portal-compact-empty"><span><FlaskConical :size="22" /></span><Link href="/portal/medical-results" class="portal-button">Consultar resultados <ArrowRight :size="15" /></Link></div>
       </aside>
     </div>
 

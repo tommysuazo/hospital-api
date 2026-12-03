@@ -26,6 +26,7 @@ const props = defineProps({
   statusDistribution: { type: Array, default: () => [] },
   upcomingAppointments: { type: Array, default: () => [] },
   recentResults: { type: Array, default: () => [] },
+  canViewMedicalResults: { type: Boolean, default: false },
 })
 
 const page = usePage()
@@ -50,10 +51,10 @@ const cards = computed(() => [
   { label: 'Médicos activos', value: props.stats.activeDoctors, icon: Stethoscope, tone: 'violet', href: '/staff/doctors' },
   { label: 'Resultados borrador', value: props.stats.draftResults, icon: FlaskConical, tone: 'amber', detail: 'Pendientes', href: '/staff/medical-results?status=draft' },
   { label: 'Ausencias vigentes', value: props.stats.currentAlerts, icon: AlertTriangle, tone: 'rose', detail: 'Alertas', href: '/staff/schedules' },
-])
+].filter((card) => card.value !== null))
 
 const statusLabels = { confirmed: 'Confirmada', completed: 'Completada', cancelled: 'Cancelada', no_show: 'No asistió' }
-const resultLabels = { draft: 'Borrador', published: 'Publicado' }
+const resultLabels = { draft: 'Borrador', published: 'Publicado', withdrawn: 'Retirado' }
 </script>
 
 <template>
@@ -78,7 +79,7 @@ const resultLabels = { draft: 'Borrador', published: 'Publicado' }
         </div>
       </article>
 
-      <article class="staff-panel">
+      <article v-if="canViewMedicalResults" class="staff-panel">
         <header class="staff-panel__header"><div><h2>Estado de citas</h2><p>Distribución histórica registrada.</p></div></header>
         <div class="staff-donut">
           <div class="staff-donut__chart" :style="statusChart"><span><strong>{{ totalStatuses }}</strong><small>Total</small></span></div>
@@ -115,7 +116,7 @@ const resultLabels = { draft: 'Borrador', published: 'Publicado' }
     <div class="staff-quick-access">
       <Link href="/staff/clients"><CircleUserRound :size="20" /><span><strong>Pacientes</strong><small>Consultar expedientes</small></span><ChevronRight :size="17" /></Link>
       <Link href="/staff/schedules"><Clock3 :size="20" /><span><strong>Horarios</strong><small>Revisar disponibilidad</small></span><ChevronRight :size="17" /></Link>
-      <Link href="/staff/medical-results"><FlaskConical :size="20" /><span><strong>Resultados</strong><small>Gestionar publicaciones</small></span><ChevronRight :size="17" /></Link>
+      <Link v-if="canViewMedicalResults" href="/staff/medical-results"><FlaskConical :size="20" /><span><strong>Resultados</strong><small>Gestionar publicaciones</small></span><ChevronRight :size="17" /></Link>
     </div>
   </section>
 </template>

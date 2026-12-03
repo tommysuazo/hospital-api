@@ -1,0 +1,190 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Appointment;
+use App\Models\Client;
+use App\Models\MedicalResult;
+use App\Models\MedicalResultDocument;
+use App\Models\User;
+use Database\Seeders\RoleAndPermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class MedicalResultPortalTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RoleAndPermissionSeeder::class);
+        Storage::fake('local');
+        Storage::fake('public');
+    }
+
+    public function test_staff_can_upload_publish_and_withdraw_a_result_for_its_patient(): void
+    {
+        $staff = User::factory()->create()->assignRole('laboratory');
+        $client = Client::factory()->create();
+        $other = Client::factory()->create();
+        $appointment = Appointment::factory()->for($client)->create();
+        Appointment::factory()->for($other)->create();
+
+        $this->actingAs($staff, 'staff')->get(route('staff.medical-results.create', ['client_uuid' => $client->uuid]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Staff/MedicalResults/Form')->has('appointments', 1)
+                ->where('appointments.0.value', $appointment->uuid));
+
+        $this->post(route('staff.medical-results.store'), [
+            'client_uuid' => $client->uuid,
+            'appointment_uuid' => $appointment->uuid,
+            'title' => 'Hemograma completo',
+            'description' => 'Informe de laboratorio',
+            'files' => [
+                $this->pdf(),
+                UploadedFile::fake()->createWithContent('foto.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jv6sAAAAASUVORK5CYII=')),
+            ],
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        $result = MedicalResult::query()->sole();
+        $this->assertSame('draft', $result->status);
+        $this->assertSame($staff->id, $result->created_by);
+        $this->assertSame($appointment->id, $result->appointment_id);
+        $this->assertCount(2, $result->documents);
+        $this->assertEqualsCanonicalizing(['application/pdf', 'image/png'], $result->documents->pluck('mime_type')->all());
+
+        foreach ($result->documents as $document) {
+            Storage::disk('local')->assertExists($document->file_path);
+            Storage::disk('public')->assertMissing($document->file_path);
+        }
+
+        $pdf = $result->documents->firstWhere('mime_type', 'application/pdf');
+        $photo = $result->documents->firstWhere('mime_type', 'image/png');
+        $viewerUrl = route('client.medical-results.show', $result);
+        $downloadUrl = route('client.medical-results.documents.show', [$result, $pdf]);
+
+        $this->actingAs($client, 'client')->get($viewerUrl)->assertForbidden();
+        $this->get($downloadUrl)->assertForbidden();
+        $this->get(route('client.medical-results.index'))->assertInertia(fn (Assert $page) => $page
+            ->component('Client/MedicalResults/Index')->has('results.data', 0));
+
+        $this->actingAs($staff, 'staff')->patch(route('staff.medical-results.publish', $result))
+            ->assertRedirect(route('staff.medical-results.show', $result));
+        $this->assertSame($staff->id, $result->refresh()->published_by);
+        $this->assertNotNull($result->published_at);
+
+        $this->actingAs($other, 'client')->get($viewerUrl)->assertForbidden();
+        $this->get($downloadUrl)->assertForbidden();
+        $this->get(route('client.medical-results.index'))->assertInertia(fn (Assert $page) => $page->has('results.data', 0));
+
+        $this->actingAs($client, 'client')->get($viewerUrl)->assertInertia(fn (Assert $page) => $page
+            ->component('Client/MedicalResults/Show')
+            ->where('result.title', 'Hemograma completo')
+            ->has('result.documents', 2)
+            ->missing('result.documents.0.file_path')
+            ->missing('result.client'));
+        $this->get(route('client.medical-results.index', ['search' => 'Hemograma']))->assertInertia(fn (Assert $page) => $page
+            ->has('results.data', 1)->where('results.meta.total', 1)->where('results.data.0.uuid', $result->uuid));
+        $this->get($downloadUrl)->assertOk()->assertDownload('informe.pdf')->assertStreamedContent($this->pdfContent());
+        $this->get(route('client.medical-results.documents.show', [$result, $photo, 'preview' => 1]))
+            ->assertOk()->assertHeader('Content-Type', 'image/png')->assertHeader('Content-Disposition', 'inline; filename=foto.png');
+
+        $this->actingAs($staff, 'staff')->patch(route('staff.medical-results.withdraw', $result))
+            ->assertRedirect(route('staff.medical-results.show', $result));
+        $this->assertSame('withdrawn', $result->refresh()->displayStatus());
+        $this->assertSame($staff->id, $result->withdrawn_by);
+        $this->actingAs($client, 'client')->get($downloadUrl)->assertForbidden();
+        $this->get(route('client.medical-results.index'))->assertInertia(fn (Assert $page) => $page->has('results.data', 0));
+    }
+
+    public function test_validation_prevents_invalid_uploads_and_mismatched_appointments(): void
+    {
+        $staff = User::factory()->create()->assignRole('laboratory');
+        $client = Client::factory()->create();
+        $otherAppointment = Appointment::factory()->create();
+        $data = ['client_uuid' => $client->uuid, 'title' => 'Informe'];
+        $svg = UploadedFile::fake()->createWithContent('falso.pdf', '<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+
+        $this->actingAs($staff, 'staff')->post(route('staff.medical-results.store'), [
+            ...$data,
+            'files' => [new UploadedFile($svg->getPathname(), 'falso.pdf', 'application/pdf', null, true)],
+        ])->assertSessionHasErrors('files.0');
+
+        $this->post(route('staff.medical-results.store'), [
+            ...$data,
+            'files' => [$this->pdf()->size(10241)],
+        ])->assertSessionHasErrors('files.0');
+
+        $this->post(route('staff.medical-results.store'), [
+            ...$data,
+            'appointment_uuid' => $otherAppointment->uuid,
+            'files' => [$this->pdf()],
+        ])->assertSessionHasErrors('medical_result');
+
+        $this->assertDatabaseCount('medical_results', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public function test_staff_permissions_and_document_parent_are_enforced(): void
+    {
+        $viewer = User::factory()->create()->assignRole('viewer');
+        $worker = User::factory()->create()->assignRole('records-manager');
+        $unauthorized = User::factory()->create();
+        $result = MedicalResult::factory()->create();
+        $otherDocument = MedicalResultDocument::factory()->create();
+
+        $this->get(route('client.medical-results.index'))->assertRedirect(route('public.login'));
+        $this->actingAs($unauthorized, 'staff')->get(route('staff.medical-results.index'))->assertForbidden();
+        $this->actingAs($viewer, 'staff')->get(route('staff.medical-results.index'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Staff/MedicalResults/Index')->where('canCreate', false));
+        $this->get(route('staff.medical-results.create'))->assertForbidden();
+        $this->get(route('staff.medical-results.edit', $result))->assertForbidden();
+        $this->get(route('staff.medical-results.documents.show', [$result, $otherDocument]))->assertNotFound();
+        $this->actingAs($worker, 'staff')->patch(route('staff.medical-results.publish', $result))->assertForbidden();
+
+        $publisher = User::factory()->create()->assignRole(Role::findByName('doctor', 'web'));
+        $this->actingAs($publisher, 'staff')->patch(route('staff.medical-results.publish', $result))->assertSessionHasErrors('medical_result');
+    }
+
+    public function test_editing_replaces_documents_only_after_a_result_is_withdrawn(): void
+    {
+        $staff = User::factory()->create()->assignRole('laboratory');
+        $result = MedicalResult::factory()->published()->create();
+        $document = MedicalResultDocument::factory()->for($result)->create();
+        Storage::disk('local')->put($document->file_path, 'old document');
+        $edit = route('staff.medical-results.update', $result);
+
+        $this->actingAs($staff, 'staff')->put($edit, ['title' => 'Corregido'])->assertSessionHasErrors('medical_result');
+        $this->patch(route('staff.medical-results.withdraw', $result));
+
+        $this->post($edit, [
+            '_method' => 'put',
+            'title' => 'Corregido',
+            'remove_documents' => [$document->uuid],
+            'files' => [$this->pdf()],
+        ])->assertSessionHasNoErrors()->assertRedirect(route('staff.medical-results.show', $result));
+
+        $this->assertSoftDeleted($document);
+        $this->assertCount(1, $result->refresh()->documents);
+        $this->assertSame('Corregido', $result->translations()->sole()->title);
+        $this->get(route('staff.medical-results.documents.show', [$result, $document]))->assertNotFound();
+        $this->patch(route('staff.medical-results.publish', $result))->assertSessionHasNoErrors();
+        $this->assertTrue($result->refresh()->isPublished());
+    }
+
+    private function pdf(): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent('informe.pdf', $this->pdfContent());
+    }
+
+    private function pdfContent(): string
+    {
+        return "%PDF-1.4\n% Informe de prueba\n%%EOF\n";
+    }
+}

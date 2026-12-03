@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import { CalendarDays, CircleAlert, Clock3, MapPin, Save, Stethoscope, UserRound } from '@lucide/vue'
 import DatePicker from '../../../Components/DatePicker.vue'
+import DoctorDropdown from '../../../Components/DoctorDropdown.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import { consultationDateStatus } from '../../../Utils/appointmentDates'
@@ -51,7 +52,6 @@ const areaFilterOptions = computed(() => [
   { value: '', label: 'Todas las áreas médicas' },
   ...medicalAreas.value.map((area) => ({ value: area.slug, label: areaName(area) })),
 ])
-const doctorOptions = computed(() => availableDoctors.value.map((doctor) => ({ value: doctor.uuid, label: doctor.name })))
 const selectedDoctor = computed(() => editing.value
   ? props.reschedulingDoctor
   : availableDoctors.value.find((doctor) => doctor.uuid === form.doctor_uuid))
@@ -125,13 +125,12 @@ function submit() {
               :options="areaFilterOptions"
               :error="areaFilter || selectedDoctorAreas.length < 2 ? form.errors.medical_area_slug : undefined"
             />
-            <SelectDropdown
+            <DoctorDropdown
               v-model="form.doctor_uuid"
               class="staff-field"
               trigger-id="staff-appointment-doctor"
-              label="Doctor"
               placeholder="Selecciona un doctor"
-              :options="doctorOptions"
+              :doctors="availableDoctors"
               :error="form.errors.doctor_uuid"
               required
             />

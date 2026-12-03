@@ -1,0 +1,175 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\MedicalResultStatusEnum;
+use App\Exceptions\KnownException;
+use App\Models\MedicalResult;
+use App\Models\MedicalResultDocument;
+use App\Models\User;
+use App\Repositories\ClientRepository;
+use App\Repositories\MedicalResultRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Throwable;
+
+class MedicalResultService
+{
+    public const DOCUMENT_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+
+    public function __construct(
+        private readonly MedicalResultRepository $results,
+        private readonly ClientRepository $clients,
+    ) {}
+
+    public function list(array $filters, ?int $clientId = null): LengthAwarePaginator
+    {
+        return $this->results->paginate($filters, $clientId);
+    }
+
+    public function details(MedicalResult $result, bool $staff = false): MedicalResult
+    {
+        return $this->results->loadDetails($result, $staff);
+    }
+
+    public function activeClients(): Collection
+    {
+        return $this->clients->getActiveAppointmentDirectory();
+    }
+
+    public function appointments(?string $clientUuid): Collection
+    {
+        $client = $clientUuid ? $this->clients->findActiveByUuid($clientUuid) : null;
+
+        return $client ? $this->results->appointmentsFor($client->id) : new Collection;
+    }
+
+    public function appointmentsForResult(MedicalResult $result): Collection
+    {
+        return $this->results->appointmentsFor($result->client_id);
+    }
+
+    public function saveDraft(User $staff, array $data, ?MedicalResult $existing = null): MedicalResult
+    {
+        $disk = Storage::disk('local');
+        $savedPaths = [];
+
+        try {
+            return DB::transaction(function () use ($staff, $data, $existing, $disk, &$savedPaths): MedicalResult {
+                $result = $existing ? $this->results->lock($existing) : null;
+
+                if ($result) {
+                    $this->requireDraft($result);
+                    $clientId = $result->client_id;
+                } else {
+                    $client = $this->clients->findActiveByUuid($data['client_uuid']);
+
+                    if (! $client) {
+                        throw new KnownException('Selecciona un paciente activo.');
+                    }
+
+                    $clientId = $client->id;
+                }
+
+                $appointmentId = null;
+                if ($appointmentUuid = $data['appointment_uuid'] ?? null) {
+                    $appointmentId = $this->results->findAppointment($clientId, $appointmentUuid)?->id;
+
+                    if ($appointmentId === null) {
+                        throw new KnownException('La cita seleccionada debe pertenecer al paciente del resultado.');
+                    }
+                }
+
+                if ($result) {
+                    $this->results->assignAppointment($result, $appointmentId);
+                } else {
+                    $result = $this->results->createDraft($clientId, $appointmentId, $staff->id);
+                }
+
+                $this->results->saveSpanishTranslation($result, $data['title'], $data['description'] ?? null);
+
+                $removed = $data['remove_documents'] ?? [];
+                if ($removed && $this->results->removeDocuments($result, $removed) !== count($removed)) {
+                    throw new KnownException('Revisa los documentos seleccionados para retirar.');
+                }
+
+                foreach ($data['files'] ?? [] as $file) {
+                    $path = $disk->putFile("medical-results/{$result->uuid}", $file, 'private');
+
+                    if ($path === false) {
+                        throw new KnownException('No se pudo guardar el archivo. Vuelve a intentarlo.');
+                    }
+
+                    $savedPaths[] = $path;
+                    $name = Str::limit(preg_replace('/[[:cntrl:]]/', '', $file->getClientOriginalName()), 255, '');
+                    $this->results->addDocument($result, $path, $name ?: 'Documento', $file->getMimeType(), $file->getSize());
+                }
+
+                return $result;
+            });
+        } catch (Throwable $exception) {
+            if ($savedPaths) {
+                $disk->delete($savedPaths);
+            }
+
+            throw $exception;
+        }
+    }
+
+    public function publish(MedicalResult $result, User $staff): void
+    {
+        DB::transaction(function () use ($result, $staff): void {
+            $result = $this->results->lock($result);
+            if ($result->isPublished()) {
+                return;
+            }
+
+            $documents = $this->results->documents($result);
+            if ($documents->isEmpty()) {
+                throw new KnownException('Adjunta al menos un documento antes de publicar.');
+            }
+
+            if ($documents->contains(fn (MedicalResultDocument $document): bool => ! $this->documentAvailable($document))) {
+                throw new KnownException('Hay documentos que ya no están disponibles. Revísalos antes de publicar.');
+            }
+
+            $this->results->markPublished($result, $staff->id);
+        });
+    }
+
+    public function withdraw(MedicalResult $result, User $staff): void
+    {
+        DB::transaction(function () use ($result, $staff): void {
+            $result = $this->results->lock($result);
+            if ($result->isPublished()) {
+                $this->results->markWithdrawn($result, $staff->id);
+            }
+        });
+    }
+
+    public function deleteDraft(MedicalResult $result): void
+    {
+        DB::transaction(function () use ($result): void {
+            $result = $this->results->lock($result);
+            $this->requireDraft($result);
+            $this->results->delete($result);
+        });
+    }
+
+    public function documentAvailable(MedicalResultDocument $document): bool
+    {
+        return Str::startsWith($document->file_path, 'medical-results/')
+            && ! in_array('..', explode('/', str_replace('\\', '/', $document->file_path)), true)
+            && Storage::disk('local')->exists($document->file_path);
+    }
+
+    private function requireDraft(MedicalResult $result): void
+    {
+        if ($result->status !== MedicalResultStatusEnum::Draft->value) {
+            throw new KnownException('Retira el resultado publicado antes de modificarlo.');
+        }
+    }
+}

@@ -45,6 +45,7 @@ class AppointmentController extends Controller
             'doctors' => $doctors->map(fn ($doctor): array => [
                 'uuid' => $doctor->uuid,
                 'name' => trim("{$doctor->user->first_name} {$doctor->user->last_name}"),
+                'lastName' => $doctor->user->last_name,
             ])->values(),
             'filters' => $request->safe()->only(['date', 'doctor', 'status']),
             'statusOptions' => [

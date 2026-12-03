@@ -5,6 +5,7 @@ import {
   CalendarDays, CalendarPlus, ChevronRight, CircleCheck, Eye, Pencil, RotateCcw, Search, UserRound,
 } from '@lucide/vue'
 import DatePicker from '../../../Components/DatePicker.vue'
+import DoctorDropdown from '../../../Components/DoctorDropdown.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
@@ -31,10 +32,6 @@ const form = reactive({
 
 const statusLabels = Object.fromEntries(props.statusOptions.map((option) => [option.value, option.label]))
 const statusFilterOptions = computed(() => [{ value: '', label: 'Todos' }, ...props.statusOptions])
-const doctorOptions = computed(() => [
-  { value: '', label: 'Todos' },
-  ...props.doctors.map((doctor) => ({ value: doctor.uuid, label: doctor.name })),
-])
 const areaOptions = computed(() => [
   { value: '', label: 'Todas' },
   ...props.medicalAreas.map((area) => ({ value: area.slug, label: area.name })),
@@ -83,12 +80,12 @@ function formatDate(date) {
         label="Estado"
         :options="statusFilterOptions"
       />
-      <SelectDropdown
+      <DoctorDropdown
         v-model="form.doctor"
         class="staff-field"
         trigger-id="staff-appointment-filter-doctor"
-        label="Doctor"
-        :options="doctorOptions"
+        :doctors="doctors"
+        all-label="Todos"
       />
       <SelectDropdown
         v-model="form.medical_area"

@@ -12,7 +12,7 @@ class StaffDashboardService
     public function __construct(private readonly StaffDashboardRepository $dashboardRepository) {}
 
     /** @return array<string, mixed> */
-    public function getDashboardData(): array
+    public function getDashboardData(bool $canViewMedicalResults): array
     {
         $today = now()->startOfDay();
         $weekStart = $today->copy()->startOfWeek(Carbon::MONDAY);
@@ -35,12 +35,13 @@ class StaffDashboardService
         return [
             'generatedAt' => now()->toIso8601String(),
             'todayLabel' => ucfirst($today->locale('es')->isoFormat('dddd D [de] MMMM [de] YYYY')),
+            'canViewMedicalResults' => $canViewMedicalResults,
             'stats' => [
                 'appointmentsToday' => $this->dashboardRepository->countAppointmentsOn($today),
                 'upcomingAppointments' => $this->dashboardRepository->countUpcomingAppointments($today),
                 'activeClients' => $this->dashboardRepository->countActiveClients(),
                 'activeDoctors' => $this->dashboardRepository->countActiveDoctors(),
-                'draftResults' => $this->dashboardRepository->countDraftMedicalResults(),
+                'draftResults' => $canViewMedicalResults ? $this->dashboardRepository->countDraftMedicalResults() : null,
                 'currentAlerts' => $this->dashboardRepository->countCurrentDoctorUnavailabilities($today),
             ],
             'weeklyAppointments' => $weeklyCounts
@@ -55,10 +56,10 @@ class StaffDashboardService
                 ->upcomingAppointments($today)
                 ->map(fn (Appointment $appointment): array => $this->mapAppointment($appointment))
                 ->all(),
-            'recentResults' => $this->dashboardRepository
+            'recentResults' => $canViewMedicalResults ? $this->dashboardRepository
                 ->recentMedicalResults()
                 ->map(fn (MedicalResult $result): array => $this->mapMedicalResult($result))
-                ->all(),
+                ->all() : [],
         ];
     }
 
@@ -110,7 +111,7 @@ class StaffDashboardService
             'uuid' => $result->uuid,
             'client' => trim("{$result->client->first_name} {$result->client->last_name}"),
             'title' => $translation?->title ?? 'Resultado médico',
-            'status' => $result->status,
+            'status' => $result->displayStatus(),
             'createdAt' => $result->created_at?->toIso8601String(),
             'createdAtLabel' => $result->created_at?->locale('es')->diffForHumans(),
         ];

@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import {
   Activity,
@@ -32,7 +33,7 @@ const groups = [
       { label: 'Citas', href: '/staff/appointments', icon: CalendarDays },
       { label: 'Pacientes', href: '/staff/clients', icon: Users },
       { label: 'Médicos', href: '/staff/doctors', icon: Stethoscope },
-      { label: 'Resultados médicos', href: '/staff/medical-results', icon: FlaskConical },
+      { label: 'Resultados médicos', href: '/staff/medical-results', icon: FlaskConical, permission: 'medical-results.viewAny' },
       { label: 'Horarios', href: '/staff/schedules', icon: CalendarClock },
     ],
   },
@@ -57,6 +58,13 @@ const groups = [
   },
 ]
 
+const visibleGroups = computed(() => groups.map((group) => ({
+  ...group,
+  items: group.items.filter((item) => !item.permission
+    || page.props.auth?.roles?.includes('super-admin')
+    || page.props.auth?.permissions?.includes(item.permission)),
+})))
+
 function isActive(href) {
   return href === '/staff'
     ? page.url === '/staff' || page.url.startsWith('/staff?')
@@ -76,7 +84,7 @@ function isActive(href) {
     </div>
 
     <nav class="staff-sidebar__nav" aria-label="Navegación administrativa">
-      <section v-for="group in groups" :key="group.label" class="staff-sidebar__group">
+      <section v-for="group in visibleGroups" :key="group.label" class="staff-sidebar__group">
         <p>{{ group.label }}</p>
         <ul>
           <li v-for="item in group.items" :key="item.href">

@@ -15,7 +15,7 @@ const mainNavigation = [
 
 const navigation = [
   { label: 'Citas', icon: CalendarDays, href: '/portal/appointments' },
-  { label: 'Resultados médicos', icon: FlaskConical },
+  { label: 'Resultados médicos', icon: FlaskConical, href: '/portal/medical-results' },
   { label: 'Historial de actividades', icon: Activity },
 ]
 

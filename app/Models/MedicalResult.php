@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MedicalResultStatusEnum;
 use Database\Factories\MedicalResultFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +18,9 @@ use Illuminate\Support\Str;
     'appointment_id',
     'status',
     'published_at',
+    'published_by',
+    'withdrawn_at',
+    'withdrawn_by',
     'created_by',
 ])]
 class MedicalResult extends Model
@@ -46,6 +50,30 @@ class MedicalResult extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function publisher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'published_by')->withTrashed();
+    }
+
+    public function withdrawer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'withdrawn_by')->withTrashed();
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === MedicalResultStatusEnum::Published->value && $this->published_at !== null;
+    }
+
+    public function displayStatus(): string
+    {
+        if ($this->isPublished()) {
+            return MedicalResultStatusEnum::Published->value;
+        }
+
+        return $this->withdrawn_at ? 'withdrawn' : MedicalResultStatusEnum::Draft->value;
+    }
+
     public function translations(): HasMany
     {
         return $this->hasMany(MedicalResultTranslation::class);
@@ -64,7 +92,9 @@ class MedicalResult extends Model
     protected function casts(): array
     {
         return [
+            'status' => 'string',
             'published_at' => 'datetime',
+            'withdrawn_at' => 'datetime',
         ];
     }
 }

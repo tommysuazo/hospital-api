@@ -40,7 +40,7 @@ class StaffDashboardRepository
 
     public function countDraftMedicalResults(): int
     {
-        return MedicalResult::query()->where('status', 'draft')->count();
+        return MedicalResult::query()->where('status', 'draft')->whereNull('withdrawn_at')->count();
     }
 
     public function countCurrentDoctorUnavailabilities(CarbonInterface $date): int

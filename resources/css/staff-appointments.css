@@ -20,13 +20,13 @@
 .staff-field > label { color: #69758a; font-size: .75rem; font-weight: 750; }
 .staff-field .staff-date-trigger,
 .staff-field .select-dropdown__trigger,
-.staff-appointment-filters input,
-.staff-field input,
+.staff-appointment-filters input:where(:not(.select-dropdown__search)),
+.staff-field input:where(:not(.select-dropdown__search)),
 .staff-field textarea { width: 100%; min-height: 42px; padding: .65rem .72rem; border: 1px solid #dce3eb; border-radius: 9px; outline: none; color: #3b495e; background: white; font: inherit; font-size: .75rem; box-sizing: border-box; transition: border-color .2s, box-shadow .2s; }
 .staff-field .staff-date-trigger:focus-visible,
 .staff-field .select-dropdown__trigger:focus-visible,
-.staff-appointment-filters input:focus,
-.staff-field input:focus,
+.staff-appointment-filters input:where(:not(.select-dropdown__search)):focus,
+.staff-field input:where(:not(.select-dropdown__search)):focus,
 .staff-field textarea:focus { border-color: #6485b9; box-shadow: 0 0 0 3px rgba(39, 68, 129, .08); }
 .staff-field .staff-date-trigger:disabled { color: #a5adb9; background: #f1f3f6; cursor: not-allowed; }
 .staff-field--date { --date-picker-panel-inset: 0 auto; }

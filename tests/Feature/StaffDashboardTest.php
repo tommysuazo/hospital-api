@@ -10,6 +10,7 @@ use App\Models\MedicalAreaTranslation;
 use App\Models\MedicalResult;
 use App\Models\MedicalResultTranslation;
 use App\Models\User;
+use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -44,9 +45,11 @@ class StaffDashboardTest extends TestCase
             ->assertRedirect(route('public.login'));
     }
 
-    public function test_authenticated_staff_can_view_the_dashboard_without_role_restrictions(): void
+    public function test_the_dashboard_shows_results_to_authorized_staff(): void
     {
+        $this->seed(RoleAndPermissionSeeder::class);
         $staff = User::factory()->create(['first_name' => 'Super', 'last_name' => 'Admin']);
+        $staff->assignRole('viewer');
         $client = Client::factory()->create(['first_name' => 'Tommy', 'last_name' => 'Suazo']);
         $doctorUser = User::factory()->create(['first_name' => 'María', 'last_name' => 'Rodríguez']);
         $doctor = Doctor::factory()->for($doctorUser)->create(['consulting_room' => '204']);
@@ -87,13 +90,26 @@ class StaffDashboardTest extends TestCase
                 ->where('recentResults.0.title', 'Hemograma completo'));
     }
 
+    public function test_staff_without_results_permission_does_not_receive_result_information(): void
+    {
+        $staff = User::factory()->create();
+        $result = MedicalResult::factory()->create();
+        MedicalResultTranslation::factory()->for($result)->create(['title' => 'Informe privado']);
+
+        $this->actingAs($staff, 'staff')->get('/staff')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('canViewMedicalResults', false)
+                ->where('stats.draftResults', null)
+                ->has('recentResults', 0));
+    }
+
     public function test_all_staff_module_destinations_are_available(): void
     {
         $staff = User::factory()->create();
         $modules = [
             '/staff/clients' => 'clients',
             '/staff/doctors' => 'doctors',
-            '/staff/medical-results' => 'medical-results',
             '/staff/schedules' => 'schedules',
             '/staff/medical-areas' => 'medical-areas',
             '/staff/medical-services' => 'medical-services',
