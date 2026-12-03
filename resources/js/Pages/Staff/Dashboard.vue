@@ -79,7 +79,7 @@ const resultLabels = { draft: 'Borrador', published: 'Publicado', withdrawn: 'Re
         </div>
       </article>
 
-      <article v-if="canViewMedicalResults" class="staff-panel">
+      <article class="staff-panel">
         <header class="staff-panel__header"><div><h2>Estado de citas</h2><p>Distribución histórica registrada.</p></div></header>
         <div class="staff-donut">
           <div class="staff-donut__chart" :style="statusChart"><span><strong>{{ totalStatuses }}</strong><small>Total</small></span></div>
@@ -88,7 +88,7 @@ const resultLabels = { draft: 'Borrador', published: 'Publicado', withdrawn: 'Re
       </article>
     </div>
 
-    <div class="staff-dashboard__grid staff-dashboard__grid--content">
+    <div class="staff-dashboard__grid" :class="{ 'staff-dashboard__grid--content': canViewMedicalResults }">
       <article class="staff-panel staff-panel--table">
         <header class="staff-panel__header"><div><h2>Próximas citas</h2><p>Consultas ordenadas por fecha y turno.</p></div><Link href="/staff/appointments">Ver todas <ArrowUpRight :size="15" /></Link></header>
         <div v-if="upcomingAppointments.length" class="staff-table-wrap">
@@ -104,7 +104,7 @@ const resultLabels = { draft: 'Borrador', published: 'Publicado', withdrawn: 'Re
         <div v-else class="staff-empty"><CalendarDays :size="26" /><strong>No hay citas próximas</strong><p>Las citas programadas aparecerán aquí.</p></div>
       </article>
 
-      <article class="staff-panel">
+      <article v-if="canViewMedicalResults" class="staff-panel">
         <header class="staff-panel__header"><div><h2>Resultados recientes</h2><p>Últimos registros clínicos creados.</p></div><Link href="/staff/medical-results">Ver módulo <ChevronRight :size="15" /></Link></header>
         <ul v-if="recentResults.length" class="staff-result-list">
           <li v-for="result in recentResults" :key="result.uuid"><span class="staff-result-list__icon"><FlaskConical :size="18" /></span><div><strong>{{ result.title }}</strong><small>{{ result.client }} · {{ result.createdAtLabel }}</small></div><span class="staff-status" :class="`staff-status--${result.status}`">{{ resultLabels[result.status] }}</span></li>
