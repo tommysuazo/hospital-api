@@ -25,10 +25,17 @@ class MedicalResultRepository
                         ->where('title', 'like', "%{$search}%"));
 
                     if ($clientId === null) {
-                        $match->orWhereHas('client', fn (Builder $client) => $client
-                            ->where('first_name', 'like', "%{$search}%")
-                            ->orWhere('last_name', 'like', "%{$search}%")
-                            ->orWhere('document_number', 'like', "%{$search}%"));
+                        $match->orWhereHas('client', function (Builder $client) use ($search): void {
+                            $fullName = $client->getConnection()->getDriverName() === 'sqlite'
+                                ? "trim(first_name) || ' ' || trim(last_name)"
+                                : "concat(trim(first_name), ' ', trim(last_name))";
+                            $pattern = "%{$search}%";
+
+                            $client->where('first_name', 'like', $pattern)
+                                ->orWhere('last_name', 'like', $pattern)
+                                ->orWhere('document_number', 'like', $pattern)
+                                ->orWhereRaw("{$fullName} like ?", [$pattern]);
+                        });
                     }
                 });
             })

@@ -250,6 +250,29 @@ class MedicalResultPortalTest extends TestCase
         $this->assertTrue($result->refresh()->isPublished());
     }
 
+    public function test_staff_can_search_results_by_the_combined_patient_name(): void
+    {
+        $staff = User::factory()->create()->assignRole('viewer');
+        $client = Client::factory()->create([
+            'first_name' => 'María',
+            'last_name' => 'Rodríguez',
+            'document_number' => '001-4321987-1',
+        ]);
+        $result = MedicalResult::factory()->for($client)->create();
+        MedicalResult::factory()->for(Client::factory()->create(['first_name' => 'María', 'last_name' => 'Santos']))->create();
+        MedicalResult::factory()->for(Client::factory()->create(['first_name' => 'Lucía', 'last_name' => 'Rodríguez']))->create();
+
+        $this->actingAs($staff, 'staff');
+        foreach (['María Rodríguez', 'ría Rodr', '001-4321987-1'] as $search) {
+            $this->get(route('staff.medical-results.index', ['search' => $search]))->assertInertia(fn (Assert $page) => $page
+                ->has('results.data', 1)->where('results.data.0.uuid', $result->uuid));
+        }
+        foreach (['María', 'Rodríguez'] as $search) {
+            $this->get(route('staff.medical-results.index', ['search' => $search]))
+                ->assertInertia(fn (Assert $page) => $page->has('results.data', 2));
+        }
+    }
+
     public function test_staff_can_repair_and_publish_a_result_with_a_missing_publication_timestamp(): void
     {
         $staff = User::factory()->create()->assignRole('super-admin');
