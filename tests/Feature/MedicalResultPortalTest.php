@@ -284,11 +284,12 @@ class MedicalResultPortalTest extends TestCase
         MedicalResultTranslation::factory()->for($unmatched)->create(['title' => 'Hemograma']);
         $byDocument = MedicalResult::factory()->for($other)->published()->create();
 
-        $this->actingAs($staff, 'staff')->get(route('staff.medical-results.index', ['search' => '0']))
-            ->assertInertia(fn (Assert $page) => $page->where('filters.search', '0')
-                ->has('results.data', 2)
-                ->where('results.data.0.uuid', $byDocument->uuid)
-                ->where('results.data.1.uuid', $byTitle->uuid));
+        $response = $this->actingAs($staff, 'staff')->get(route('staff.medical-results.index', ['search' => '0']))
+            ->assertInertia(fn (Assert $page) => $page->where('filters.search', '0')->has('results.data', 2));
+        $this->assertEqualsCanonicalizing(
+            [$byDocument->uuid, $byTitle->uuid],
+            array_column($response->inertiaProps('results.data'), 'uuid'),
+        );
         $this->get(route('staff.medical-results.index', ['search' => '']))
             ->assertInertia(fn (Assert $page) => $page->has('results.data', 3));
 

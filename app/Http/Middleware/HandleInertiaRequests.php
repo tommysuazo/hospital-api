@@ -2,9 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\MedicalResult;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -25,13 +27,19 @@ class HandleInertiaRequests extends Middleware
                 'locale' => $request->getLocale(),
                 'name' => config('app.name'),
             ],
-            'auth' => fn () => $this->authenticatedAccount(),
+            'auth' => fn () => $this->authenticatedAccount($request),
         ];
     }
 
-    private function authenticatedAccount(): ?array
+    private function authenticatedAccount(Request $request): ?array
     {
-        foreach (['client', 'staff'] as $guard) {
+        $guards = match (true) {
+            $request->routeIs('staff.*') => ['staff'],
+            $request->routeIs('client.*') => ['client'],
+            default => ['client', 'staff'],
+        };
+
+        foreach ($guards as $guard) {
             if ($account = Auth::guard($guard)->user()) {
                 $sharedAccount = [
                     'type' => $guard,
@@ -45,6 +53,7 @@ class HandleInertiaRequests extends Middleware
                         ->pluck('name')
                         ->values()
                         ->all();
+                    $sharedAccount['can_view_medical_results'] = Gate::forUser($account)->allows('viewAny', MedicalResult::class);
                 }
 
                 return $sharedAccount;

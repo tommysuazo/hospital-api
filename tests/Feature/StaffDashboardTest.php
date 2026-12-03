@@ -100,8 +100,29 @@ class StaffDashboardTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('canViewMedicalResults', false)
+                ->where('auth.can_view_medical_results', false)
                 ->where('stats.draftResults', null)
                 ->has('recentResults', 0));
+    }
+
+    public function test_each_portal_shares_its_own_account_when_both_guards_are_signed_in(): void
+    {
+        $this->seed(RoleAndPermissionSeeder::class);
+        $staff = User::factory()->create(['first_name' => 'Laura'])->assignRole('viewer');
+        $client = Client::factory()->create(['first_name' => 'María']);
+        $this->actingAs($staff, 'staff')->actingAs($client, 'client');
+
+        $this->get(route('staff.dashboard'))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('auth.type', 'staff')
+            ->where('auth.first_name', 'Laura')
+            ->where('auth.can_view_medical_results', true)
+            ->where('canViewMedicalResults', true));
+        $this->get(route('staff.medical-results.index'))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('auth.type', 'staff')->where('auth.can_view_medical_results', true));
+        $this->get(route('client.dashboard'))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('auth.type', 'client')
+            ->where('auth.first_name', 'María')
+            ->missing('auth.can_view_medical_results'));
     }
 
     public function test_all_staff_module_destinations_are_available(): void

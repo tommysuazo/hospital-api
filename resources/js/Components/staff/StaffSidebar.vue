@@ -25,7 +25,7 @@ defineProps({ open: { type: Boolean, default: false } })
 const emit = defineEmits(['close'])
 const page = usePage()
 
-const groups = [
+const groups = computed(() => [
   {
     label: 'Operación',
     items: [
@@ -33,7 +33,9 @@ const groups = [
       { label: 'Citas', href: '/staff/appointments', icon: CalendarDays },
       { label: 'Pacientes', href: '/staff/clients', icon: Users },
       { label: 'Médicos', href: '/staff/doctors', icon: Stethoscope },
-      { label: 'Resultados médicos', href: '/staff/medical-results', icon: FlaskConical, permission: 'medical-results.viewAny' },
+      ...(page.props.auth?.can_view_medical_results ? [
+        { label: 'Resultados médicos', href: '/staff/medical-results', icon: FlaskConical },
+      ] : []),
       { label: 'Horarios', href: '/staff/schedules', icon: CalendarClock },
     ],
   },
@@ -56,14 +58,7 @@ const groups = [
       { label: 'Configuración', href: '/staff/settings', icon: Settings },
     ],
   },
-]
-
-const visibleGroups = computed(() => groups.map((group) => ({
-  ...group,
-  items: group.items.filter((item) => !item.permission
-    || page.props.auth?.roles?.includes('super-admin')
-    || page.props.auth?.permissions?.includes(item.permission)),
-})))
+])
 
 function isActive(href) {
   return href === '/staff'
@@ -84,7 +79,7 @@ function isActive(href) {
     </div>
 
     <nav class="staff-sidebar__nav" aria-label="Navegación administrativa">
-      <section v-for="group in visibleGroups" :key="group.label" class="staff-sidebar__group">
+      <section v-for="group in groups" :key="group.label" class="staff-sidebar__group">
         <p>{{ group.label }}</p>
         <ul>
           <li v-for="item in group.items" :key="item.href">
