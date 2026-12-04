@@ -41,7 +41,7 @@
   gap: .5rem;
 }
 
-.staff-doctor-table .staff-data-table {
+.staff-doctor-table .data-table {
   min-width: 50rem;
   table-layout: fixed;
 }
@@ -66,9 +66,28 @@
   text-align: right;
 }
 
-.staff-doctor-table .staff-data-table td {
+.staff-doctor-table .data-table td {
   overflow-wrap: anywhere;
   white-space: normal;
+}
+
+.staff-doctor-table td strong,
+.staff-doctor-table td small {
+  display: block;
+  font-size: .75rem;
+}
+
+.staff-doctor-table td strong {
+  color: #36455b;
+}
+
+.staff-doctor-table td small {
+  margin-top: .12rem;
+  color: #929baa;
+}
+
+.staff-doctor-table td > a {
+  color: inherit;
 }
 
 .staff-doctor-table .staff-person > span {

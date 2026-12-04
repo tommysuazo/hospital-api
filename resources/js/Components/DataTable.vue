@@ -1,6 +1,6 @@
 <script setup>
 import { ChevronDown, ChevronUp } from '@lucide/vue'
-import '../../../css/staff-data-table.css'
+import '../../css/data-table.css'
 
 const props = defineProps({
   label: { type: String, required: true },
@@ -24,8 +24,8 @@ function changeSort(column) {
 </script>
 
 <template>
-  <div class="staff-table-wrap">
-    <table class="staff-table staff-data-table" :aria-label="label">
+  <div class="data-table-wrap">
+    <table class="data-table" :aria-label="label">
       <thead>
         <tr>
           <th
@@ -35,9 +35,9 @@ function changeSort(column) {
             :class="column.class"
             :aria-sort="column.sortable && column.key === sort.column ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined"
           >
-            <button v-if="column.sortable" type="button" class="staff-data-table__sort" @click="changeSort(column.key)">
+            <button v-if="column.sortable" type="button" class="data-table__sort" @click="changeSort(column.key)">
               {{ column.label }}
-              <span class="staff-data-table__indicator" aria-hidden="true">
+              <span class="data-table__indicator" aria-hidden="true">
                 <component v-if="column.key === sort.column" :is="sort.direction === 'asc' ? ChevronUp : ChevronDown" :size="15" />
               </span>
             </button>

@@ -1,0 +1,83 @@
+.data-table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .75rem;
+}
+
+.data-table th {
+  padding: .7rem 1rem;
+  color: #7e8999;
+  background: #f8fafc;
+  font-weight: 750;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: .8rem 1rem;
+  border-top: 1px solid #eef1f5;
+  color: #5b687d;
+  white-space: nowrap;
+}
+
+.data-table tbody tr:hover {
+  background: #fafbfd;
+}
+
+.data-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.data-table__sort:hover,
+.data-table th[aria-sort] .data-table__sort {
+  color: var(--data-table-accent, #274481);
+}
+
+.data-table__sort::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  content: "";
+}
+
+.data-table__sort:focus-visible {
+  outline: none;
+}
+
+.data-table__sort:focus-visible::after {
+  outline: 2px solid #6485b9;
+  outline-offset: -3px;
+}
+
+.data-table__indicator {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.data-table th:has(.data-table__sort) {
+  position: relative;
+  padding-block: .45rem;
+}
+
+.data-table th[aria-sort] {
+  background: #edf3fb;
+}

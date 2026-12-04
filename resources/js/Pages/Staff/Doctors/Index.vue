@@ -2,9 +2,9 @@
 import { Head, Link, router } from '@inertiajs/vue3'
 import { CircleCheck, Eye, RotateCcw, Search, Stethoscope, UserRound, UserRoundPlus } from '@lucide/vue'
 import { computed, reactive, shallowRef } from 'vue'
+import DataTable from '../../../Components/DataTable.vue'
 import DatePicker from '../../../Components/DatePicker.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
-import StaffDataTable from '../../../Components/staff/StaffDataTable.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
 import '../../../../css/staff-doctors.css'
@@ -124,7 +124,7 @@ function clearFilters() {
         <div><h2>Directorio</h2></div>
         <span><strong>{{ doctors.meta.total }}</strong> {{ doctors.meta.total === 1 ? 'doctor' : 'doctores' }}</span>
       </header>
-      <StaffDataTable
+      <DataTable
         v-if="doctors.data.length"
         class="staff-doctor-table"
         label="Directorio de médicos"
@@ -149,7 +149,7 @@ function clearFilters() {
         <template #cell-actions="{ row: doctor }">
           <Link v-if="actions[doctor.uuid]?.canView" :href="base + '/' + doctor.uuid" class="staff-secondary-action staff-doctor-action"><Eye :size="16" aria-hidden="true" /> Ver</Link>
         </template>
-      </StaffDataTable>
+      </DataTable>
       <div v-else class="staff-empty"><Stethoscope :size="28" aria-hidden="true" /><strong>No se encontraron doctores</strong></div>
       <nav v-if="doctors.meta.last_page > 1" class="staff-doctor-pagination" aria-label="Páginas de doctores">
         <Link v-if="doctors.links.prev" :href="doctors.links.prev" class="staff-secondary-action" preserve-scroll>Anterior</Link>
