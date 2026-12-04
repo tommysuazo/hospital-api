@@ -125,12 +125,11 @@ class StaffDashboardTest extends TestCase
             ->missing('auth.can_view_medical_results'));
     }
 
-    public function test_all_staff_module_destinations_are_available(): void
+    public function test_staff_placeholder_module_destinations_are_available(): void
     {
         $staff = User::factory()->create();
         $modules = [
             '/staff/clients' => 'clients',
-            '/staff/doctors' => 'doctors',
             '/staff/schedules' => 'schedules',
             '/staff/medical-areas' => 'medical-areas',
             '/staff/medical-services' => 'medical-services',

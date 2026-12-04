@@ -3,11 +3,93 @@
 namespace App\Repositories;
 
 use App\Models\Doctor;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 
 class DoctorRepository
 {
+    public function paginateForStaff(array $filters): LengthAwarePaginator
+    {
+        $terms = preg_split('/\s+/u', $filters['search'] ?? '', -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $status = $filters['status'] ?? null;
+        $area = $filters['medical_area'] ?? null;
+        $date = $filters['available_on'] ?? null;
+
+        return Doctor::query()
+            ->select('doctors.*')
+            ->leftJoin('users', fn ($join) => $join->on('users.id', '=', 'doctors.user_id')->whereNull('users.deleted_at'))
+            ->with(['user', 'medicalAreas.translations', 'translations'])
+            ->when($status !== null && $status !== '', fn (Builder $query) => $query
+                ->where('doctors.is_active', $status === 'active'))
+            ->when($area !== null || $date !== null, fn (Builder $query) => $query
+                ->whereHas('medicalAreas', fn (Builder $areas) => $areas
+                    ->when($area !== null, fn (Builder $areas) => $areas->where('medical_areas.slug', $area))
+                    ->when($date !== null, fn (Builder $areas) => $areas->where('medical_areas.is_active', true))))
+            ->when($date !== null, fn (Builder $query) => $query
+                ->where('doctors.is_active', true)
+                ->where('users.is_active', true)
+                ->whereHas('schedules', fn (Builder $schedules) => $schedules
+                    ->where('is_active', true)
+                    ->where('day_of_week', strtolower(Carbon::parse($date)->format('l'))))
+                ->whereDoesntHave('unavailabilities', fn (Builder $periods) => $periods
+                    ->where('starts_on', '<=', $date)
+                    ->where('ends_on', '>=', $date)))
+            ->when($terms !== [], function (Builder $query) use ($terms): void {
+                foreach ($terms as $term) {
+                    $pattern = '%'.$term.'%';
+                    $query->where(fn (Builder $query) => $query
+                        ->whereLike('users.first_name', $pattern)
+                        ->orWhereLike('users.last_name', $pattern)
+                        ->orWhereLike('users.email', $pattern)
+                        ->orWhereLike('doctors.consulting_room', $pattern));
+                }
+            })
+            ->orderBy('users.last_name')
+            ->orderBy('users.first_name')
+            ->orderBy('doctors.id')
+            ->paginate(12)
+            ->withQueryString();
+    }
+
+    public function loadStaffDetails(Doctor $doctor): Doctor
+    {
+        return $doctor->load(['user', 'medicalAreas.translations', 'translations'])
+            ->loadCount(['schedules as active_schedules_count' => fn ($query) => $query->where('is_active', true)]);
+    }
+
+    public function lockForManagement(Doctor $doctor): Doctor
+    {
+        return Doctor::query()->with('user')->lockForUpdate()->findOrFail($doctor->id);
+    }
+
+    public function createForStaff(int $userId): Doctor
+    {
+        return Doctor::create(['user_id' => $userId, 'is_active' => true]);
+    }
+
+    public function updateProfile(Doctor $doctor, array $data): void
+    {
+        $doctor->update(Arr::only($data, ['consulting_room', 'phone_extension', 'picture']));
+    }
+
+    public function syncMedicalAreas(Doctor $doctor, array $areaIds): void
+    {
+        $doctor->medicalAreas()->sync($areaIds);
+    }
+
+    public function updateTranslation(Doctor $doctor, string $locale, array $data): void
+    {
+        $doctor->translations()->updateOrCreate(['locale' => $locale], $data);
+    }
+
+    public function updateStatus(Doctor $doctor, bool $active): void
+    {
+        $doctor->update(['is_active' => $active]);
+    }
+
     /**
      * @return Builder<Doctor>
      */

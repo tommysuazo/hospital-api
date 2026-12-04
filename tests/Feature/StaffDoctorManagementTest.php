@@ -1,0 +1,223 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Appointment;
+use App\Models\Doctor;
+use App\Models\DoctorSchedule;
+use App\Models\DoctorUnavailability;
+use App\Models\MedicalArea;
+use App\Models\User;
+use Database\Seeders\RoleAndPermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class StaffDoctorManagementTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RoleAndPermissionSeeder::class);
+    }
+
+    public function test_staff_can_search_a_doctor_by_full_name_and_view_a_suspended_profile(): void
+    {
+        $viewer = User::factory()->create()->assignRole('viewer');
+        $doctor = Doctor::factory()->for(User::factory()->state([
+            'first_name' => 'María', 'last_name' => 'Rodríguez',
+        ]))->create(['is_active' => false]);
+        Doctor::factory()->for(User::factory())->create();
+        Doctor::factory()->create();
+
+        $this->actingAs(User::factory()->create(), 'staff')->get(route('staff.doctors.index'))->assertForbidden();
+        $this->actingAs($viewer, 'staff')->get(route('staff.doctors.index', [
+            'search' => 'María Rodríguez', 'status' => 'suspended',
+        ]))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Staff/Doctors/Index')
+            ->where('auth.can_view_doctors', true)
+            ->where('canCreate', false)
+            ->where('actions.'.$doctor->uuid.'.canView', true)
+            ->where('doctors.meta.total', 1)
+            ->where('doctors.data.0.name', 'María Rodríguez')
+            ->where('doctors.data.0.isActive', false)
+            ->missing('doctors.data.0.password'));
+
+        $this->get(route('staff.doctors.show', $doctor->uuid))->assertInertia(fn (Assert $page) => $page
+            ->component('Staff/Doctors/Show')
+            ->where('doctor.isActive', false)
+            ->where('canEdit', false));
+        $this->get(route('staff.doctors.create'))->assertForbidden();
+        $this->get(route('staff.doctors.edit', $doctor->uuid))->assertForbidden();
+        $this->put(route('staff.doctors.update', $doctor->uuid), ['consulting_room' => 'B-03'])->assertForbidden();
+        $this->patch(route('staff.doctors.status.update', $doctor->uuid), ['is_active' => true])->assertForbidden();
+    }
+
+    public function test_administrator_can_create_and_edit_a_doctor_without_changing_the_linked_credentials(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create()->assignRole('administrator');
+        $area = MedicalArea::factory()->create();
+        $replacementArea = MedicalArea::factory()->create();
+        $data = [
+            'first_name' => 'Julia',
+            'last_name' => 'Ramos',
+            'gender' => 'female',
+            'email' => 'JULIA@example.test',
+            'password' => 'initial-password',
+            'password_confirmation' => 'initial-password',
+            'consulting_room' => 'A-12',
+            'phone_extension' => '152',
+            'medical_area_ids' => [$area->id],
+            'titles' => ['es' => 'Especialista en medicina interna', 'en' => 'Internal medicine specialist'],
+            'summaries' => ['es' => 'Resumen en español'],
+        ];
+
+        $this->actingAs($admin, 'staff')->get(route('staff.doctors.create'))
+            ->assertInertia(fn (Assert $page) => $page->component('Staff/Doctors/Form')->has('medicalAreas', 2));
+        $this->post(route('staff.doctors.store'), [...$data, 'password_confirmation' => 'wrong'])
+            ->assertSessionHasErrors('password');
+        $this->assertDatabaseCount('doctors', 0);
+
+        $this->post(route('staff.doctors.store'), [...$data, 'photo' => $this->photo()])
+            ->assertSessionHasNoErrors()->assertRedirect();
+
+        $doctor = Doctor::query()->sole();
+        $url = route('staff.doctors.show', $doctor->uuid);
+        $oldPhoto = substr($doctor->picture, strlen('/storage/'));
+        Storage::disk('public')->assertExists($oldPhoto);
+        $this->assertSame('julia@example.test', $doctor->user->email);
+        $this->assertTrue(Hash::check('initial-password', $doctor->user->password));
+        $this->assertTrue($doctor->user->hasRole('doctor'));
+        $this->assertSame([$area->id], $doctor->medicalAreas()->pluck('medical_areas.id')->all());
+
+        $this->post(route('staff.doctors.store'), $data)->assertSessionHasErrors('email');
+        $this->get(route('staff.doctors.edit', $doctor->uuid))->assertInertia(fn (Assert $page) => $page
+            ->component('Staff/Doctors/Form')
+            ->where('doctor.titles.es', 'Especialista en medicina interna')
+            ->where('doctor.summaries.es', 'Resumen en español'));
+
+        $this->post(route('staff.doctors.update', $doctor->uuid), [
+            '_method' => 'put',
+            'first_name' => 'Juliana',
+            'email' => 'edited@example.test',
+            'password' => 'other-password',
+            'consulting_room' => 'B-22',
+            'medical_area_ids' => [$replacementArea->id],
+            'titles' => ['es' => 'Medicina interna'],
+            'photo' => $this->photo(),
+        ])->assertSessionHasNoErrors()->assertRedirect($url);
+
+        $doctor->refresh();
+        Storage::disk('public')->assertMissing($oldPhoto);
+        Storage::disk('public')->assertExists(substr($doctor->picture, strlen('/storage/')));
+        $this->assertSame('julia@example.test', $doctor->user->email);
+        $this->assertTrue(Hash::check('initial-password', $doctor->user->password));
+        $this->assertSame([$replacementArea->id], $doctor->medicalAreas()->pluck('medical_areas.id')->all());
+        $this->get($url)->assertInertia(fn (Assert $page) => $page
+            ->where('doctor.name', 'Juliana Ramos')
+            ->where('doctor.room', 'B-22')
+            ->where('doctor.titles.es', 'Medicina interna')
+            ->where('doctor.titles.en', 'Internal medicine specialist'));
+    }
+
+    public function test_staff_can_filter_doctors_by_area_and_availability_on_a_date(): void
+    {
+        $staff = User::factory()->create()->assignRole('viewer');
+        $area = MedicalArea::factory()->create();
+        $otherArea = MedicalArea::factory()->create();
+        $date = now()->addWeek()->startOfWeek();
+        $schedule = ['day_of_week' => 'monday', 'is_active' => true];
+
+        $available = Doctor::factory()->for(User::factory())->hasAttached($area)->create();
+        DoctorSchedule::factory()->for($available)->create($schedule);
+
+        $onLeave = Doctor::factory()->for(User::factory())->hasAttached($area)->create();
+        DoctorSchedule::factory()->for($onLeave)->create($schedule);
+        DoctorUnavailability::factory()->for($onLeave)->create([
+            'starts_on' => $date->toDateString(),
+            'ends_on' => $date->copy()->addDay()->toDateString(),
+        ]);
+
+        $withoutSchedule = Doctor::factory()->for(User::factory())->hasAttached($area)->create();
+        DoctorSchedule::factory()->for($withoutSchedule)->create([...$schedule, 'is_active' => false]);
+        DoctorSchedule::factory()->for($withoutSchedule)->create(['day_of_week' => 'tuesday', 'is_active' => true]);
+
+        $suspended = Doctor::factory()->for(User::factory())->hasAttached($area)->create(['is_active' => false]);
+        DoctorSchedule::factory()->for($suspended)->create($schedule);
+
+        $otherDoctor = Doctor::factory()->for(User::factory())->hasAttached($otherArea)->create();
+        DoctorSchedule::factory()->for($otherDoctor)->create($schedule);
+
+        $this->actingAs($staff, 'staff')->get(route('staff.doctors.index', ['medical_area' => $area->slug]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filters.medical_area', $area->slug)
+                ->has('medicalAreas', 2)
+                ->where('doctors.meta.total', 4));
+
+        $this->get(route('staff.doctors.index', ['available_on' => $date->toDateString()]))
+            ->assertInertia(fn (Assert $page) => $page->where('doctors.meta.total', 2));
+
+        $this->get(route('staff.doctors.index', [
+            'medical_area' => $area->slug,
+            'available_on' => $date->toDateString(),
+        ]))->assertInertia(fn (Assert $page) => $page
+            ->where('filters.available_on', $date->toDateString())
+            ->where('doctors.meta.total', 1)
+            ->where('doctors.data.0.uuid', $available->uuid));
+
+        $this->get(route('staff.doctors.index', ['available_on' => now()->subDay()->toDateString()]))
+            ->assertSessionHasErrors('available_on');
+    }
+
+    public function test_suspension_blocks_new_appointments_and_directory_access_and_can_be_reversed(): void
+    {
+        $admin = User::factory()->create()->assignRole('administrator');
+        $doctor = Doctor::factory()->for(User::factory())->create();
+        $area = MedicalArea::factory()->create();
+        $doctor->medicalAreas()->attach($area);
+        $date = now()->addDays(2);
+        $schedule = DoctorSchedule::factory()->for($doctor)->create(['day_of_week' => strtolower($date->format('l'))]);
+        $existing = Appointment::factory()->for($doctor)->for($area)->create(['appointment_date' => now()->toDateString()]);
+        $profile = route('public.doctors.show', $doctor->uuid);
+        $status = route('staff.doctors.status.update', $doctor->uuid);
+        $staffProfile = route('staff.doctors.show', $doctor->uuid);
+        $staffBooking = route('staff.appointments.create');
+
+        $this->actingAs($admin, 'staff')->get($profile)->assertOk();
+        $this->get($staffBooking)->assertInertia(fn (Assert $page) => $page->has('doctors', 1));
+        $this->patch($status, ['is_active' => false])->assertRedirect($staffProfile);
+        $this->assertFalse($doctor->refresh()->is_active);
+        $this->assertTrue($doctor->user->is_active);
+        $this->get($profile)->assertNotFound();
+        $this->get($staffBooking)->assertInertia(fn (Assert $page) => $page->has('doctors', 0));
+        $this->post(route('staff.appointments.store'), [
+            'client_uuid' => $existing->client->uuid,
+            'doctor_uuid' => $doctor->uuid,
+            'medical_area_slug' => $area->slug,
+            'appointment_for' => 'self',
+            'appointment_date' => $date->toDateString(),
+        ])->assertSessionHasErrors('appointment');
+        $this->get(route('staff.appointments.show', $existing->uuid))->assertOk();
+        $this->assertModelExists($schedule);
+        $this->assertDatabaseCount('appointments', 1);
+
+        $this->patch($status, ['is_active' => true])->assertRedirect($staffProfile);
+        $this->get($profile)->assertOk();
+        $this->get($staffBooking)->assertInertia(fn (Assert $page) => $page->has('doctors', 1));
+    }
+
+    private function photo(): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent(
+            'doctor.png',
+            base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jv6sAAAAASUVORK5CYII=')
+        );
+    }
+}

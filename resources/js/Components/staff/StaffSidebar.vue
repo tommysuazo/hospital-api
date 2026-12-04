@@ -32,7 +32,9 @@ const groups = computed(() => [
       { label: 'Dashboard', href: '/staff', icon: LayoutDashboard },
       { label: 'Citas', href: '/staff/appointments', icon: CalendarDays },
       { label: 'Pacientes', href: '/staff/clients', icon: Users },
-      { label: 'Médicos', href: '/staff/doctors', icon: Stethoscope },
+      ...(page.props.auth?.can_view_doctors ? [
+        { label: 'Médicos', href: '/staff/doctors', icon: Stethoscope },
+      ] : []),
       ...(page.props.auth?.can_view_medical_results ? [
         { label: 'Resultados médicos', href: '/staff/medical-results', icon: FlaskConical },
       ] : []),

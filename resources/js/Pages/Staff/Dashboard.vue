@@ -50,7 +50,7 @@ const cards = computed(() => [
   { label: 'Citas de hoy', value: props.stats.appointmentsToday, icon: CalendarDays, tone: 'primary', detail: 'Hoy', href: `/staff/appointments?date_from=${today.value}&date_to=${today.value}` },
   { label: 'Próximas citas', value: props.stats.upcomingAppointments, icon: CalendarClock, tone: 'sky', detail: 'Confirmadas', href: `/staff/appointments?date_from=${today.value}&status=confirmed` },
   { label: 'Pacientes activos', value: props.stats.activeClients, icon: Users, tone: 'green', href: '/staff/clients' },
-  { label: 'Médicos activos', value: props.stats.activeDoctors, icon: Stethoscope, tone: 'violet', href: '/staff/doctors' },
+  { label: 'Médicos activos', value: props.stats.activeDoctors, icon: Stethoscope, tone: 'violet', href: page.props.auth?.can_view_doctors ? '/staff/doctors?status=active' : '' },
   { label: 'Resultados borrador', value: props.stats.draftResults, icon: FlaskConical, tone: 'amber', detail: 'Pendientes', href: '/staff/medical-results?status=draft' },
   { label: 'Ausencias vigentes', value: props.stats.currentAlerts, icon: AlertTriangle, tone: 'rose', detail: 'Alertas', href: '/staff/schedules' },
 ].filter((card) => card.value !== null))

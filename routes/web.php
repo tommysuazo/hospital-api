@@ -10,6 +10,7 @@ use App\Http\Controllers\Public\MedicalServiceController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Staff\AppointmentController as StaffAppointmentController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
+use App\Http\Controllers\Staff\DoctorController as StaffDoctorController;
 use App\Http\Controllers\Staff\MedicalResultController as StaffMedicalResultController;
 use App\Http\Controllers\Staff\ModuleController as StaffModuleController;
 use Illuminate\Support\Facades\Route;
@@ -98,8 +99,15 @@ Route::prefix('staff')->name('staff.')->middleware('auth:staff')->group(function
     });
     Route::get('/clients', [StaffModuleController::class, 'show'])
         ->defaults('module', 'clients')->name('clients.index');
-    Route::get('/doctors', [StaffModuleController::class, 'show'])
-        ->defaults('module', 'doctors')->name('doctors.index');
+    Route::prefix('doctors')->name('doctors.')->group(function () {
+        Route::get('/', [StaffDoctorController::class, 'index'])->name('index');
+        Route::get('/create', [StaffDoctorController::class, 'create'])->name('create');
+        Route::post('/', [StaffDoctorController::class, 'store'])->name('store');
+        Route::get('/{doctor:uuid}', [StaffDoctorController::class, 'show'])->name('show');
+        Route::get('/{doctor:uuid}/edit', [StaffDoctorController::class, 'edit'])->name('edit');
+        Route::put('/{doctor:uuid}', [StaffDoctorController::class, 'update'])->name('update');
+        Route::patch('/{doctor:uuid}/status', [StaffDoctorController::class, 'updateStatus'])->name('status.update');
+    });
     Route::prefix('medical-results')->name('medical-results.')->middleware([
         EncryptHistoryMiddleware::class,
         'cache.headers:private;no_store',

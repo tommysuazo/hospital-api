@@ -1,0 +1,239 @@
+.staff-doctors {
+  width: 100%;
+  max-width: 1540px;
+  margin: 0 auto;
+}
+
+.staff-doctors .staff-page-heading nav,
+.staff-doctors .staff-panel__header > span,
+.staff-doctors .staff-form-section,
+.staff-doctor-back {
+  font-size: .75rem;
+}
+
+.staff-doctor-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  margin-bottom: .55rem;
+  color: #536586;
+  text-decoration: none;
+}
+
+.staff-appointment-filters.staff-doctor-filters {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, .75fr) repeat(2, minmax(0, 1fr));
+  align-items: end;
+}
+
+.staff-doctor-filters .staff-filter-search {
+  grid-column: auto;
+}
+
+.staff-doctors .staff-panel__header > span strong {
+  color: #274481;
+  font-size: .82rem;
+}
+
+.staff-doctor-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.staff-doctor-table .staff-doctor-table__actions {
+  text-align: right;
+}
+
+.staff-doctor-table .staff-doctor-table__areas {
+  min-width: 10rem;
+  white-space: normal;
+}
+
+.staff-doctors button.staff-primary-action,
+.staff-doctors button.staff-secondary-action {
+  cursor: pointer;
+}
+
+.staff-doctors button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.staff-doctor-action {
+  min-height: 36px;
+  padding: .43rem .65rem;
+}
+
+.staff-doctor-action--suspend {
+  border-color: #ecd0d4;
+  color: #a4424e;
+  background: #fff7f8;
+}
+
+.staff-doctor-avatar {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #edf3fb;
+}
+
+.staff-doctor-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  padding: .8rem;
+  border-top: 1px solid #edf0f4;
+  color: #59667c;
+  font-size: .75rem;
+}
+
+.staff-doctor-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 56rem;
+}
+
+.staff-doctor-fields,
+.staff-doctor-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem;
+}
+
+.staff-doctor-form h2 {
+  margin-bottom: .9rem;
+}
+
+.staff-doctor-area-picker {
+  min-width: 0;
+  margin: 0;
+  padding: .65rem .8rem;
+  border: 1px solid #dce3eb;
+  border-radius: 9px;
+}
+
+.staff-doctor-area-picker legend {
+  padding-inline: .25rem;
+  color: #536179;
+  font-weight: 750;
+}
+
+.staff-doctor-area-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: .5rem;
+  max-height: 11rem;
+  overflow-y: auto;
+}
+
+.staff-doctor-area-options label,
+.staff-doctor-remove-photo {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 1.7rem;
+  color: #43536c;
+}
+
+.staff-doctor-area-options small,
+.staff-doctor-form small,
+.staff-doctor-details small {
+  font-size: .75rem;
+}
+
+.staff-doctor-error {
+  color: #a13f4b;
+}
+
+.staff-doctor-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .8rem;
+}
+
+.staff-doctor-photo > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.staff-doctor-language {
+  margin-top: 1rem;
+  padding-top: .9rem;
+  border-top: 1px solid #edf0f4;
+  color: #43536c;
+}
+
+.staff-doctor-language h3 {
+  margin: 0 0 .65rem;
+  color: #33445d;
+  font-size: .85rem;
+}
+
+.staff-doctor-summary-text {
+  margin: .4rem 0 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.staff-doctor-data {
+  margin: 0;
+}
+
+.staff-doctor-data > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: .65rem;
+  border-top: 1px solid #edf0f4;
+}
+
+.staff-doctor-data dd {
+  margin: 0;
+  color: #43536c;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.staff-doctor-summary-header > svg {
+  color: #486b9f;
+}
+
+.staff-doctor-areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: .8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.staff-doctor-areas > li {
+  padding: .3rem .55rem;
+  border-radius: 999px;
+  color: #315275;
+  background: #edf3fb;
+}
+
+@media (max-width: 1100px) {
+  .staff-appointment-filters.staff-doctor-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .staff-doctor-fields,
+  .staff-doctor-details {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .staff-appointment-filters.staff-doctor-filters {
+    grid-template-columns: 1fr;
+  }
+}

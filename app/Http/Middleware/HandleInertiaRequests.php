@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Doctor;
 use App\Models\MedicalResult;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -54,6 +55,7 @@ class HandleInertiaRequests extends Middleware
                         ->values()
                         ->all();
                     $sharedAccount['can_view_medical_results'] = Gate::forUser($account)->allows('viewAny', MedicalResult::class);
+                    $sharedAccount['can_view_doctors'] = Gate::forUser($account)->allows('viewAny', Doctor::class);
                 }
 
                 return $sharedAccount;

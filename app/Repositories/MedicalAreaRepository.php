@@ -45,4 +45,13 @@ class MedicalAreaRepository
             ->where('is_active', true)
             ->get();
     }
+
+    /** @return Collection<int, MedicalArea> */
+    public function getStaffOptions(): Collection
+    {
+        return $this->query()
+            ->select(['id', 'slug', 'is_active'])
+            ->with('translations:id,medical_area_id,locale,name')
+            ->get();
+    }
 }
