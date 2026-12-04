@@ -133,6 +133,76 @@ class StaffAppointmentManagementTest extends TestCase
         ]);
     }
 
+    public function test_staff_can_sort_filtered_appointments_across_pages(): void
+    {
+        [$doctor, $area] = $this->createAvailableDoctor();
+        $staff = User::factory()->create();
+        $date = '2026-11-19';
+
+        foreach (range(1, 13) as $turn) {
+            $client = Client::factory()->create([
+                'first_name' => sprintf('Paciente %02d', 14 - $turn),
+                'last_name' => 'Santos',
+            ]);
+            Appointment::factory()->for($client)->for($doctor)->for($area)->create([
+                'appointment_date' => $date,
+                'turn_number' => $turn,
+            ]);
+        }
+        Appointment::factory()->for($doctor)->for($area)->create([
+            'appointment_date' => '2026-11-20',
+            'turn_number' => 1,
+        ]);
+
+        $filters = ['search' => 'Santos', 'date_from' => $date, 'date_to' => $date];
+
+        $this->actingAs($staff, 'staff')->get(route('staff.appointments.index', $filters))
+            ->assertInertia(fn (Assert $page) => $page
+                ->missing('filters.sort')
+                ->where('appointments.data.0.turnNumber', 13));
+
+        $sort = [...$filters, 'sort' => 'client', 'direction' => 'desc'];
+        $this->get(route('staff.appointments.index', $sort))->assertInertia(fn (Assert $page) => $page
+            ->where('filters.sort', 'client')
+            ->where('filters.direction', 'desc')
+            ->where('appointments.total', 13)
+            ->where('appointments.lastPage', 2)
+            ->where('appointments.data.0.client.name', 'Paciente 13 Santos'));
+        $this->get(route('staff.appointments.index', [...$sort, 'page' => 2]))->assertInertia(fn (Assert $page) => $page
+            ->has('appointments.data', 1)
+            ->where('appointments.data.0.client.name', 'Paciente 01 Santos'));
+        $this->get(route('staff.appointments.index', [...$sort, 'direction' => 'asc']))->assertInertia(fn (Assert $page) => $page
+            ->where('appointments.data.0.client.name', 'Paciente 01 Santos'));
+        $this->get(route('staff.appointments.index', [...$filters, 'sort' => 'date', 'direction' => 'asc']))
+            ->assertInertia(fn (Assert $page) => $page->where('appointments.data.0.turnNumber', 1));
+        $this->get(route('staff.appointments.index', ['sort' => 'actions', 'direction' => 'invalid']))
+            ->assertSessionHasErrors(['sort', 'direction']);
+    }
+
+    public function test_staff_can_sort_appointments_by_doctor_area_and_status_labels(): void
+    {
+        [$doctor, $area] = $this->createAvailableDoctor();
+        $staff = User::factory()->create();
+        $otherDoctor = Doctor::factory()->for(User::factory()->state(['first_name' => 'Alba']))->create();
+        $otherArea = MedicalArea::factory()->create(['slug' => 'a-radiologia']);
+        MedicalAreaTranslation::factory()->for($otherArea)->create(['locale' => 'es', 'name' => 'Radiología']);
+
+        $confirmed = Appointment::factory()->for($doctor)->for($area)->create([
+            'status' => AppointmentStatusEnum::Confirmed->value,
+        ]);
+        $cancelled = Appointment::factory()->for($otherDoctor)->for($otherArea)->create([
+            'status' => AppointmentStatusEnum::Cancelled->value,
+        ]);
+
+        $this->actingAs($staff, 'staff');
+        foreach (['doctor' => $cancelled, 'medicalArea' => $confirmed, 'status' => $cancelled] as $sort => $first) {
+            $this->get(route('staff.appointments.index', ['sort' => $sort, 'direction' => 'asc']))
+                ->assertInertia(fn (Assert $page) => $page
+                    ->where('appointments.total', 2)
+                    ->where('appointments.data.0.uuid', $first->uuid));
+        }
+    }
+
     public function test_staff_can_only_reschedule_the_date_of_a_confirmed_appointment(): void
     {
         [$doctor, $area] = $this->createAvailableDoctor();

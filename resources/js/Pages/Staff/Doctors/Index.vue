@@ -1,10 +1,11 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3'
 import { CircleCheck, Eye, RotateCcw, Search, Stethoscope, UserRound, UserRoundPlus } from '@lucide/vue'
-import { computed, reactive, shallowRef } from 'vue'
+import { computed, reactive } from 'vue'
 import DataTable from '../../../Components/DataTable.vue'
 import DatePicker from '../../../Components/DatePicker.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
+import { useTableSort } from '../../../Composables/useTableSort'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
 import '../../../../css/staff-doctors.css'
@@ -48,12 +49,7 @@ const areaOptions = computed(() => [
     label: area.isActive ? area.name : area.name + ' (inactiva)',
   })),
 ])
-const appliedSort = computed(() => ({
-  column: props.filters.sort || '',
-  direction: props.filters.direction || 'asc',
-}))
-const requestedSort = shallowRef(null)
-const sort = computed(() => requestedSort.value ?? appliedSort.value)
+const { sort, changeSort } = useTableSort(() => props.filters, visitDoctors)
 
 function visitDoctors(parameters, options = {}) {
   const query = Object.fromEntries(Object.entries(parameters).filter(([, value]) => value != null && value !== ''))
@@ -63,15 +59,6 @@ function visitDoctors(parameters, options = {}) {
 function applyFilters() {
   const { column, direction } = sort.value
   visitDoctors({ ...filters, ...(column ? { sort: column, direction } : {}) })
-}
-
-function changeSort(selection) {
-  requestedSort.value = selection
-  visitDoctors({ ...props.filters, sort: selection.column, direction: selection.direction }, {
-    onFinish: () => {
-      if (requestedSort.value === selection) requestedSort.value = null
-    },
-  })
 }
 
 function clearFilters() {

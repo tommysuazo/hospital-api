@@ -4,9 +4,11 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import {
   CalendarDays, CalendarPlus, ChevronRight, CircleCheck, Eye, Pencil, RotateCcw, Search, UserRound,
 } from '@lucide/vue'
+import DataTable from '../../../Components/DataTable.vue'
 import DatePicker from '../../../Components/DatePicker.vue'
 import DoctorDropdown from '../../../Components/DoctorDropdown.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
+import { useTableSort } from '../../../Composables/useTableSort'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
 
@@ -20,6 +22,15 @@ const props = defineProps({
   filters: { type: Object, default: () => ({}) },
   status: { type: String, default: '' },
 })
+
+const columns = [
+  { key: 'date', label: 'Fecha y turno', sortable: true, class: 'staff-appointments-table__date' },
+  { key: 'client', label: 'Paciente', sortable: true, class: 'staff-appointments-table__client' },
+  { key: 'doctor', label: 'Doctor', sortable: true },
+  { key: 'medicalArea', label: 'Área', sortable: true },
+  { key: 'status', label: 'Estado', sortable: true, class: 'staff-appointments-table__status' },
+  { key: 'actions', label: 'Acciones', class: 'staff-appointments-table__actions' },
+]
 
 const form = reactive({
   search: props.filters.search || '',
@@ -37,12 +48,21 @@ const areaOptions = computed(() => [
   ...props.medicalAreas.map((area) => ({ value: area.slug, label: area.name })),
 ])
 
-function applyFilters(page = 1) {
-  router.get('/staff/appointments', { ...form, page }, {
+const { sort, changeSort } = useTableSort(() => props.filters, visitAppointments)
+
+function visitAppointments(parameters, options = {}) {
+  const query = Object.fromEntries(Object.entries(parameters).filter(([, value]) => value != null && value !== ''))
+  router.get('/staff/appointments', query, {
     preserveState: true,
     preserveScroll: true,
     replace: true,
+    ...options,
   })
+}
+
+function applyFilters(page = 1) {
+  const { column, direction } = sort.value
+  visitAppointments({ ...form, page, ...(column ? { sort: column, direction } : {}) })
 }
 
 function clearFilters() {
@@ -123,25 +143,45 @@ function formatDate(date) {
 
     <article class="staff-panel staff-appointment-list">
       <header class="staff-panel__header">
-        <div><h2>Agenda registrada</h2><p>Resultados ordenados desde la fecha más reciente.</p></div>
+        <div><h2>Agenda registrada</h2></div>
         <span><strong>{{ appointments.total }}</strong> {{ appointments.total === 1 ? 'cita' : 'citas' }}</span>
       </header>
 
-      <div v-if="appointments.data.length" class="staff-table-wrap">
-        <table class="staff-table staff-appointments-table">
-          <thead><tr><th>Fecha y turno</th><th>Paciente</th><th>Doctor</th><th>Área</th><th>Estado</th><th aria-label="Acciones"></th></tr></thead>
-          <tbody>
-            <tr v-for="appointment in appointments.data" :key="appointment.uuid">
-              <td><strong>{{ formatDate(appointment.date) }}</strong><small>Turno #{{ appointment.turnNumber }}</small></td>
-              <td><div class="staff-person"><span><UserRound :size="16" /></span><div><strong>{{ appointment.client.name }}</strong><small>{{ appointment.client.document || appointment.client.email }}</small></div></div></td>
-              <td><strong>{{ appointment.doctor.name }}</strong><small v-if="appointment.doctor.room">Consultorio {{ appointment.doctor.room }}</small></td>
-              <td>{{ appointment.medicalArea.name }}</td>
-              <td><span class="staff-status" :class="`staff-status--${appointment.status}`">{{ statusLabels[appointment.status] }}</span></td>
-              <td><div class="staff-row-actions"><Link :href="`/staff/appointments/${appointment.uuid}`" title="Ver detalle"><Eye :size="16" /></Link><Link v-if="appointment.canManage" :href="`/staff/appointments/${appointment.uuid}/edit`" title="Reprogramar"><Pencil :size="15" /></Link></div></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        v-if="appointments.data.length"
+        class="staff-appointments-table"
+        label="Agenda registrada"
+        :columns="columns"
+        :rows="appointments.data"
+        :sort="sort"
+        row-key="uuid"
+        @sort-change="changeSort"
+      >
+        <template #cell-date="{ row: appointment }">
+          <strong>{{ formatDate(appointment.date) }}</strong>
+          <small>Turno #{{ appointment.turnNumber }}</small>
+        </template>
+        <template #cell-client="{ value: client }">
+          <div class="staff-person">
+            <span><UserRound :size="16" aria-hidden="true" /></span>
+            <div><strong>{{ client.name }}</strong><small>{{ client.document || client.email }}</small></div>
+          </div>
+        </template>
+        <template #cell-doctor="{ value: doctor }">
+          <strong>{{ doctor.name }}</strong>
+          <small v-if="doctor.room">Consultorio {{ doctor.room }}</small>
+        </template>
+        <template #cell-medicalArea="{ value: area }">{{ area.name }}</template>
+        <template #cell-status="{ value: status }">
+          <span class="staff-status" :class="'staff-status--' + status">{{ statusLabels[status] }}</span>
+        </template>
+        <template #cell-actions="{ row: appointment }">
+          <div class="staff-row-actions">
+            <Link :href="'/staff/appointments/' + appointment.uuid" title="Ver detalle" aria-label="Ver detalle"><Eye :size="16" aria-hidden="true" /></Link>
+            <Link v-if="appointment.canManage" :href="'/staff/appointments/' + appointment.uuid + '/edit'" title="Reprogramar" aria-label="Reprogramar"><Pencil :size="15" aria-hidden="true" /></Link>
+          </div>
+        </template>
+      </DataTable>
 
       <div v-else class="staff-empty"><CalendarDays :size="28" /><strong>No encontramos citas</strong><p>Cambia los filtros o registra una nueva cita administrativa.</p></div>
 

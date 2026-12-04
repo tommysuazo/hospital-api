@@ -53,7 +53,7 @@ class AppointmentController extends Controller
                     return ['slug' => $area->slug, 'name' => $translation?->name ?? $area->slug];
                 })->sortBy('name')->values(),
             'statusOptions' => $this->statusOptions(),
-            'filters' => $request->safe()->only(['search', 'doctor', 'medical_area', 'status', 'date_from', 'date_to']),
+            'filters' => $request->safe()->only(['search', 'doctor', 'medical_area', 'status', 'date_from', 'date_to', 'sort', 'direction']),
             'status' => $request->session()->get('status'),
         ]);
     }

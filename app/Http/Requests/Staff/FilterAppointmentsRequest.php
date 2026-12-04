@@ -32,6 +32,8 @@ class FilterAppointmentsRequest extends FormRequest
             'status' => ['nullable', Rule::enum(AppointmentStatusEnum::class)],
             'date_from' => ['nullable', 'date_format:Y-m-d'],
             'date_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:date_from'],
+            'sort' => ['nullable', Rule::in(['date', 'client', 'doctor', 'medicalArea', 'status'])],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }

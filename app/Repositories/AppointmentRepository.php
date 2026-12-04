@@ -8,8 +8,10 @@ use App\Models\Appointment;
 use App\Models\AppointmentHistory;
 use App\Models\Client;
 use App\Models\Doctor;
+use App\Models\MedicalArea;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class AppointmentRepository
@@ -21,7 +23,8 @@ class AppointmentRepository
 
     public function paginateForStaff(array $filters): LengthAwarePaginator
     {
-        return Appointment::query()
+        $query = Appointment::query()
+            ->select('appointments.*')
             ->with([
                 'client:id,uuid,first_name,last_name,email,phone,document_number',
                 'doctor:id,uuid,user_id,picture,consulting_room',
@@ -32,7 +35,7 @@ class AppointmentRepository
             ->when($filters['search'] ?? null, function ($query, string $search): void {
                 $query->where(function ($searchQuery) use ($search): void {
                     $searchQuery
-                        ->where('uuid', 'like', "%{$search}%")
+                        ->where('appointments.uuid', 'like', "%{$search}%")
                         ->orWhereHas('client', fn ($clientQuery) => $clientQuery
                             ->where('first_name', 'like', "%{$search}%")
                             ->orWhere('last_name', 'like', "%{$search}%")
@@ -47,13 +50,51 @@ class AppointmentRepository
                 ->whereHas('doctor', fn ($doctorQuery) => $doctorQuery->where('uuid', $uuid)))
             ->when($filters['medical_area'] ?? null, fn ($query, string $slug) => $query
                 ->whereHas('medicalArea', fn ($areaQuery) => $areaQuery->where('slug', $slug)))
-            ->when($filters['status'] ?? null, fn ($query, string $status) => $query->where('status', $status))
-            ->when($filters['date_from'] ?? null, fn ($query, string $date) => $query->whereDate('appointment_date', '>=', $date))
-            ->when($filters['date_to'] ?? null, fn ($query, string $date) => $query->whereDate('appointment_date', '<=', $date))
-            ->orderByDesc('appointment_date')
-            ->orderByDesc('turn_number')
+            ->when($filters['status'] ?? null, fn ($query, string $status) => $query->where('appointments.status', $status))
+            ->when($filters['date_from'] ?? null, fn ($query, string $date) => $query->whereDate('appointments.appointment_date', '>=', $date))
+            ->when($filters['date_to'] ?? null, fn ($query, string $date) => $query->whereDate('appointments.appointment_date', '<=', $date));
+
+        $sort = $filters['sort'] ?? null;
+        $direction = ($filters['direction'] ?? null) === 'desc' ? 'desc' : 'asc';
+
+        match ($sort) {
+            'client' => $query->leftJoin('clients', 'clients.id', '=', 'appointments.client_id')
+                ->orderBy('clients.first_name', $direction)
+                ->orderBy('clients.last_name', $direction),
+            'doctor' => $query->leftJoin('doctors', fn ($join) => $join
+                ->on('doctors.id', '=', 'appointments.doctor_id')->whereNull('doctors.deleted_at'))
+                ->leftJoin('users', fn ($join) => $join
+                    ->on('users.id', '=', 'doctors.user_id')->whereNull('users.deleted_at'))
+                ->orderBy('users.first_name', $direction)
+                ->orderBy('users.last_name', $direction),
+            'medicalArea' => $query->orderBy($this->staffMedicalAreaName(), $direction),
+            'status' => $query->orderByRaw('CASE appointments.status WHEN ? THEN 1 WHEN ? THEN 2 WHEN ? THEN 3 WHEN ? THEN 4 END '.$direction, [
+                AppointmentStatusEnum::Cancelled->value,
+                AppointmentStatusEnum::Completed->value,
+                AppointmentStatusEnum::Confirmed->value,
+                AppointmentStatusEnum::NoShow->value,
+            ]),
+            default => $query,
+        };
+
+        $dateDirection = $sort === 'date' ? $direction : 'desc';
+
+        return $query->orderBy('appointments.appointment_date', $dateDirection)
+            ->orderBy('appointments.turn_number', $dateDirection)
+            ->orderByDesc('appointments.id')
             ->paginate(12)
             ->withQueryString();
+    }
+
+    private function staffMedicalAreaName(): Builder
+    {
+        return MedicalArea::query()
+            ->leftJoin('medical_area_translations as spanish', fn ($join) => $join
+                ->on('spanish.medical_area_id', '=', 'medical_areas.id')->where('spanish.locale', 'es'))
+            ->leftJoin('medical_area_translations as english', fn ($join) => $join
+                ->on('english.medical_area_id', '=', 'medical_areas.id')->where('english.locale', 'en'))
+            ->whereColumn('medical_areas.id', 'appointments.medical_area_id')
+            ->selectRaw('COALESCE(spanish.name, english.name, medical_areas.slug)');
     }
 
     public function paginateForClient(Client $client, array $filters): LengthAwarePaginator
