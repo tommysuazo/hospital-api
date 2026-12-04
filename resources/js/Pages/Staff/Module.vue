@@ -20,7 +20,9 @@ const icon = computed(() => icons[props.module.key] || Activity)
 <template>
   <Head :title="module.title" />
   <section class="staff-module-page">
-    <header class="staff-page-heading"><div><nav><Link href="/staff">Administración</Link><b>/</b><strong>{{ module.title }}</strong></nav><h1>{{ module.title }}</h1><p>{{ module.description }}</p></div></header>
+    <header class="staff-page-heading">
+      <h1>{{ module.title }}</h1>
+    </header>
     <article class="staff-module-state">
       <span><component :is="icon" :size="31" /></span>
       <small>Módulo disponible en navegación</small>

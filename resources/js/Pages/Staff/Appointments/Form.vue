@@ -94,7 +94,9 @@ function submit() {
 <template>
   <Head :title="editing ? 'Reprogramar cita' : 'Nueva cita'" />
   <section class="staff-appointments">
-    <header class="staff-page-heading"><div><nav><Link href="/staff">Administración</Link><b>/</b><Link href="/staff/appointments">Citas</Link><b>/</b><strong>{{ editing ? 'Reprogramar' : 'Nueva' }}</strong></nav><h1>{{ editing ? 'Reprogramar cita' : 'Registrar nueva cita' }}</h1><p v-if="editing">Elige una nueva fecha con el doctor de esta cita. Para cambiar de doctor, <Link href="/staff/appointments/create">registra una nueva cita</Link>.</p><p v-else>Selecciona el paciente, el doctor y una fecha disponible.</p></div></header>
+    <header class="staff-page-heading">
+      <h1>{{ editing ? 'Reprogramar cita' : 'Registrar nueva cita' }}</h1>
+    </header>
 
     <div v-if="form.errors.appointment" class="staff-feedback staff-feedback--error"><CircleAlert :size="19" /><span>{{ form.errors.appointment }}</span></div>
 
@@ -150,7 +152,14 @@ function submit() {
         </section>
 
         <section class="staff-form-section">
-          <header><span v-if="!editing">3</span><div><h2>Fecha y disponibilidad</h2><p>El turno se asignará automáticamente.</p></div></header>
+          <header>
+            <span v-if="!editing">3</span>
+            <div>
+              <h2>Fecha y disponibilidad</h2>
+              <p>El turno se asignará automáticamente.</p>
+              <p v-if="editing">Para cambiar de doctor, <Link href="/staff/appointments/create">registra una nueva cita</Link>.</p>
+            </div>
+          </header>
           <div class="staff-form-grid">
             <div class="staff-field staff-field--date">
               <label for="appointment-date">Fecha de la cita</label>

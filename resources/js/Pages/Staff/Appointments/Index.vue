@@ -85,11 +85,7 @@ function formatDate(date) {
   <Head title="Gestión de citas" />
   <section class="staff-appointments">
     <header class="staff-page-heading staff-page-heading--actions">
-      <div>
-        <nav><Link href="/staff">Administración</Link><b>/</b><strong>Citas</strong></nav>
-        <h1>Gestión de citas</h1>
-        <p>Consulta la agenda, reprograma turnos y actualiza el estado de cada visita.</p>
-      </div>
+      <h1>Gestión de citas</h1>
       <Link href="/staff/appointments/create" class="staff-primary-action"><CalendarPlus :size="18" /> Nueva cita</Link>
     </header>
 

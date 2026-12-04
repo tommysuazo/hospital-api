@@ -76,8 +76,7 @@ function save() {
     <header class="staff-page-heading">
       <div>
         <Link :href="back" class="staff-doctor-back"><ArrowLeft :size="16" aria-hidden="true" /> {{ canList ? 'Médicos' : 'Dashboard' }}</Link>
-        <h1>{{ title }}</h1>
-        <p v-if="editing && doctor.name">{{ doctor.name }}</p>
+        <h1>{{ title }}<template v-if="editing && doctor.name"> · {{ doctor.name }}</template></h1>
       </div>
     </header>
 

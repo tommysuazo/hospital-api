@@ -1,6 +1,5 @@
 .staff-appointments { width: 100%; max-width: 1540px; margin: 0 auto; }
 .staff-page-heading--actions { align-items: center; }
-.staff-appointments .staff-page-heading nav,
 .staff-appointments .staff-panel__header p,
 .staff-appointments .staff-panel__header > span,
 .staff-appointments .staff-empty p { font-size: .75rem; }

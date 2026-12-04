@@ -26,7 +26,6 @@ const base = '/staff/doctors'
       <div>
         <Link :href="canList ? base : '/staff'" class="staff-doctor-back"><ArrowLeft :size="16" aria-hidden="true" /> {{ canList ? 'Médicos' : 'Dashboard' }}</Link>
         <h1>{{ doctor.name || 'Perfil sin cuenta vinculada' }}</h1>
-        <p v-if="doctor.titles.es || doctor.titles.en">{{ doctor.titles.es || doctor.titles.en }}</p>
       </div>
       <div class="staff-doctor-actions">
         <Link v-if="canEdit" :href="base + '/' + doctor.uuid + '/edit'" class="staff-secondary-action"><Pencil :size="16" aria-hidden="true" /> Editar</Link>

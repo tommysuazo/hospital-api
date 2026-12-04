@@ -94,7 +94,6 @@ function submit() {
       <div>
         <Link :href="editing ? `${base}/${result.uuid}` : base" class="medical-results__back"><ArrowLeft :size="16" /> {{ editing ? 'Ver resultado' : 'Resultados médicos' }}</Link>
         <h1>{{ editing ? 'Editar resultado médico' : 'Nuevo resultado médico' }}</h1>
-        <p>Revisa el paciente y los archivos antes de publicar.</p>
       </div>
     </header>
 

@@ -38,9 +38,9 @@ function clearFilters() {
   <section class="medical-results">
     <header class="medical-results__heading">
       <div>
-        <nav aria-label="Migas de pan"><Link :href="staff ? '/staff' : '/portal'">{{ staff ? 'Administración' : 'Mi portal' }}</Link><ChevronRight :size="14" /><span>Resultados médicos</span></nav>
+        <nav v-if="!staff" aria-label="Migas de pan"><Link href="/portal">Mi portal</Link><ChevronRight :size="14" /><span>Resultados médicos</span></nav>
         <h1>Resultados médicos</h1>
-        <p>{{ staff ? 'Registra y publica informes para tus pacientes.' : 'Consulta los informes que el centro ha publicado para ti.' }}</p>
+        <p v-if="!staff">Consulta los informes que el centro ha publicado para ti.</p>
       </div>
       <Link v-if="canCreate" :href="`${base}/create`" class="medical-results__button medical-results__button--primary"><Plus :size="17" /> Nuevo resultado</Link>
     </header>

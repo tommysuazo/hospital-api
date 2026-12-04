@@ -26,7 +26,10 @@ function transition(action, message) {
 <template>
   <Head :title="`Cita · ${appointment.client.name}`" />
   <section class="staff-appointments">
-    <header class="staff-page-heading staff-page-heading--actions"><div><nav><Link href="/staff">Administración</Link><b>/</b><Link href="/staff/appointments">Citas</Link><b>/</b><strong>Detalle</strong></nav><h1>Detalle de la cita</h1><p>Consulta la información y el historial operativo de esta visita.</p></div><Link v-if="appointment.canManage" :href="`/staff/appointments/${appointment.uuid}/edit`" class="staff-secondary-action"><Pencil :size="17" /> Reprogramar</Link></header>
+    <header class="staff-page-heading staff-page-heading--actions">
+      <h1>Detalle de la cita</h1>
+      <Link v-if="appointment.canManage" :href="`/staff/appointments/${appointment.uuid}/edit`" class="staff-secondary-action"><Pencil :size="17" /> Reprogramar</Link>
+    </header>
 
     <div v-if="status" class="staff-feedback staff-feedback--success"><CircleCheck :size="19" /><span>{{ status }}</span></div>
     <div v-if="$page.props.errors?.appointment" class="staff-feedback staff-feedback--error"><CircleAlert :size="19" /><span>{{ $page.props.errors.appointment }}</span></div>

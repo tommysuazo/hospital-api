@@ -63,7 +63,7 @@ const resultLabels = { draft: 'Borrador', published: 'Publicado', withdrawn: 'Re
   <Head title="Dashboard administrativo" />
   <section class="staff-dashboard">
     <header class="staff-page-heading">
-      <div><nav><span>Administración</span><b>/</b><strong>Dashboard</strong></nav><h1>Hola, {{ firstName }}</h1><p>Este es el resumen operativo del Centro Médico Oriental.</p></div>
+      <h1>Hola, {{ firstName }}</h1>
       <div class="staff-page-heading__date"><CalendarCheck :size="20" /><span><small>Hoy</small>{{ todayLabel }}</span></div>
     </header>
 

@@ -71,11 +71,7 @@ function clearFilters() {
   <Head title="Médicos" />
   <section class="staff-doctors">
     <header class="staff-page-heading staff-page-heading--actions">
-      <div>
-        <nav aria-label="Migas de pan"><Link href="/staff">Dashboard</Link><b>/</b><strong>Médicos</strong></nav>
-        <h1>Médicos</h1>
-        <p>Consulta y administra los perfiles del centro médico.</p>
-      </div>
+      <h1>Médicos</h1>
       <Link v-if="canCreate" :href="base + '/create'" class="staff-primary-action">
         <UserRoundPlus :size="17" aria-hidden="true" /> Nuevo doctor
       </Link>
