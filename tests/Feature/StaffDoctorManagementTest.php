@@ -7,6 +7,7 @@ use App\Models\Doctor;
 use App\Models\DoctorSchedule;
 use App\Models\DoctorUnavailability;
 use App\Models\MedicalArea;
+use App\Models\MedicalAreaTranslation;
 use App\Models\User;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -174,6 +175,54 @@ class StaffDoctorManagementTest extends TestCase
 
         $this->get(route('staff.doctors.index', ['available_on' => now()->subDay()->toDateString()]))
             ->assertSessionHasErrors('available_on');
+    }
+
+    public function test_staff_doctor_sorting_applies_before_pagination_and_keeps_the_filters(): void
+    {
+        $staff = User::factory()->create()->assignRole('viewer');
+        foreach (range(1, 13) as $number) {
+            Doctor::factory()->for(User::factory()->state([
+                'first_name' => sprintf('Doctor %02d', $number),
+                'last_name' => 'Pérez',
+            ]))->create();
+        }
+
+        $this->actingAs($staff, 'staff')->get(route('staff.doctors.index'))->assertInertia(fn (Assert $page) => $page
+            ->missing('filters.sort')->where('doctors.data.0.name', 'Doctor 01 Pérez'));
+
+        $filters = ['search' => 'Pérez', 'sort' => 'name', 'direction' => 'desc'];
+        $this->get(route('staff.doctors.index', $filters))->assertInertia(fn (Assert $page) => $page
+            ->where('filters.sort', 'name')
+            ->where('filters.direction', 'desc')
+            ->has('doctors.data', 12)
+            ->where('doctors.meta.total', 13)
+            ->where('doctors.data.0.name', 'Doctor 13 Pérez')
+            ->where('doctors.links.next', route('staff.doctors.index', [...$filters, 'page' => 2])));
+        $this->get(route('staff.doctors.index', [...$filters, 'page' => 2]))->assertInertia(fn (Assert $page) => $page
+            ->has('doctors.data', 1)->where('doctors.data.0.name', 'Doctor 01 Pérez'));
+        $this->get(route('staff.doctors.index', [...$filters, 'direction' => 'asc']))->assertInertia(fn (Assert $page) => $page
+            ->where('doctors.data.0.name', 'Doctor 01 Pérez'));
+        $this->get(route('staff.doctors.index', ['sort' => 'actions']))->assertSessionHasErrors('sort');
+    }
+
+    public function test_staff_can_sort_doctors_by_the_first_displayed_medical_area(): void
+    {
+        $staff = User::factory()->create()->assignRole('viewer');
+        $radiology = MedicalArea::factory()->create(['slug' => 'a-radiologia']);
+        MedicalAreaTranslation::factory()->for($radiology)->create(['locale' => 'es', 'name' => 'Radiología']);
+        $cardiology = MedicalArea::factory()->create(['slug' => 'z-cardiologia']);
+        MedicalAreaTranslation::factory()->for($cardiology)->create(['locale' => 'es', 'name' => 'Cardiología']);
+
+        $first = Doctor::factory()->for(User::factory())->hasAttached($cardiology)->create();
+        $second = Doctor::factory()->for(User::factory())->hasAttached(collect([$cardiology, $radiology]))->create();
+
+        $this->actingAs($staff, 'staff')->get(route('staff.doctors.index', [
+            'sort' => 'medicalAreas', 'direction' => 'asc',
+        ]))->assertInertia(fn (Assert $page) => $page
+            ->where('doctors.data.0.uuid', $first->uuid)
+            ->where('doctors.data.0.medicalAreas.0.name', 'Cardiología')
+            ->where('doctors.data.1.uuid', $second->uuid)
+            ->where('doctors.data.1.medicalAreas.0.name', 'Radiología'));
     }
 
     public function test_suspension_blocks_new_appointments_and_directory_access_and_can_be_reversed(): void

@@ -41,13 +41,38 @@
   gap: .5rem;
 }
 
+.staff-doctor-table .staff-data-table {
+  min-width: 50rem;
+  table-layout: fixed;
+}
+
+.staff-doctor-table th {
+  box-sizing: border-box;
+}
+
+.staff-doctor-table th:first-child {
+  width: 24%;
+}
+
+.staff-doctor-table th.staff-doctor-table__areas {
+  width: 19%;
+}
+
+.staff-doctor-table th.staff-doctor-table__actions {
+  width: 6rem;
+}
+
 .staff-doctor-table .staff-doctor-table__actions {
   text-align: right;
 }
 
-.staff-doctor-table .staff-doctor-table__areas {
-  min-width: 10rem;
+.staff-doctor-table .staff-data-table td {
+  overflow-wrap: anywhere;
   white-space: normal;
+}
+
+.staff-doctor-table .staff-person > span {
+  flex: none;
 }
 
 .staff-doctors button.staff-primary-action,

@@ -1,9 +1,10 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3'
 import { CircleCheck, Eye, RotateCcw, Search, Stethoscope, UserRound, UserRoundPlus } from '@lucide/vue'
-import { computed, reactive } from 'vue'
+import { computed, reactive, shallowRef } from 'vue'
 import DatePicker from '../../../Components/DatePicker.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
+import StaffDataTable from '../../../Components/staff/StaffDataTable.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
 import '../../../../css/staff-doctors.css'
@@ -21,6 +22,14 @@ const props = defineProps({
 })
 
 const base = '/staff/doctors'
+const columns = [
+  { key: 'name', label: 'Doctor', sortable: true },
+  { key: 'medicalAreas', label: 'Áreas médicas', sortable: true, class: 'staff-doctor-table__areas' },
+  { key: 'room', label: 'Consultorio', sortable: true },
+  { key: 'extension', label: 'Extensión', sortable: true },
+  { key: 'isActive', label: 'Estado', sortable: true },
+  { key: 'actions', label: 'Acciones', class: 'staff-doctor-table__actions' },
+]
 const filters = reactive({
   search: props.filters.search || '',
   status: props.filters.status || '',
@@ -39,10 +48,30 @@ const areaOptions = computed(() => [
     label: area.isActive ? area.name : area.name + ' (inactiva)',
   })),
 ])
+const appliedSort = computed(() => ({
+  column: props.filters.sort || '',
+  direction: props.filters.direction || 'asc',
+}))
+const requestedSort = shallowRef(null)
+const sort = computed(() => requestedSort.value ?? appliedSort.value)
+
+function visitDoctors(parameters, options = {}) {
+  const query = Object.fromEntries(Object.entries(parameters).filter(([, value]) => value != null && value !== ''))
+  router.get(base, query, { preserveState: true, preserveScroll: true, replace: true, ...options })
+}
 
 function applyFilters() {
-  const query = Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== ''))
-  router.get(base, query, { preserveState: true, preserveScroll: true, replace: true })
+  const { column, direction } = sort.value
+  visitDoctors({ ...filters, ...(column ? { sort: column, direction } : {}) })
+}
+
+function changeSort(selection) {
+  requestedSort.value = selection
+  visitDoctors({ ...props.filters, sort: selection.column, direction: selection.direction }, {
+    onFinish: () => {
+      if (requestedSort.value === selection) requestedSort.value = null
+    },
+  })
 }
 
 function clearFilters() {
@@ -95,32 +124,32 @@ function clearFilters() {
         <div><h2>Directorio</h2></div>
         <span><strong>{{ doctors.meta.total }}</strong> {{ doctors.meta.total === 1 ? 'doctor' : 'doctores' }}</span>
       </header>
-      <div v-if="doctors.data.length" class="staff-table-wrap">
-        <table class="staff-table staff-doctor-table">
-          <thead><tr><th scope="col">Doctor</th><th scope="col">Áreas médicas</th><th scope="col">Consultorio</th><th scope="col">Extensión</th><th scope="col">Estado</th><th scope="col" class="staff-doctor-table__actions">Acciones</th></tr></thead>
-          <tbody>
-            <tr v-for="doctor in doctors.data" :key="doctor.uuid">
-              <td>
-                <div class="staff-person">
-                  <img v-if="doctor.photo" class="staff-doctor-avatar" :src="doctor.photo" alt="" width="34" height="34" />
-                  <span v-else><UserRound :size="16" aria-hidden="true" /></span>
-                  <div><strong>{{ doctor.name || 'Sin cuenta vinculada' }}</strong><small v-if="doctor.email">{{ doctor.email }}</small></div>
-                </div>
-              </td>
-              <td class="staff-doctor-table__areas">{{ doctor.medicalAreas.map(area => area.name).join(', ') || '—' }}</td>
-              <td>{{ doctor.room || '—' }}</td>
-              <td>{{ doctor.extension || '—' }}</td>
-              <td>
-                <span class="staff-status" :class="doctor.isActive ? 'staff-status--completed' : 'staff-status--cancelled'">{{ doctor.isActive ? 'Activo' : 'Suspendido' }}</span>
-                <small v-if="doctor.email && !doctor.hasActiveAccount">Cuenta inactiva</small>
-              </td>
-              <td class="staff-doctor-table__actions">
-                <Link v-if="actions[doctor.uuid]?.canView" :href="base + '/' + doctor.uuid" class="staff-secondary-action staff-doctor-action"><Eye :size="16" aria-hidden="true" /> Ver</Link>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <StaffDataTable
+        v-if="doctors.data.length"
+        class="staff-doctor-table"
+        label="Directorio de médicos"
+        :columns="columns"
+        :rows="doctors.data"
+        :sort="sort"
+        row-key="uuid"
+        @sort-change="changeSort"
+      >
+        <template #cell-name="{ row: doctor }">
+          <div class="staff-person">
+            <img v-if="doctor.photo" class="staff-doctor-avatar" :src="doctor.photo" alt="" width="34" height="34" />
+            <span v-else><UserRound :size="16" aria-hidden="true" /></span>
+            <div><strong>{{ doctor.name || 'Sin cuenta vinculada' }}</strong><small v-if="doctor.email">{{ doctor.email }}</small></div>
+          </div>
+        </template>
+        <template #cell-medicalAreas="{ value: areas }">{{ areas.map(area => area.name).join(', ') || '—' }}</template>
+        <template #cell-isActive="{ row: doctor }">
+          <span class="staff-status" :class="doctor.isActive ? 'staff-status--completed' : 'staff-status--cancelled'">{{ doctor.isActive ? 'Activo' : 'Suspendido' }}</span>
+          <small v-if="doctor.email && !doctor.hasActiveAccount">Cuenta inactiva</small>
+        </template>
+        <template #cell-actions="{ row: doctor }">
+          <Link v-if="actions[doctor.uuid]?.canView" :href="base + '/' + doctor.uuid" class="staff-secondary-action staff-doctor-action"><Eye :size="16" aria-hidden="true" /> Ver</Link>
+        </template>
+      </StaffDataTable>
       <div v-else class="staff-empty"><Stethoscope :size="28" aria-hidden="true" /><strong>No se encontraron doctores</strong></div>
       <nav v-if="doctors.meta.last_page > 1" class="staff-doctor-pagination" aria-label="Páginas de doctores">
         <Link v-if="doctors.links.prev" :href="doctors.links.prev" class="staff-secondary-action" preserve-scroll>Anterior</Link>

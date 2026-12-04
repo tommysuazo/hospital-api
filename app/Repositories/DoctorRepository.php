@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Doctor;
+use App\Models\MedicalArea;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -18,10 +19,14 @@ class DoctorRepository
         $area = $filters['medical_area'] ?? null;
         $date = $filters['available_on'] ?? null;
 
-        return Doctor::query()
+        $query = Doctor::query()
             ->select('doctors.*')
             ->leftJoin('users', fn ($join) => $join->on('users.id', '=', 'doctors.user_id')->whereNull('users.deleted_at'))
-            ->with(['user', 'medicalAreas.translations', 'translations'])
+            ->with([
+                'user',
+                'medicalAreas' => fn ($areas) => $areas->orderBy('medical_areas.id')->with('translations'),
+                'translations',
+            ])
             ->when($status !== null && $status !== '', fn (Builder $query) => $query
                 ->where('doctors.is_active', $status === 'active'))
             ->when($area !== null || $date !== null, fn (Builder $query) => $query
@@ -46,12 +51,37 @@ class DoctorRepository
                         ->orWhereLike('users.email', $pattern)
                         ->orWhereLike('doctors.consulting_room', $pattern));
                 }
-            })
-            ->orderBy('users.last_name')
+            });
+
+        $direction = ($filters['direction'] ?? null) === 'desc' ? 'desc' : 'asc';
+        match ($filters['sort'] ?? null) {
+            'name' => $query->orderBy('users.first_name', $direction)->orderBy('users.last_name', $direction),
+            'medicalAreas' => $query->orderBy($this->firstMedicalAreaName(), $direction),
+            'room' => $query->orderBy('doctors.consulting_room', $direction),
+            'extension' => $query->orderBy('doctors.phone_extension', $direction),
+            'isActive' => $query->orderBy('doctors.is_active', $direction === 'asc' ? 'desc' : 'asc'),
+            default => $query,
+        };
+
+        return $query->orderBy('users.last_name')
             ->orderBy('users.first_name')
             ->orderBy('doctors.id')
             ->paginate(12)
             ->withQueryString();
+    }
+
+    private function firstMedicalAreaName(): Builder
+    {
+        return MedicalArea::query()
+            ->join('doctor_medical_area', 'doctor_medical_area.medical_area_id', '=', 'medical_areas.id')
+            ->leftJoin('medical_area_translations as spanish', fn ($join) => $join
+                ->on('spanish.medical_area_id', '=', 'medical_areas.id')->where('spanish.locale', 'es'))
+            ->leftJoin('medical_area_translations as english', fn ($join) => $join
+                ->on('english.medical_area_id', '=', 'medical_areas.id')->where('english.locale', 'en'))
+            ->whereColumn('doctor_medical_area.doctor_id', 'doctors.id')
+            ->selectRaw('COALESCE(spanish.name, english.name, medical_areas.slug)')
+            ->orderBy('medical_areas.id')
+            ->limit(1);
     }
 
     public function loadStaffDetails(Doctor $doctor): Doctor
