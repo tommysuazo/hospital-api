@@ -60,9 +60,13 @@ function visitAppointments(parameters, options = {}) {
   })
 }
 
-function applyFilters(page = 1) {
+function applyFilters() {
   const { column, direction } = sort.value
-  visitAppointments({ ...form, page, ...(column ? { sort: column, direction } : {}) })
+  visitAppointments({ ...form, page: 1, ...(column ? { sort: column, direction } : {}) })
+}
+
+function goToPage(page) {
+  visitAppointments({ ...props.filters, page })
 }
 
 function clearFilters() {
@@ -186,7 +190,7 @@ function formatDate(date) {
       <div v-else class="staff-empty"><CalendarDays :size="28" /><strong>No encontramos citas</strong><p>Cambia los filtros o registra una nueva cita administrativa.</p></div>
 
       <footer v-if="appointments.lastPage > 1" class="staff-pagination">
-        <button v-for="page in appointments.lastPage" :key="page" type="button" :class="{ active: page === appointments.currentPage }" @click="applyFilters(page)">{{ page }}</button>
+        <button v-for="page in appointments.lastPage" :key="page" type="button" :class="{ active: page === appointments.currentPage }" @click="goToPage(page)">{{ page }}</button>
       </footer>
     </article>
 
