@@ -13,6 +13,9 @@ use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\DoctorController as StaffDoctorController;
 use App\Http\Controllers\Staff\MedicalResultController as StaffMedicalResultController;
 use App\Http\Controllers\Staff\ModuleController as StaffModuleController;
+use App\Http\Controllers\Staff\PatientController as StaffPatientController;
+use App\Http\Middleware\EnsureActiveClient;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\EncryptHistoryMiddleware;
 
@@ -45,7 +48,7 @@ Route::name('public.')->group(function () {
     });
 });
 
-Route::prefix('portal')->name('client.')->middleware('auth:client')->group(function () {
+Route::prefix('portal')->name('client.')->middleware(['auth:client', EnsureActiveClient::class])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::prefix('appointments')->name('appointments.')->group(function () {
@@ -97,8 +100,21 @@ Route::prefix('staff')->name('staff.')->middleware('auth:staff')->group(function
         Route::patch('/{appointment:uuid}/complete', [StaffAppointmentController::class, 'complete'])->name('complete');
         Route::patch('/{appointment:uuid}/no-show', [StaffAppointmentController::class, 'markNoShow'])->name('no-show');
     });
-    Route::get('/clients', [StaffModuleController::class, 'show'])
-        ->defaults('module', 'clients')->name('clients.index');
+    Route::prefix('clients')->name('clients.')->middleware([
+        EncryptHistoryMiddleware::class,
+        'cache.headers:private;no_store',
+    ])->group(function () {
+        Route::get('/', [StaffPatientController::class, 'index'])->name('index');
+        Route::get('/{patient:uuid}', [StaffPatientController::class, 'show'])->whereUuid('patient')->name('show');
+        Route::get('/{patient:uuid}/edit', [StaffPatientController::class, 'edit'])->whereUuid('patient')->name('edit');
+        Route::put('/{patient:uuid}', [StaffPatientController::class, 'update'])->whereUuid('patient')->name('update');
+        Route::patch('/{patient:uuid}/status', [StaffPatientController::class, 'updateStatus'])->whereUuid('patient')->name('status.update');
+    });
+    Route::get('/patients', fn (Request $request) => to_route('staff.clients.index', $request->query()))->name('patients.index');
+    Route::get('/patients/{patient}', fn (string $patient) => to_route('staff.clients.show', $patient))
+        ->whereUuid('patient')->name('patients.show');
+    Route::get('/patients/{patient}/edit', fn (string $patient) => to_route('staff.clients.edit', $patient))
+        ->whereUuid('patient')->name('patients.edit');
     Route::prefix('doctors')->name('doctors.')->group(function () {
         Route::get('/', [StaffDoctorController::class, 'index'])->name('index');
         Route::get('/create', [StaffDoctorController::class, 'create'])->name('create');

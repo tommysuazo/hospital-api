@@ -3,11 +3,61 @@
 namespace App\Repositories;
 
 use App\Models\Client;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 class ClientRepository
 {
+    public function paginateForStaff(array $filters): LengthAwarePaginator
+    {
+        $search = $filters['search'] ?? '';
+        $status = $filters['status'] ?? null;
+        $direction = ($filters['direction'] ?? null) === 'desc' ? 'desc' : 'asc';
+
+        $query = Client::query()
+            ->select(['id', 'uuid', 'first_name', 'last_name', 'document_type', 'document_number', 'email', 'phone', 'is_active', 'created_at'])
+            ->when($status !== null, fn (Builder $query) => $query->where('is_active', $status === 'active'))
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $pattern = '%'.$search.'%';
+                $name = $query->getConnection()->getDriverName() === 'sqlite'
+                    ? "trim(first_name) || ' ' || trim(last_name)"
+                    : "concat(trim(first_name), ' ', trim(last_name))";
+
+                $query->where(fn (Builder $match) => $match
+                    ->whereRaw("{$name} like ?", [$pattern])
+                    ->orWhereLike('document_number', $pattern)
+                    ->orWhereLike('email', $pattern)
+                    ->orWhereLike('phone', $pattern));
+            });
+
+        match ($filters['sort'] ?? null) {
+            'name' => $query->orderBy('first_name', $direction)->orderBy('last_name', $direction),
+            'documentNumber' => $query->orderBy('document_number', $direction),
+            'email' => $query->orderBy('email', $direction),
+            'phone' => $query->orderBy('phone', $direction),
+            'registeredAt' => $query->orderBy('created_at', $direction),
+            'isActive' => $query->orderBy('is_active', $direction === 'asc' ? 'desc' : 'asc'),
+            default => $query,
+        };
+
+        return $query->orderBy('first_name')->orderBy('last_name')->orderBy('id')->paginate(12)->withQueryString();
+    }
+
+    public function recentAppointments(Client $client): Collection
+    {
+        return $client->appointments()->with('doctor.user:id,first_name,last_name')
+            ->orderByDesc('appointment_date')->orderByDesc('turn_number')->orderByDesc('id')->limit(5)->get();
+    }
+
+    public function recentResults(Client $client): Collection
+    {
+        return $client->medicalResults()->with('translations')
+            ->latest()->orderByDesc('id')->limit(5)->get();
+    }
+
     public function findActiveByEmail(string $email): ?Client
     {
         return Client::query()
@@ -66,6 +116,21 @@ class ClientRepository
             $client->email_verified_at = now();
             $client->save();
         }
+    }
+
+    public function updateProfile(Client $client, array $data): void
+    {
+        $client->update(Arr::only($data, ['first_name', 'last_name', 'document_type', 'document_number', 'birth_date', 'gender', 'phone']));
+    }
+
+    public function lockForUpdate(Client $client): Client
+    {
+        return Client::query()->lockForUpdate()->findOrFail($client->id);
+    }
+
+    public function updateStatus(Client $client, bool $active): void
+    {
+        $client->update(['is_active' => $active]);
     }
 
     public function updateLastLogin(Client $client): void

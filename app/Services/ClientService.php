@@ -2,13 +2,59 @@
 
 namespace App\Services;
 
+use App\Exceptions\KnownException;
 use App\Models\Client;
 use App\Repositories\ClientRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ClientService
 {
     public function __construct(private readonly ClientRepository $clientRepository) {}
+
+    public function listForStaff(array $filters): LengthAwarePaginator
+    {
+        return $this->clientRepository->paginateForStaff($filters);
+    }
+
+    public function recentAppointments(Client $client): Collection
+    {
+        return $this->clientRepository->recentAppointments($client);
+    }
+
+    public function recentResults(Client $client): Collection
+    {
+        return $this->clientRepository->recentResults($client);
+    }
+
+    public function updateProfile(Client $client, array $data): void
+    {
+        try {
+            $this->clientRepository->updateProfile($client, $data);
+        } catch (UniqueConstraintViolationException) {
+            throw new KnownException('Ese documento ya está registrado para otro cliente.');
+        }
+    }
+
+    public function setActive(Client $client, bool $active): void
+    {
+        DB::transaction(function () use ($client, $active): void {
+            $client = $this->clientRepository->lockForUpdate($client);
+
+            if ($client->is_active === $active) {
+                return;
+            }
+
+            $this->clientRepository->updateStatus($client, $active);
+
+            if (! $active) {
+                $this->clientRepository->invalidateAccess($client);
+            }
+        });
+    }
 
     public function create(array $data): Client
     {

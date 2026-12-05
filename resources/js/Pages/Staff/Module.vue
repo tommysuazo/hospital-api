@@ -3,14 +3,14 @@ import { computed } from 'vue'
 import { Head, Link } from '@inertiajs/vue3'
 import {
   Activity, ArrowRight, Building2, CalendarClock, CalendarDays, FileText,
-  KeyRound, ScrollText, Settings, Shapes, ShieldCheck, Stethoscope, UserCog, Users,
+  KeyRound, ScrollText, Settings, Shapes, ShieldCheck, Stethoscope, UserCog,
 } from '@lucide/vue'
 import StaffLayout from '../../Layouts/StaffLayout.vue'
 
 defineOptions({ layout: StaffLayout })
 const props = defineProps({ module: { type: Object, required: true } })
 const icons = {
-  appointments: CalendarDays, clients: Users, doctors: Stethoscope,
+  appointments: CalendarDays, doctors: Stethoscope,
   schedules: CalendarClock, 'medical-areas': Shapes, 'medical-services': Activity, facilities: Building2,
   insurance: ShieldCheck, documents: FileText, users: UserCog, roles: KeyRound, audit: ScrollText, settings: Settings,
 }

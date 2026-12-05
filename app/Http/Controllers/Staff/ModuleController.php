@@ -12,7 +12,6 @@ class ModuleController extends Controller
     /** @var array<string, array{title: string, description: string}> */
     private const MODULES = [
         'appointments' => ['title' => 'Citas', 'description' => 'Gestión de citas, estados y agenda del centro médico.'],
-        'clients' => ['title' => 'Pacientes', 'description' => 'Expedientes, datos de contacto y actividad de pacientes.'],
         'schedules' => ['title' => 'Horarios', 'description' => 'Horarios médicos, bloqueos, ausencias y vacaciones.'],
         'medical-areas' => ['title' => 'Áreas médicas', 'description' => 'Catálogo de áreas y especialidades médicas.'],
         'medical-services' => ['title' => 'Servicios', 'description' => 'Servicios disponibles y su relación con las áreas médicas.'],
