@@ -1,9 +1,11 @@
 <script setup>
 import { reactive } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
-import { ChevronRight, FlaskConical, Plus, RotateCcw, Search } from '@lucide/vue'
+import { ChevronRight, Eye, FlaskConical, Plus, RotateCcw, Search } from '@lucide/vue'
+import DataTable from '../DataTable.vue'
 import DatePicker from '../DatePicker.vue'
 import SelectDropdown from '../SelectDropdown.vue'
+import { useTableSort } from '../../Composables/useTableSort'
 import { formatResultDate, medicalResultStatuses } from '../../Utils/medicalResults'
 import '../../../css/medical-results.css'
 
@@ -12,20 +14,39 @@ const props = defineProps({
   filters: { type: Object, default: () => ({}) },
   staff: { type: Boolean, default: false },
   canCreate: { type: Boolean, default: false },
+  viewableResults: { type: Array, default: () => [] },
   status: { type: String, default: '' },
 })
 
 const base = props.staff ? '/staff/medical-results' : '/portal/medical-results'
 const emptyFilters = { search: '', date: '', ...(props.staff && { status: '' }) }
-const form = reactive({ ...emptyFilters, ...props.filters })
+const form = reactive(Object.fromEntries(Object.keys(emptyFilters).map(key => [key, props.filters[key] ?? ''])))
+const columns = [
+  { key: 'title', label: 'Nombre del estudio', sortable: true, class: 'medical-results__study-column' },
+  { key: 'client', label: 'Paciente', sortable: true },
+  { key: 'uploadedBy', label: 'Subido por', sortable: true },
+  { key: 'registeredAt', label: 'Fecha de creación', sortable: true, class: 'medical-results__date-column' },
+  { key: 'status', label: 'Estado', sortable: true, class: 'medical-results__status-column' },
+  { key: 'actions', label: 'Acciones', class: 'medical-results__actions-column' },
+]
 const statusOptions = [
   { value: '', label: 'Todos los estados' },
   ...Object.entries(medicalResultStatuses).map(([value, label]) => ({ value, label })),
 ]
+const { sort, changeSort } = useTableSort(() => props.filters, visitResults)
 
-function applyFilters(page = 1) {
-  const filters = Object.fromEntries(Object.entries(form).filter(([, value]) => value))
-  router.get(base, { ...filters, ...(page > 1 && { page }) }, { preserveState: true, preserveScroll: true, replace: true })
+function visitResults(parameters, options = {}) {
+  const query = Object.fromEntries(Object.entries(parameters).filter(([, value]) => value != null && value !== ''))
+  router.get(base, query, { preserveState: true, preserveScroll: true, replace: true, ...options })
+}
+
+function applyFilters() {
+  const { column, direction } = sort.value
+  visitResults({ ...form, ...(column ? { sort: column, direction } : {}) })
+}
+
+function goToPage(page) {
+  visitResults({ ...props.filters, ...(page > 1 ? { page } : {}) })
 }
 
 function clearFilters() {
@@ -60,18 +81,34 @@ function clearFilters() {
       </div>
     </form>
 
-    <div v-if="results.data.length" class="medical-results__list">
-      <article v-for="result in results.data" :key="result.uuid" class="medical-results__row">
-        <span class="medical-results__icon"><FlaskConical :size="20" /></span>
-        <div>
-          <h2><Link :href="`${base}/${result.uuid}`">{{ result.title }}</Link></h2>
-          <p v-if="staff">{{ result.client?.name }} · {{ formatResultDate(result.registeredAt) }}</p>
-          <p v-else>Publicado el {{ formatResultDate(result.publishedAt) }}</p>
-        </div>
-        <span class="medical-results__muted">{{ result.documentCount }} {{ result.documentCount === 1 ? 'archivo' : 'archivos' }}</span>
-        <span v-if="staff" class="medical-results__badge" :class="`medical-results__badge--${result.status}`">{{ medicalResultStatuses[result.status] }}</span>
-        <Link :href="`${base}/${result.uuid}`" class="medical-results__button">Ver resultado <ChevronRight :size="16" /></Link>
-      </article>
+    <div v-if="results.data.length" class="medical-results__list" :class="{ 'medical-results__list--table': staff }">
+      <DataTable v-if="staff" label="Resultados médicos" :columns="columns" :rows="results.data" :sort="sort" row-key="uuid" @sort-change="changeSort">
+        <template #cell-title="{ value: title }"><strong>{{ title }}</strong></template>
+        <template #cell-client="{ value: client }">{{ client?.name || '—' }}</template>
+        <template #cell-registeredAt="{ value: date }">{{ formatResultDate(date) }}</template>
+        <template #cell-status="{ value: state }">
+          <span class="medical-results__badge" :class="'medical-results__badge--' + state">{{ medicalResultStatuses[state] }}</span>
+        </template>
+        <template #cell-actions="{ row: result }">
+          <Link
+            v-if="viewableResults.includes(result.uuid)"
+            :href="base + '/' + result.uuid"
+            :aria-label="'Ver resultado de ' + result.title"
+            class="staff-secondary-action staff-secondary-action--compact"
+          ><Eye :size="16" aria-hidden="true" /> Ver</Link>
+        </template>
+      </DataTable>
+      <template v-else>
+        <article v-for="result in results.data" :key="result.uuid" class="medical-results__row">
+          <span class="medical-results__icon"><FlaskConical :size="20" /></span>
+          <div>
+            <h2><Link :href="`${base}/${result.uuid}`">{{ result.title }}</Link></h2>
+            <p>Publicado el {{ formatResultDate(result.publishedAt) }}</p>
+          </div>
+          <span class="medical-results__muted">{{ result.documentCount }} {{ result.documentCount === 1 ? 'archivo' : 'archivos' }}</span>
+          <Link :href="`${base}/${result.uuid}`" class="medical-results__button">Ver resultado <ChevronRight :size="16" /></Link>
+        </article>
+      </template>
     </div>
     <div v-else class="medical-results__empty">
       <FlaskConical :size="28" /><h2>No hay resultados para mostrar</h2>
@@ -79,9 +116,9 @@ function clearFilters() {
     </div>
 
     <nav v-if="results.meta.last_page > 1" class="medical-results__pagination" aria-label="Paginación de resultados">
-      <button type="button" class="medical-results__button" :disabled="results.meta.current_page === 1" @click="applyFilters(results.meta.current_page - 1)">Anterior</button>
+      <button type="button" class="medical-results__button" :disabled="results.meta.current_page === 1" @click="goToPage(results.meta.current_page - 1)">Anterior</button>
       <span>{{ results.meta.current_page }} de {{ results.meta.last_page }}</span>
-      <button type="button" class="medical-results__button" :disabled="results.meta.current_page === results.meta.last_page" @click="applyFilters(results.meta.current_page + 1)">Siguiente</button>
+      <button type="button" class="medical-results__button" :disabled="results.meta.current_page === results.meta.last_page" @click="goToPage(results.meta.current_page + 1)">Siguiente</button>
     </nav>
   </section>
 </template>

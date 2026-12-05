@@ -2,7 +2,7 @@
 import { computed, reactive } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import {
-  CalendarDays, CalendarPlus, ChevronRight, CircleCheck, Eye, Pencil, RotateCcw, Search, UserRound,
+  CalendarDays, CalendarPlus, ChevronRight, CircleCheck, Eye, RotateCcw, Search, UserRound,
 } from '@lucide/vue'
 import DataTable from '../../../Components/DataTable.vue'
 import DatePicker from '../../../Components/DatePicker.vue'
@@ -176,10 +176,7 @@ function formatDate(date) {
           <span class="staff-status" :class="'staff-status--' + status">{{ statusLabels[status] }}</span>
         </template>
         <template #cell-actions="{ row: appointment }">
-          <div class="staff-row-actions">
-            <Link :href="'/staff/appointments/' + appointment.uuid" title="Ver detalle" aria-label="Ver detalle"><Eye :size="16" aria-hidden="true" /></Link>
-            <Link v-if="appointment.canManage" :href="'/staff/appointments/' + appointment.uuid + '/edit'" title="Reprogramar" aria-label="Reprogramar"><Pencil :size="15" aria-hidden="true" /></Link>
-          </div>
+          <Link :href="'/staff/appointments/' + appointment.uuid" class="staff-secondary-action staff-secondary-action--compact"><Eye :size="16" aria-hidden="true" /> Ver</Link>
         </template>
       </DataTable>
 

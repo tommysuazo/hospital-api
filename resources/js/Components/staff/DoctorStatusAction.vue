@@ -25,7 +25,7 @@ function changeStatus() {
 <template>
   <button
     type="button"
-    class="staff-secondary-action staff-doctor-action"
+    class="staff-secondary-action staff-secondary-action--compact"
     :class="{ 'staff-doctor-action--suspend': doctor.isActive }"
     :disabled="form.processing"
     @click="changeStatus"

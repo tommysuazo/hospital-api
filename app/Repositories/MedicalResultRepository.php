@@ -17,6 +17,7 @@ class MedicalResultRepository
     {
         $search = $filters['search'] ?? '';
         $query = MedicalResult::query()
+            ->select('medical_results.*')
             ->when($clientId !== null, fn (Builder $query) => $query
                 ->published()->where('client_id', $clientId))
             ->when($search !== '', function (Builder $query) use ($clientId, $search): void {
@@ -40,23 +41,25 @@ class MedicalResultRepository
                     }
                 });
             })
-            ->when($filters['date'] ?? null, fn (Builder $query, string $date) => $query->whereDate('created_at', $date))
+            ->when($filters['date'] ?? null, fn (Builder $query, string $date) => $query->whereDate('medical_results.created_at', $date))
             ->when($filters['status'] ?? null, function (Builder $query, string $status): void {
                 match ($status) {
                     'withdrawn' => $query->unpublished()->whereNotNull('withdrawn_at'),
                     'draft' => $query->unpublished()->whereNull('withdrawn_at'),
                     'published' => $query->published(),
                 };
-            })
-            ->latest($clientId === null ? 'created_at' : 'published_at')
-            ->orderByDesc('id');
+            });
 
         if ($clientId === null) {
-            return $query->with(['translations', 'client:id,uuid,first_name,last_name'])
+            $this->applyStaffSort($query, $filters);
+
+            return $query->with(['translations', 'client:id,uuid,first_name,last_name', 'uploader:id,first_name,last_name'])
                 ->withCount('documents')
                 ->paginate(12)
                 ->withQueryString();
         }
+
+        $query->latest('published_at')->orderByDesc('id');
 
         // Lock the page rows separately from the count and use current reads for their relations.
         $total = $query->toBase()->getCountForPagination();
@@ -73,6 +76,34 @@ class MedicalResultRepository
                 return $result->unsetRelation('documents');
             })
             ->withQueryString();
+    }
+
+    private function applyStaffSort(Builder $query, array $filters): void
+    {
+        $sort = $filters['sort'] ?? null;
+        $direction = ($filters['direction'] ?? null) === 'desc' ? 'desc' : 'asc';
+
+        match ($sort) {
+            'title' => $query
+                ->leftJoin('medical_result_translations as spanish', fn ($join) => $join
+                    ->on('spanish.medical_result_id', '=', 'medical_results.id')->where('spanish.locale', 'es'))
+                ->leftJoin('medical_result_translations as english', fn ($join) => $join
+                    ->on('english.medical_result_id', '=', 'medical_results.id')->where('english.locale', 'en'))
+                ->orderByRaw('COALESCE(spanish.title, english.title, ?) '.$direction, ['Resultado médico']),
+            'client' => $query->leftJoin('clients', 'clients.id', '=', 'medical_results.client_id')
+                ->orderBy('clients.first_name', $direction)->orderBy('clients.last_name', $direction),
+            'uploadedBy' => $query->leftJoin('users', 'users.id', '=', 'medical_results.uploaded_by')
+                ->orderByRaw('users.id IS NULL')
+                ->orderBy('users.first_name', $direction)->orderBy('users.last_name', $direction),
+            'status' => $query->orderByRaw(
+                'CASE WHEN medical_results.status = ? AND medical_results.published_at IS NOT NULL THEN 2 WHEN medical_results.withdrawn_at IS NOT NULL THEN 3 ELSE 1 END '.$direction,
+                [MedicalResultStatusEnum::Published->value]
+            ),
+            default => $query,
+        };
+
+        $query->orderBy('medical_results.created_at', $sort === 'registeredAt' ? $direction : 'desc')
+            ->orderByDesc('medical_results.id');
     }
 
     public function loadClientDetails(MedicalResult $result): MedicalResult

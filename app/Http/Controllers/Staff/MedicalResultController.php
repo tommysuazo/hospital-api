@@ -25,10 +25,15 @@ class MedicalResultController extends Controller
     public function index(FilterMedicalResultsRequest $request): Response
     {
         Gate::authorize('viewAny', MedicalResult::class);
-        $filters = $request->safe()->only(['search', 'date', 'status']);
+        $filters = $request->safe()->only(['search', 'date', 'status', 'sort', 'direction']);
+        $results = $this->service->list($filters);
+        $viewableResults = $results->getCollection()
+            ->filter(fn (MedicalResult $result) => Gate::allows('view', $result))
+            ->pluck('uuid')->values();
 
         return Inertia::render('Staff/MedicalResults/Index', [
-            'results' => MedicalResultResource::collection($this->service->list($filters)),
+            'results' => MedicalResultResource::collection($results),
+            'viewableResults' => $viewableResults,
             'filters' => (object) $filters,
             'canCreate' => Gate::allows('create', MedicalResult::class),
             'status' => $request->session()->get('status'),

@@ -130,7 +130,7 @@ function clearFilters() {
           <small v-if="doctor.email && !doctor.hasActiveAccount">Cuenta inactiva</small>
         </template>
         <template #cell-actions="{ row: doctor }">
-          <Link v-if="actions[doctor.uuid]?.canView" :href="base + '/' + doctor.uuid" class="staff-secondary-action staff-doctor-action"><Eye :size="16" aria-hidden="true" /> Ver</Link>
+          <Link v-if="actions[doctor.uuid]?.canView" :href="base + '/' + doctor.uuid" class="staff-secondary-action staff-secondary-action--compact"><Eye :size="16" aria-hidden="true" /> Ver</Link>
         </template>
       </DataTable>
       <div v-else class="staff-empty"><Stethoscope :size="28" aria-hidden="true" /><strong>No se encontraron doctores</strong></div>

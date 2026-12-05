@@ -372,7 +372,7 @@ class MedicalResultPortalTest extends TestCase
         ])->assertRedirect($index)->assertSessionHas('status', 'Borrador guardado.');
 
         $result = MedicalResult::query()->sole();
-        $this->get($index)->assertOk();
+        $this->get($index)->assertOk()->assertInertia(fn (Assert $page) => $page->has('viewableResults', 0));
         $this->get(route('staff.medical-results.show', $result))->assertForbidden();
         $this->delete(route('staff.medical-results.destroy', $result))
             ->assertRedirect($index)->assertSessionHas('status', 'Borrador eliminado.');
@@ -453,6 +453,61 @@ class MedicalResultPortalTest extends TestCase
                 ->has('results.data', 1)->where('results.data.0.uuid', $byTitle->uuid));
         $this->get(route('client.medical-results.index', ['search' => '']))
             ->assertInertia(fn (Assert $page) => $page->has('results.data', 2));
+    }
+
+    public function test_staff_can_sort_the_results_table_and_see_the_account_that_uploaded_each_result(): void
+    {
+        $viewer = User::factory()->create()->assignRole('viewer');
+        $creator = User::factory()->create(['first_name' => 'Elena', 'last_name' => 'Mora']);
+        $uploader = User::factory()->create(['first_name' => 'Zoé', 'last_name' => 'Reyes']);
+        $otherUploader = User::factory()->create(['first_name' => 'Ana', 'last_name' => 'Cruz']);
+        $client = Client::factory()->create(['first_name' => 'Clara', 'last_name' => 'Díaz']);
+        $otherClient = Client::factory()->create(['first_name' => 'Alba', 'last_name' => 'López']);
+        $published = MedicalResult::factory()->for($client)->createdBy($creator)->published()->create([
+            'uploaded_by' => $uploader->id, 'created_at' => '2026-12-01 08:00:00',
+        ]);
+        $draft = MedicalResult::factory()->for($otherClient)->create([
+            'uploaded_by' => $otherUploader->id, 'created_at' => '2026-12-02 08:00:00',
+        ]);
+        $withdrawn = MedicalResult::factory()->for($client)->createdBy($creator)->create([
+            'withdrawn_at' => '2026-12-03 09:00:00', 'created_at' => '2026-12-03 08:00:00',
+        ]);
+        MedicalResultTranslation::factory()->for($published)->create(['locale' => 'es', 'title' => 'Análisis']);
+        MedicalResultTranslation::factory()->for($published)->create(['locale' => 'en', 'title' => 'Zeta']);
+        MedicalResultTranslation::factory()->for($draft)->create(['locale' => 'es', 'title' => 'Hemograma']);
+        $uploader->delete();
+
+        $this->actingAs($viewer, 'staff')->get(route('staff.medical-results.index', ['sort' => 'title', 'direction' => 'asc']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filters.sort', 'title')
+                ->where('filters.direction', 'asc')
+                ->where('results.data.0.title', 'Análisis')
+                ->where('results.data.0.client.name', 'Clara Díaz')
+                ->where('results.data.0.uploadedBy', 'Zoé Reyes')
+                ->where('results.data.0.registeredAt', '2026-12-01')
+                ->where('results.data.0.status', 'published')
+                ->where('results.data.2.title', 'Resultado médico')
+                ->where('results.data.2.uploadedBy', null)
+                ->has('viewableResults', 3));
+
+        foreach (['client' => $draft, 'uploadedBy' => $draft, 'registeredAt' => $published, 'status' => $draft] as $sort => $first) {
+            $this->get(route('staff.medical-results.index', ['sort' => $sort, 'direction' => 'asc']))
+                ->assertInertia(fn (Assert $page) => $page->where('results.data.0.uuid', $first->uuid));
+        }
+        $this->get(route('staff.medical-results.index', ['sort' => 'status', 'direction' => 'desc']))
+            ->assertInertia(fn (Assert $page) => $page->where('results.data.0.uuid', $withdrawn->uuid));
+
+        $this->get(route('staff.medical-results.index', [
+            'search' => 'Clara Díaz', 'date' => '2026-12-01', 'sort' => 'title', 'direction' => 'desc',
+        ]))->assertInertia(fn (Assert $page) => $page
+            ->has('results.data', 1)->where('results.data.0.uuid', $published->uuid));
+        $this->get(route('staff.medical-results.index', ['sort' => 'actions']))
+            ->assertSessionHasErrors('sort');
+
+        $this->actingAs($client, 'client')->get(route('client.medical-results.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('results.data', 1)
+                ->missing('results.data.0.uploadedBy'));
     }
 
     public function test_staff_can_repair_and_publish_a_result_with_a_missing_publication_timestamp(): void

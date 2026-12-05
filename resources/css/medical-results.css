@@ -47,6 +47,17 @@
 .medical-results__error { color: #a13243; font-size: .8rem; }
 .medical-results__muted { color: #637187; font-size: .8rem; }
 
+.medical-results__list--table { overflow: hidden; }
+.medical-results__list--table .data-table { min-width: 52rem; table-layout: fixed; }
+.medical-results__list--table th { box-sizing: border-box; }
+.medical-results__list--table th.medical-results__study-column { width: 25%; }
+.medical-results__list--table th.medical-results__date-column { width: 11rem; }
+.medical-results__list--table th.medical-results__status-column { width: 7.25rem; }
+.medical-results__list--table th.medical-results__actions-column { width: 6rem; }
+.medical-results__list--table .medical-results__actions-column { text-align: right; }
+.medical-results__list--table .data-table td { overflow-wrap: anywhere; white-space: normal; }
+.medical-results__study-column strong { color: #36455b; }
+
 .medical-results__row { display: flex; align-items: center; gap: .75rem; padding: .9rem 1rem; }
 .medical-results__row + .medical-results__row { border-top: 1px solid #edf1f6; }
 .medical-results__row > div { flex: 1; min-width: 0; }

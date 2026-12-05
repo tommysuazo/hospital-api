@@ -7,6 +7,8 @@
 .staff-secondary-action { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 42px; padding: .7rem 1rem; border: 0; border-radius: 10px; font-size: .75rem; font-weight: 750; text-decoration: none; white-space: nowrap; }
 .staff-primary-action { color: white; background: #2bae78; box-shadow: 0 8px 18px rgba(43, 174, 120, .2); }
 .staff-secondary-action { border: 1px solid #dce3ed; color: #274481; background: white; }
+.staff-secondary-action--compact { min-height: 36px; padding: .43rem .65rem; }
+.data-table td > .staff-secondary-action--compact { color: inherit; }
 
 .staff-appointment-filters { display: grid; grid-template-columns: minmax(240px, 1.5fr) repeat(3, minmax(145px, .8fr)) repeat(2, minmax(135px, .65fr)); gap: .75rem; margin-bottom: 1rem; padding: 1rem; border: 1px solid #e1e7ef; border-radius: 15px; background: white; box-shadow: 0 4px 16px rgba(28, 51, 100, .03); }
 .staff-appointment-filters label,
@@ -38,7 +40,8 @@
 .staff-appointments-table th.staff-appointments-table__date { width: 17%; }
 .staff-appointments-table th.staff-appointments-table__client { width: 22%; }
 .staff-appointments-table th.staff-appointments-table__status { width: 8.25rem; }
-.staff-appointments-table th.staff-appointments-table__actions { width: 6.75rem; text-align: right; }
+.staff-appointments-table th.staff-appointments-table__actions { width: 6rem; }
+.staff-appointments-table .staff-appointments-table__actions { text-align: right; }
 .staff-appointments-table .data-table td { padding-block: .9rem; overflow-wrap: anywhere; white-space: normal; }
 .staff-appointments-table td strong,
 .staff-appointments-table td small { display: block; font-size: .75rem; }
@@ -48,9 +51,6 @@
 .staff-person { display: flex; align-items: center; gap: .6rem; }
 .staff-person > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #486b9f; background: #edf3fb; }
 .staff-person > div { min-width: 0; }
-.staff-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: .35rem; }
-.staff-row-actions a { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid #e0e6ed; border-radius: 8px; color: #52627a; background: white; }
-.staff-row-actions a:hover { border-color: #b9c9df; color: #274481; background: #f2f6fb; }
 .staff-pagination { display: flex; justify-content: center; gap: .35rem; padding: 1rem; border-top: 1px solid #edf0f4; }
 .staff-pagination button { width: 34px; height: 34px; border: 1px solid #dfe5ed; border-radius: 8px; color: #667286; background: white; font-size: .75rem; cursor: pointer; }
 .staff-pagination button.active { border-color: #274481; color: white; background: #274481; }

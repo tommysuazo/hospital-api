@@ -85,10 +85,6 @@
   color: #929baa;
 }
 
-.staff-doctor-table td > a {
-  color: inherit;
-}
-
 .staff-doctor-table .staff-person > span {
   flex: none;
 }
@@ -101,11 +97,6 @@
 .staff-doctors button:disabled {
   opacity: .6;
   cursor: not-allowed;
-}
-
-.staff-doctor-action {
-  min-height: 36px;
-  padding: .43rem .65rem;
 }
 
 .staff-doctor-action--suspend {
