@@ -102,17 +102,6 @@
   background: #edf3fb;
 }
 
-.staff-doctor-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .7rem;
-  padding: .8rem;
-  border-top: 1px solid #edf0f4;
-  color: #59667c;
-  font-size: .75rem;
-}
-
 .staff-doctor-form {
   display: grid;
   gap: 1rem;

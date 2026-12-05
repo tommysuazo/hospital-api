@@ -4,6 +4,7 @@ import { Eye, RotateCcw, Search, Users } from '@lucide/vue'
 import { reactive } from 'vue'
 import DataTable from '../../../Components/DataTable.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
+import TablePagination from '../../../Components/TablePagination.vue'
 import { useTableSort } from '../../../Composables/useTableSort'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import { formatResultDate } from '../../../Utils/medicalResults'
@@ -45,6 +46,10 @@ function visitPatients(parameters, options = {}) {
 function applyFilters() {
   const { column, direction } = sort.value
   visitPatients({ ...form, ...(column ? { sort: column, direction } : {}) })
+}
+
+function goToPage(page) {
+  visitPatients({ ...props.filters, page })
 }
 
 function clearFilters() {
@@ -104,11 +109,12 @@ function clearFilters() {
         </template>
       </DataTable>
       <div v-else class="staff-empty"><Users :size="28" aria-hidden="true" /><strong>No se encontraron clientes</strong></div>
-      <nav v-if="patients.meta.last_page > 1" class="staff-patient-pagination" aria-label="Páginas de clientes">
-        <Link v-if="patients.links.prev" :href="patients.links.prev" class="staff-secondary-action" preserve-scroll preserve-state>Anterior</Link>
-        <span>Página {{ patients.meta.current_page }} de {{ patients.meta.last_page }}</span>
-        <Link v-if="patients.links.next" :href="patients.links.next" class="staff-secondary-action" preserve-scroll preserve-state>Siguiente</Link>
-      </nav>
+      <TablePagination
+        :current-page="patients.meta.current_page"
+        :last-page="patients.meta.last_page"
+        label="Paginación de clientes"
+        @change="goToPage"
+      />
     </article>
   </section>
 </template>

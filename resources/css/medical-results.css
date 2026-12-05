@@ -52,7 +52,6 @@
 
 .medical-results__staff-list .staff-panel__header > span { font-size: .75rem; }
 .medical-results__staff-list .staff-panel__header strong { color: #274481; font-size: .82rem; }
-.medical-results__staff-list .medical-results__pagination { margin-top: 0; padding: .8rem; border-top: 1px solid #edf0f4; }
 .medical-results__list--table .data-table { min-width: 52rem; table-layout: fixed; }
 .medical-results__list--table th { box-sizing: border-box; }
 .medical-results__list--table th.medical-results__study-column { width: 25%; }

@@ -8,6 +8,7 @@ import DataTable from '../../../Components/DataTable.vue'
 import DatePicker from '../../../Components/DatePicker.vue'
 import DoctorDropdown from '../../../Components/DoctorDropdown.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
+import TablePagination from '../../../Components/TablePagination.vue'
 import { useTableSort } from '../../../Composables/useTableSort'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
@@ -182,9 +183,12 @@ function formatDate(date) {
 
       <div v-else class="staff-empty"><CalendarDays :size="28" /><strong>No encontramos citas</strong><p>Cambia los filtros o registra una nueva cita administrativa.</p></div>
 
-      <footer v-if="appointments.lastPage > 1" class="staff-pagination">
-        <button v-for="page in appointments.lastPage" :key="page" type="button" :class="{ active: page === appointments.currentPage }" @click="goToPage(page)">{{ page }}</button>
-      </footer>
+      <TablePagination
+        :current-page="appointments.currentPage"
+        :last-page="appointments.lastPage"
+        label="Paginación de citas"
+        @change="goToPage"
+      />
     </article>
 
   </section>

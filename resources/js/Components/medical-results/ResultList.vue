@@ -5,6 +5,7 @@ import { ChevronRight, Eye, FlaskConical, Plus, RotateCcw, Search } from '@lucid
 import DataTable from '../DataTable.vue'
 import DatePicker from '../DatePicker.vue'
 import SelectDropdown from '../SelectDropdown.vue'
+import TablePagination from '../TablePagination.vue'
 import { useTableSort } from '../../Composables/useTableSort'
 import { formatResultDate, medicalResultStatuses } from '../../Utils/medicalResults'
 import '../../../css/medical-results.css'
@@ -127,7 +128,14 @@ function clearFilters() {
         <p>Los informes publicados aparecerán aquí.</p>
       </div>
 
-      <nav v-if="results.meta.last_page > 1" class="medical-results__pagination" aria-label="Paginación de resultados">
+      <TablePagination
+        v-if="staff"
+        :current-page="results.meta.current_page"
+        :last-page="results.meta.last_page"
+        label="Paginación de resultados"
+        @change="goToPage"
+      />
+      <nav v-else-if="results.meta.last_page > 1" class="medical-results__pagination" aria-label="Paginación de resultados">
         <button type="button" class="medical-results__button" :disabled="results.meta.current_page === 1" @click="goToPage(results.meta.current_page - 1)">Anterior</button>
         <span>{{ results.meta.current_page }} de {{ results.meta.last_page }}</span>
         <button type="button" class="medical-results__button" :disabled="results.meta.current_page === results.meta.last_page" @click="goToPage(results.meta.current_page + 1)">Siguiente</button>

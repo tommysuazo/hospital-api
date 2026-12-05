@@ -5,6 +5,7 @@ import { computed, reactive } from 'vue'
 import DataTable from '../../../Components/DataTable.vue'
 import DatePicker from '../../../Components/DatePicker.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
+import TablePagination from '../../../Components/TablePagination.vue'
 import { useTableSort } from '../../../Composables/useTableSort'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
@@ -59,6 +60,10 @@ function visitDoctors(parameters, options = {}) {
 function applyFilters() {
   const { column, direction } = sort.value
   visitDoctors({ ...filters, ...(column ? { sort: column, direction } : {}) })
+}
+
+function goToPage(page) {
+  visitDoctors({ ...props.filters, page })
 }
 
 function clearFilters() {
@@ -134,11 +139,12 @@ function clearFilters() {
         </template>
       </DataTable>
       <div v-else class="staff-empty"><Stethoscope :size="28" aria-hidden="true" /><strong>No se encontraron doctores</strong></div>
-      <nav v-if="doctors.meta.last_page > 1" class="staff-doctor-pagination" aria-label="Páginas de doctores">
-        <Link v-if="doctors.links.prev" :href="doctors.links.prev" class="staff-secondary-action" preserve-scroll>Anterior</Link>
-        <span>Página {{ doctors.meta.current_page }} de {{ doctors.meta.last_page }}</span>
-        <Link v-if="doctors.links.next" :href="doctors.links.next" class="staff-secondary-action" preserve-scroll>Siguiente</Link>
-      </nav>
+      <TablePagination
+        :current-page="doctors.meta.current_page"
+        :last-page="doctors.meta.last_page"
+        label="Paginación de médicos"
+        @change="goToPage"
+      />
     </article>
   </section>
 </template>
