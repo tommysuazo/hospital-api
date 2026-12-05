@@ -25,7 +25,7 @@ const columns = [
   { key: 'title', label: 'Nombre del estudio', sortable: true, class: 'medical-results__study-column' },
   { key: 'client', label: 'Paciente', sortable: true },
   { key: 'uploadedBy', label: 'Subido por', sortable: true },
-  { key: 'registeredAt', label: 'Fecha de creación', sortable: true, class: 'medical-results__date-column' },
+  { key: 'registeredAt', label: 'Fecha de registro', sortable: true, class: 'medical-results__date-column' },
   { key: 'status', label: 'Estado', sortable: true, class: 'medical-results__status-column' },
   { key: 'actions', label: 'Acciones', class: 'medical-results__actions-column' },
 ]
