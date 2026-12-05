@@ -2,7 +2,7 @@
 import { computed, reactive } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import {
-  CalendarDays, CalendarPlus, ChevronRight, CircleCheck, Eye, RotateCcw, Search, UserRound,
+  CalendarDays, CalendarPlus, CircleCheck, Eye, RotateCcw, Search, UserRound,
 } from '@lucide/vue'
 import DataTable from '../../../Components/DataTable.vue'
 import DatePicker from '../../../Components/DatePicker.vue'
@@ -187,6 +187,5 @@ function formatDate(date) {
       </footer>
     </article>
 
-    <Link href="/staff" class="staff-back-link">Volver al dashboard <ChevronRight :size="15" /></Link>
   </section>
 </template>

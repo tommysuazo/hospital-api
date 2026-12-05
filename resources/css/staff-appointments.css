@@ -13,9 +13,10 @@
 .staff-appointment-filters { display: grid; grid-template-columns: minmax(240px, 1.5fr) repeat(3, minmax(145px, .8fr)) repeat(2, minmax(135px, .65fr)); gap: .75rem; margin-bottom: 1rem; padding: 1rem; border: 1px solid #e1e7ef; border-radius: 15px; background: white; box-shadow: 0 4px 16px rgba(28, 51, 100, .03); }
 .staff-appointment-filters label,
 .staff-field { display: flex; min-width: 0; flex-direction: column; gap: .35rem; }
-.staff-appointment-filters label > span,
 .staff-field > span,
 .staff-field > label { color: #69758a; font-size: .75rem; font-weight: 750; }
+.staff-appointment-filters label > span,
+.staff-appointment-filters .staff-field > label { color: #69758a; font-size: .8rem; font-weight: 750; }
 .staff-field .staff-date-trigger,
 .staff-field .select-dropdown__trigger,
 .staff-appointment-filters input:where(:not(.select-dropdown__search)),
@@ -54,7 +55,6 @@
 .staff-pagination { display: flex; justify-content: center; gap: .35rem; padding: 1rem; border-top: 1px solid #edf0f4; }
 .staff-pagination button { width: 34px; height: 34px; border: 1px solid #dfe5ed; border-radius: 8px; color: #667286; background: white; font-size: .75rem; cursor: pointer; }
 .staff-pagination button.active { border-color: #274481; color: white; background: #274481; }
-.staff-back-link { display: inline-flex; align-items: center; gap: .25rem; margin-top: 1rem; color: #69778c; font-size: .75rem; text-decoration: none; }
 
 .staff-appointment-form { display: grid; grid-template-columns: minmax(0, 1fr) 310px; align-items: start; gap: 1rem; }
 .staff-appointment-form__fields { display: flex; min-width: 0; flex-direction: column; gap: 1rem; }

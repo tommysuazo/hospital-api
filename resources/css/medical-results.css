@@ -1,4 +1,5 @@
 .medical-results { width: 100%; max-width: 1240px; margin-inline: auto; }
+.medical-results--staff-list { max-width: 1540px; }
 
 .medical-results__heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
 .medical-results__heading nav, .medical-results__back { display: flex; align-items: center; gap: .4rem; width: fit-content; margin-bottom: .6rem; color: #66748a; font-size: .8rem; }
@@ -26,6 +27,8 @@
 .medical-results__filters { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; padding: 1rem; }
 .medical-results__filters .medical-results__field { flex: 1 1 10rem; }
 .medical-results__filters .medical-results__field:first-child { flex-basis: 13rem; }
+.staff-appointment-filters.medical-results__staff-filters { grid-template-columns: minmax(0, 1.65fr) repeat(2, minmax(0, 1fr)); align-items: end; }
+.medical-results__staff-filters .staff-filter-search { grid-column: auto; }
 .medical-results__date { --date-picker-panel-inset: 0 auto; }
 .medical-results__field { display: flex; min-width: 0; flex-direction: column; gap: .35rem; color: #485870; font-size: .8rem; font-weight: 670; }
 .medical-results__field :is(input:not([type='file']), textarea, .medical-results__date-trigger, .select-dropdown__trigger) {
@@ -47,7 +50,9 @@
 .medical-results__error { color: #a13243; font-size: .8rem; }
 .medical-results__muted { color: #637187; font-size: .8rem; }
 
-.medical-results__list--table { overflow: hidden; }
+.medical-results__staff-list .staff-panel__header > span { font-size: .75rem; }
+.medical-results__staff-list .staff-panel__header strong { color: #274481; font-size: .82rem; }
+.medical-results__staff-list .medical-results__pagination { margin-top: 0; padding: .8rem; border-top: 1px solid #edf0f4; }
 .medical-results__list--table .data-table { min-width: 52rem; table-layout: fixed; }
 .medical-results__list--table th { box-sizing: border-box; }
 .medical-results__list--table th.medical-results__study-column { width: 25%; }
@@ -103,8 +108,16 @@
   .medical-results__detail { grid-template-columns: 1fr; }
 }
 
+@media (max-width: 770px) {
+  .staff-appointment-filters.medical-results__staff-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 682px) {
   .medical-results__row, .medical-results__documents li { flex-wrap: wrap; }
   .medical-results__row > div { flex-basis: calc(100% - 60px); }
   .medical-results__form-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 572px) {
+  .staff-appointment-filters.medical-results__staff-filters { grid-template-columns: 1fr; }
 }
