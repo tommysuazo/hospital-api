@@ -24,7 +24,7 @@ const base = '/staff/doctors'
   <section class="staff-doctors">
     <header class="staff-page-heading staff-page-heading--actions">
       <div>
-        <Link :href="canList ? base : '/staff'" class="staff-doctor-back"><ArrowLeft :size="16" aria-hidden="true" /> {{ canList ? 'Médicos' : 'Dashboard' }}</Link>
+        <Link :href="canList ? base : '/staff'" class="staff-secondary-action staff-secondary-action--back"><ArrowLeft :size="16" aria-hidden="true" /> {{ canList ? 'Médicos' : 'Dashboard' }}</Link>
         <h1>{{ doctor.name || 'Perfil sin cuenta vinculada' }}</h1>
       </div>
       <div class="staff-doctor-actions">

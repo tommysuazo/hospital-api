@@ -5,6 +5,7 @@ import { ArrowLeft, Save, Trash2, Upload } from '@lucide/vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/medical-results.css'
+import '../../../../css/staff-appointments.css'
 
 defineOptions({ layout: StaffLayout })
 const props = defineProps({
@@ -92,7 +93,7 @@ function submit() {
   <section class="medical-results">
     <header class="medical-results__heading">
       <div>
-        <Link :href="editing ? `${base}/${result.uuid}` : base" class="medical-results__back"><ArrowLeft :size="16" /> {{ editing ? 'Ver resultado' : 'Resultados médicos' }}</Link>
+        <Link :href="editing ? `${base}/${result.uuid}` : base" class="staff-secondary-action staff-secondary-action--back"><ArrowLeft :size="16" aria-hidden="true" /> {{ editing ? 'Ver resultado' : 'Resultados médicos' }}</Link>
         <h1>{{ editing ? 'Editar resultado médico' : 'Nuevo resultado médico' }}</h1>
       </div>
     </header>

@@ -41,7 +41,7 @@ function save() {
   <section class="staff-patients">
     <header class="staff-page-heading">
       <div>
-        <Link :href="backUrl" class="staff-patient-back"><ArrowLeft :size="16" aria-hidden="true" /> Volver</Link>
+        <Link :href="backUrl" class="staff-secondary-action staff-secondary-action--back"><ArrowLeft :size="16" aria-hidden="true" /> Volver</Link>
         <h1>Editar cliente · {{ patient.name }}</h1>
       </div>
     </header>

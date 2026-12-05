@@ -85,16 +85,6 @@
   font-size: .75rem;
 }
 
-.staff-patient-back {
-  display: inline-flex;
-  align-items: center;
-  gap: .35rem;
-  margin-bottom: .55rem;
-  color: #536586;
-  font-size: .75rem;
-  text-decoration: none;
-}
-
 .staff-patient-form,
 .staff-patient-activity {
   display: grid;

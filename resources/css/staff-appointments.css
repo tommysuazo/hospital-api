@@ -8,6 +8,8 @@
 .staff-primary-action { color: white; background: #2bae78; box-shadow: 0 8px 18px rgba(43, 174, 120, .2); }
 .staff-secondary-action { border: 1px solid #dce3ed; color: #274481; background: white; }
 .staff-secondary-action--compact { min-height: 36px; padding: .43rem .65rem; }
+.staff-secondary-action--back { min-height: 36px; padding-block: .45rem; }
+:is(.staff-page-heading, .medical-results__heading) .staff-secondary-action--back { width: fit-content; margin-bottom: .55rem; }
 .data-table td > .staff-secondary-action--compact { color: inherit; }
 
 .staff-appointment-filters { display: grid; grid-template-columns: minmax(240px, 1.5fr) repeat(3, minmax(145px, .8fr)) repeat(2, minmax(135px, .65fr)); gap: .75rem; margin-bottom: 1rem; padding: 1rem; border: 1px solid #e1e7ef; border-radius: 15px; background: white; box-shadow: 0 4px 16px rgba(28, 51, 100, .03); }
@@ -127,7 +129,6 @@
 .staff-appointment-actions button.complete { border-color: #bfe4d2; color: #237253; background: #effaf5; }
 .staff-appointment-actions button.cancel { border-color: #f0cbd0; color: #a53e49; background: #fff3f4; }
 .staff-closed-notice { display: flex; align-items: center; gap: .4rem; padding: .65rem; border-radius: 8px; color: #617087; background: #f2f5f8; font-size: .75rem; }
-.staff-back-button { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 40px; border: 1px solid #dfe5ed; border-radius: 9px; color: #667388; background: white; font-size: .75rem; font-weight: 700; text-decoration: none; }
 
 .staff-modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 1rem; background: rgba(18, 35, 65, .58); backdrop-filter: blur(3px); }
 .staff-modal__card { width: min(440px, 100%); padding: 1.4rem; border-radius: 17px; background: white; box-shadow: 0 25px 60px rgba(13, 29, 55, .25); }

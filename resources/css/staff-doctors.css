@@ -5,18 +5,8 @@
 }
 
 .staff-doctors .staff-panel__header > span,
-.staff-doctors .staff-form-section,
-.staff-doctor-back {
+.staff-doctors .staff-form-section {
   font-size: .75rem;
-}
-
-.staff-doctor-back {
-  display: inline-flex;
-  align-items: center;
-  gap: .35rem;
-  margin-bottom: .55rem;
-  color: #536586;
-  text-decoration: none;
 }
 
 .staff-appointment-filters.staff-doctor-filters {

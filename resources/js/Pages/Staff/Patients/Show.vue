@@ -41,7 +41,7 @@ function changeStatus() {
   <section class="staff-patients">
     <header class="staff-page-heading staff-page-heading--actions">
       <div>
-        <Link :href="canList ? base : '/staff'" class="staff-patient-back"><ArrowLeft :size="16" aria-hidden="true" /> {{ canList ? 'Clientes' : 'Dashboard' }}</Link>
+        <Link :href="canList ? base : '/staff'" class="staff-secondary-action staff-secondary-action--back"><ArrowLeft :size="16" aria-hidden="true" /> {{ canList ? 'Clientes' : 'Dashboard' }}</Link>
         <h1>{{ patient.name }}</h1>
       </div>
       <div v-if="canEdit || canChangeStatus" class="staff-patient-actions">

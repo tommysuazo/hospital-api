@@ -5,6 +5,7 @@ import { ArrowLeft, EyeOff, Pencil, Send, Trash2 } from '@lucide/vue'
 import ResultDetails from '../../../Components/medical-results/ResultDetails.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import { medicalResultStatuses } from '../../../Utils/medicalResults'
+import '../../../../css/staff-appointments.css'
 
 defineOptions({ layout: StaffLayout })
 const props = defineProps({
@@ -49,7 +50,7 @@ function deleteDraft() {
   <section class="medical-results">
     <header class="medical-results__heading">
       <div>
-        <Link :href="base" class="medical-results__back"><ArrowLeft :size="16" /> Resultados médicos</Link>
+        <Link :href="base" class="staff-secondary-action staff-secondary-action--back"><ArrowLeft :size="16" aria-hidden="true" /> Resultados médicos</Link>
         <h1>{{ result.title }}</h1>
         <span class="medical-results__badge" :class="`medical-results__badge--${result.status}`">{{ medicalResultStatuses[result.status] }}</span>
       </div>
