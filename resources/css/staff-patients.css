@@ -160,7 +160,7 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 770px) {
   .staff-patients .staff-patient-filters,
   .staff-patient-profile {
     grid-template-columns: 1fr;

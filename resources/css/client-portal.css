@@ -1,11 +1,11 @@
 .client-portal {
-  min-height: 100vh;
+  min-height: var(--portal-viewport-height, 100vh);
   color: var(--color-text);
   background: #f4f7fb;
 }
 
 .client-portal__workspace {
-  min-height: 100vh;
+  min-height: inherit;
   margin-left: 264px;
 }
 
@@ -18,7 +18,7 @@
   top: 5.25rem;
   right: 1.5rem;
   z-index: 80;
-  max-width: min(390px, calc(100vw - 2rem));
+  max-width: min(390px, calc(var(--portal-viewport-width, 100vw) - 3rem));
   padding: 0.85rem 1rem;
   border: 1px solid rgba(43, 174, 120, 0.28);
   border-radius: 12px;
@@ -186,7 +186,7 @@
 .portal-activity__future { opacity: 0.65; }
 .portal-activity .portal-activity__future > span { background: #aab3c0; box-shadow: 0 0 0 4px #f0f2f5; }
 
-@media (max-width: 1024px) {
+@media (max-width: 1126px) {
   .client-portal__workspace { margin-left: 0; }
   .client-sidebar { transform: translateX(-105%); transition: transform 0.25s ease; }
   .client-sidebar--open { transform: translateX(0); }
@@ -196,7 +196,7 @@
   .client-dashboard__grid--primary { grid-template-columns: minmax(0, 1.5fr) minmax(290px, 1fr); }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 880px) {
   .client-topbar { padding: 0 1rem; }
   .client-topbar__identity,
   .client-topbar__account-button > svg { display: none; }
@@ -206,7 +206,7 @@
   .client-dashboard__grid--secondary { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 660px) {
   .client-portal__main { padding: 1.25rem 1rem 2.5rem; }
   .client-topbar { height: 64px; }
   .client-topbar__actions { gap: 0.35rem; }

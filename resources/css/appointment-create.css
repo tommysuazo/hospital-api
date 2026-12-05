@@ -115,12 +115,12 @@
 .appointment-empty p { max-width: 480px; margin: 0; color: #808b9b; font-size: 0.78rem; line-height: 1.6; }
 .appointment-empty a { margin-top: 1rem; color: var(--color-primary); font-size: 0.75rem; font-weight: 700; }
 
-@media (max-width: 1100px) {
+@media (max-width: 1210px) {
   .appointment-create__layout { grid-template-columns: minmax(0, 1fr) 290px; }
   .appointment-doctors { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 850px) {
+@media (max-width: 935px) {
   .appointment-create__heading { align-items: flex-start; flex-direction: column; gap: 1rem; }
   .appointment-create__security { width: 100%; }
   .appointment-create__layout { grid-template-columns: 1fr; }
@@ -128,7 +128,7 @@
   .appointment-date-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 616px) {
   .appointment-step { padding: 1rem; }
   .appointment-for { grid-template-columns: 1fr; }
   .appointment-doctor { grid-template-columns: 46px minmax(0, 1fr) 22px; }

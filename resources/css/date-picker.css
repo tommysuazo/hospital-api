@@ -44,7 +44,7 @@
 
 .calendar {
   width: 280px;
-  max-width: calc(100vw - 4rem);
+  max-width: calc(var(--portal-viewport-width, 100vw) - 4rem);
   padding: 0.5rem;
 }
 

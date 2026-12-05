@@ -1,2 +1,12 @@
 @import './variables.css';
 @import './global.css';
+
+@supports (zoom: 1.1) {
+  .staff-portal,
+  .client-portal {
+    --portal-scale: 1.1;
+    --portal-viewport-width: calc(100vw / var(--portal-scale));
+    --portal-viewport-height: calc(100vh / var(--portal-scale));
+    zoom: var(--portal-scale);
+  }
+}

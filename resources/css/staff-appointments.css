@@ -138,13 +138,13 @@
 .staff-modal__card button { min-height: 39px; padding: .6rem .85rem; border: 1px solid #dfe5ed; border-radius: 8px; color: #647086; background: white; font-size: .75rem; font-weight: 700; cursor: pointer; }
 .staff-modal__card button.danger { border-color: #b84450; color: white; background: #b84450; }
 
-@media (max-width: 1280px) {
+@media (max-width: 1540px) {
   .staff-appointment-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .staff-filter-search { grid-column: span 2; }
   .staff-date-filter--end { --date-picker-panel-inset: 0 auto; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 990px) {
   .staff-appointment-form,
   .staff-appointment-detail { grid-template-columns: 1fr; }
   .staff-appointment-form__summary,
@@ -152,7 +152,7 @@
   .staff-appointment-actions { order: -1; }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 770px) {
   .staff-appointment-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .staff-filter-search { grid-column: 1 / -1; }
   .staff-form-grid,
@@ -160,7 +160,7 @@
   .staff-field--wide { grid-column: auto; }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 572px) {
   .staff-page-heading--actions { align-items: stretch; }
   .staff-primary-action,
   .staff-secondary-action { width: 100%; box-sizing: border-box; }
