@@ -71,7 +71,7 @@ function clearFilters() {
       </label>
       <SelectDropdown v-model="form.status" class="staff-field" trigger-id="patient-status-filter" label="Estado" :options="statusOptions" />
       <div class="staff-appointment-filters__actions">
-        <button type="submit"><Search :size="15" aria-hidden="true" /> Aplicar</button>
+        <button type="submit"><Search :size="15" aria-hidden="true" /> Filtrar</button>
         <button type="button" @click="clearFilters"><RotateCcw :size="15" aria-hidden="true" /> Limpiar</button>
       </div>
     </form>

@@ -139,7 +139,7 @@ function formatDate(date) {
           @change="form.date_to = $event"
         />
       </div>
-      <div class="staff-appointment-filters__actions"><button type="submit"><Search :size="15" /> Aplicar</button><button type="button" @click="clearFilters"><RotateCcw :size="15" /> Limpiar</button></div>
+      <div class="staff-appointment-filters__actions"><button type="submit"><Search :size="15" /> Filtrar</button><button type="button" @click="clearFilters"><RotateCcw :size="15" /> Limpiar</button></div>
     </form>
 
     <article class="staff-panel staff-appointment-list">
