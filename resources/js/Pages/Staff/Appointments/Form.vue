@@ -4,6 +4,7 @@ import { Head, Link, useForm } from '@inertiajs/vue3'
 import { CalendarDays, CircleAlert, Clock3, MapPin, Save, Stethoscope, UserRound } from '@lucide/vue'
 import DatePicker from '../../../Components/DatePicker.vue'
 import DoctorDropdown from '../../../Components/DoctorDropdown.vue'
+import PatientAutocomplete from '../../../Components/PatientAutocomplete.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import { consultationDateStatus } from '../../../Utils/appointmentDates'
@@ -44,10 +45,6 @@ const medicalAreas = computed(() => {
   return [...areas.values()].sort((a, b) => areaName(a).localeCompare(areaName(b), 'es'))
 })
 const availableDoctors = computed(() => props.doctors.filter((doctor) => !areaFilter.value || doctor.medicalAreas.some((area) => area.slug === areaFilter.value)))
-const clientOptions = computed(() => props.clients.map((client) => ({
-  value: client.uuid,
-  label: `${client.name} · ${client.document || client.email}`,
-})))
 const areaFilterOptions = computed(() => [
   { value: '', label: 'Todas las áreas médicas' },
   ...medicalAreas.value.map((area) => ({ value: area.slug, label: areaName(area) })),
@@ -104,15 +101,13 @@ function submit() {
       <div class="staff-appointment-form__fields">
         <section v-if="!editing" class="staff-form-section">
           <header><span>1</span><div><h2>Paciente</h2><p>Selecciona la persona para quien registrarás la cita.</p></div></header>
-          <SelectDropdown
+          <PatientAutocomplete
             v-model="form.client_uuid"
             class="staff-field"
-            trigger-id="staff-appointment-client"
-            label="Paciente activo"
-            placeholder="Selecciona un paciente"
-            :options="clientOptions"
+            input-id="staff-appointment-client"
+            :patients="clients"
             :error="form.errors.client_uuid"
-            required
+            @update:model-value="form.clearErrors('client_uuid')"
           />
         </section>
 
