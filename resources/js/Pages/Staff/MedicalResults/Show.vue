@@ -5,6 +5,7 @@ import { ArrowLeft, EyeOff, FlaskConical, Pencil, Send, ShieldCheck, Trash2 } fr
 import ResultDetails from '../../../Components/medical-results/ResultDetails.vue'
 import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
 import StaffDetailSummary from '../../../Components/staff/StaffDetailSummary.vue'
+import { useStaffConfirmation } from '../../../Composables/useStaffConfirmation'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import { medicalResultStatuses } from '../../../Utils/medicalResults'
 import '../../../../css/staff-appointments.css'
@@ -22,14 +23,20 @@ const props = defineProps({
 
 const page = usePage()
 const processing = ref(false)
+const confirmAction = useStaffConfirmation()
 const base = '/staff/medical-results'
 const hasAdminActions = computed(() => props.canDelete || (props.result.status === 'published' ? props.canWithdraw : props.canPublish))
 
-function setPublication(publish) {
-  const message = publish
-    ? `¿Publicar este resultado para ${props.result.client?.name}?`
-    : '¿Retirar el resultado del portal del paciente?'
-  if (processing.value || !window.confirm(message)) return
+async function setPublication(publish) {
+  if (processing.value || !await confirmAction({
+    title: publish ? 'Publicar resultado' : 'Retirar resultado',
+    message: publish
+      ? `El resultado y sus archivos estarán disponibles para ${props.result.client?.name || 'el cliente'} en su portal.`
+      : 'El resultado y sus archivos quedarán ocultos en el portal del cliente.',
+    confirmLabel: publish ? 'Publicar' : 'Retirar',
+    variant: publish ? 'positive' : 'default',
+    icon: publish ? Send : EyeOff,
+  })) return
 
   router.patch(`${base}/${props.result.uuid}/${publish ? 'publish' : 'withdraw'}`, {}, {
     preserveScroll: true,
@@ -38,8 +45,14 @@ function setPublication(publish) {
   })
 }
 
-function deleteDraft() {
-  if (processing.value || !window.confirm('¿Eliminar este borrador?')) return
+async function deleteDraft() {
+  if (processing.value || !await confirmAction({
+    title: 'Eliminar borrador',
+    message: `Se eliminará el borrador «${props.result.title}» junto con sus archivos adjuntos.`,
+    confirmLabel: 'Eliminar',
+    variant: 'danger',
+    icon: Trash2,
+  })) return
 
   router.delete(`${base}/${props.result.uuid}`, {
     onStart: () => { processing.value = true },

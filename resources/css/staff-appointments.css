@@ -99,15 +99,6 @@
 .staff-timeline small { margin-top: .15rem; color: #929ba8; font-size: .75rem; }
 .staff-closed-notice { display: flex; align-items: center; gap: .4rem; margin-top: .55rem; padding: .65rem; border-radius: 8px; color: #617087; background: #f2f5f8; font-size: .75rem; }
 
-.staff-modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 1rem; background: rgba(18, 35, 65, .58); backdrop-filter: blur(3px); }
-.staff-modal__card { width: min(440px, 100%); padding: 1.4rem; border-radius: 17px; background: white; box-shadow: 0 25px 60px rgba(13, 29, 55, .25); }
-.staff-modal__card > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px; color: #ae414c; background: #fff0f2; }
-.staff-modal__card h2 { margin: .8rem 0 0; color: #33435a; font-size: 1rem; }
-.staff-modal__card > p { margin: .35rem 0 1rem; color: #7d8899; font-size: .75rem; line-height: 1.6; }
-.staff-modal__card > div { display: flex; justify-content: flex-end; gap: .55rem; margin-top: 1rem; }
-.staff-modal__card button { min-height: 39px; padding: .6rem .85rem; border: 1px solid #dfe5ed; border-radius: 8px; color: #647086; background: white; font-size: .75rem; font-weight: 700; cursor: pointer; }
-.staff-modal__card button.danger { border-color: #b84450; color: white; background: #b84450; }
-
 @media (max-width: 1540px) {
   .staff-appointment-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .staff-filter-search { grid-column: span 2; }

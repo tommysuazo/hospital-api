@@ -1,0 +1,50 @@
+.staff-confirmation {
+  --confirmation-accent: #274481;
+  --confirmation-tint: #edf3fb;
+  width: min(440px, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #e2e7ee;
+  border-radius: 17px;
+  color: #33435a;
+  background: white;
+  box-shadow: 0 25px 60px rgba(13, 29, 55, .25);
+}
+
+.staff-confirmation::backdrop { background: rgba(18, 35, 65, .58); backdrop-filter: blur(3px); }
+.staff-confirmation--positive { --confirmation-accent: #237253; --confirmation-tint: #eaf8f1; }
+.staff-confirmation--danger { --confirmation-accent: #ae414c; --confirmation-tint: #fff0f2; }
+.staff-confirmation__card { padding: 1.4rem; }
+.staff-confirmation__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  color: var(--confirmation-accent);
+  background: var(--confirmation-tint);
+}
+.staff-confirmation h2 { margin: .8rem 0 0; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
+.staff-confirmation p { margin: .35rem 0 0; color: #657287; font-size: .8rem; line-height: 1.6; overflow-wrap: anywhere; }
+.staff-confirmation .staff-field { margin-top: 1rem; }
+.staff-confirmation__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
+.staff-confirmation__actions button {
+  min-height: 42px;
+  padding: .6rem .85rem;
+  border: 1px solid #dfe5ed;
+  border-radius: 9px;
+  color: #58667b;
+  background: white;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.staff-confirmation__actions .staff-confirmation__accept {
+  border-color: var(--confirmation-accent);
+  color: white;
+  background: var(--confirmation-accent);
+}
+.staff-confirmation__actions button:focus-visible { outline: 2px solid var(--confirmation-accent); outline-offset: 2px; }
+.staff-confirmation__actions button:disabled { opacity: .6; cursor: wait; }

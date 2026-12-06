@@ -1,10 +1,17 @@
 <script setup>
-import { ref } from 'vue'
+import { usePage } from '@inertiajs/vue3'
+import { ref, watch } from 'vue'
+import StaffConfirmationDialog from '../Components/staff/StaffConfirmationDialog.vue'
 import StaffSidebar from '../Components/staff/StaffSidebar.vue'
 import StaffTopbar from '../Components/staff/StaffTopbar.vue'
+import { provideStaffConfirmation } from '../Composables/useStaffConfirmation'
 import '../../css/staff-portal.css'
 
 const sidebarOpen = ref(false)
+const page = usePage()
+const { confirmation, finishConfirmation } = provideStaffConfirmation()
+
+watch(() => page.url, () => finishConfirmation(false))
 </script>
 
 <template>
@@ -16,5 +23,12 @@ const sidebarOpen = ref(false)
         <slot />
       </main>
     </div>
+    <StaffConfirmationDialog
+      v-if="confirmation"
+      v-bind="confirmation"
+      :open="true"
+      @update:open="finishConfirmation(false)"
+      @confirm="finishConfirmation(true)"
+    />
   </div>
 </template>

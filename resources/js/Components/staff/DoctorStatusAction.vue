@@ -1,21 +1,27 @@
 <script setup>
 import { useForm } from '@inertiajs/vue3'
 import { CirclePause, CirclePlay } from '@lucide/vue'
+import { useStaffConfirmation } from '../../Composables/useStaffConfirmation'
 
 const props = defineProps({
   doctor: { type: Object, required: true },
 })
 
 const form = useForm({ is_active: false })
+const confirmAction = useStaffConfirmation()
 
-function changeStatus() {
+async function changeStatus() {
   const { name, uuid, isActive } = props.doctor
-  const subject = name || 'este perfil'
-  const message = isActive
-    ? '¿Suspender a ' + subject + '? Se retirará del directorio y dejará de aceptar nuevas citas.'
-    : '¿Reactivar a ' + subject + '?'
-
-  if (!window.confirm(message)) return
+  const subject = name ? `El perfil de ${name}` : 'Este perfil'
+  if (form.processing || !await confirmAction({
+    title: isActive ? 'Suspender doctor' : 'Reactivar doctor',
+    message: isActive
+      ? `${subject} se retirará del directorio y dejará de aceptar nuevas citas.`
+      : `${subject} volverá a estar activo.`,
+    confirmLabel: isActive ? 'Suspender' : 'Reactivar',
+    variant: isActive ? 'danger' : 'positive',
+    icon: isActive ? CirclePause : CirclePlay,
+  })) return
 
   form.is_active = !isActive
   form.patch('/staff/doctors/' + uuid + '/status', { preserveScroll: true })

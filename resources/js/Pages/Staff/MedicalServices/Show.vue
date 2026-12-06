@@ -3,6 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/vue3'
 import { Activity, ArrowLeft, CirclePause, CirclePlay, Languages, Pencil, ShieldCheck } from '@lucide/vue'
 import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
 import StaffDetailSummary from '../../../Components/staff/StaffDetailSummary.vue'
+import { useStaffConfirmation } from '../../../Composables/useStaffConfirmation'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
 import '../../../../css/staff-medical-services.css'
@@ -19,11 +20,19 @@ const props = defineProps({
 const url = '/staff/medical-services/' + props.service.id
 const languages = { es: 'Español', en: 'Inglés' }
 const form = useForm({ is_active: props.service.isActive })
+const confirmAction = useStaffConfirmation()
 
-function changeStatus() {
+async function changeStatus() {
   const active = !props.service.isActive
-  const action = active ? 'activar' : 'desactivar'
-  if (form.processing || !window.confirm(`¿Quieres ${action} «${props.service.name}»?`)) return
+  if (form.processing || !await confirmAction({
+    title: active ? 'Activar servicio médico' : 'Desactivar servicio médico',
+    message: active
+      ? `«${props.service.name}» aparecerá en el catálogo cuando su categoría esté activa.`
+      : `«${props.service.name}» se ocultará del catálogo público y del portal del cliente.`,
+    confirmLabel: active ? 'Activar' : 'Desactivar',
+    variant: active ? 'positive' : 'danger',
+    icon: active ? CirclePlay : CirclePause,
+  })) return
 
   form.is_active = active
   form.patch(url + '/status', { preserveScroll: true })

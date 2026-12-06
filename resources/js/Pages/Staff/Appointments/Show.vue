@@ -5,8 +5,10 @@ import {
   ArrowLeft, Ban, CalendarCheck, CalendarDays, CircleAlert, CircleCheck, Clock3, FileText,
   Mail, MapPin, Pencil, Phone, Stethoscope, UserRound, UserX,
 } from '@lucide/vue'
+import StaffConfirmationDialog from '../../../Components/staff/StaffConfirmationDialog.vue'
 import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
 import StaffDetailSummary from '../../../Components/staff/StaffDetailSummary.vue'
+import { useStaffConfirmation } from '../../../Composables/useStaffConfirmation'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
 
@@ -14,14 +16,29 @@ defineOptions({ layout: StaffLayout })
 const props = defineProps({ appointment: { type: Object, required: true }, status: { type: String, default: '' } })
 const cancelOpen = ref(false)
 const cancelForm = useForm({ note: '' })
+const transitionProcessing = ref(false)
+const confirmAction = useStaffConfirmation()
 const statusLabels = { confirmed: 'Confirmada', completed: 'Completada', cancelled: 'Cancelada', no_show: 'No asistió' }
 const historyLabels = { created: 'Cita creada', rescheduled: 'Cita reprogramada', cancelled: 'Cita cancelada', completed: 'Cita completada', no_show: 'Paciente no asistió' }
+const transitions = {
+  complete: { title: 'Completar cita', confirmLabel: 'Marcar completada', variant: 'positive', icon: CalendarCheck },
+  'no-show': { title: 'Registrar inasistencia', confirmLabel: 'Marcar no asistió', icon: UserX },
+}
 
 function cancelAppointment() {
   cancelForm.patch(`/staff/appointments/${props.appointment.uuid}/cancel`, { preserveScroll: true, onSuccess: () => { cancelOpen.value = false } })
 }
-function transition(action, message) {
-  if (window.confirm(message)) router.patch(`/staff/appointments/${props.appointment.uuid}/${action}`, {}, { preserveScroll: true })
+async function transition(action) {
+  if (transitionProcessing.value || !await confirmAction({
+    ...transitions[action],
+    message: 'La cita se cerrará y el cambio quedará registrado en su historial.',
+  })) return
+
+  router.patch(`/staff/appointments/${props.appointment.uuid}/${action}`, {}, {
+    preserveScroll: true,
+    onStart: () => { transitionProcessing.value = true },
+    onFinish: () => { transitionProcessing.value = false },
+  })
 }
 </script>
 
@@ -76,15 +93,32 @@ function transition(action, message) {
         <StaffDetailCard title="Acciones administrativas" :icon="CalendarCheck">
           <p>{{ appointment.canManage ? 'Actualiza el resultado de la visita.' : 'Esta cita ya fue cerrada.' }}</p>
           <div v-if="appointment.canManage" class="staff-detail-actions">
-            <button v-if="appointment.canClose" type="button" class="staff-secondary-action staff-detail-action--positive" @click="transition('complete', '¿Confirmas que esta cita fue completada?')"><CalendarCheck :size="17" /> Marcar completada</button>
-            <button v-if="appointment.canClose" type="button" class="staff-secondary-action" @click="transition('no-show', '¿Confirmas que el paciente no asistió?')"><UserX :size="17" /> Marcar no asistió</button>
-            <button type="button" class="staff-secondary-action staff-detail-action--danger" @click="cancelOpen = true"><Ban :size="17" /> Cancelar cita</button>
+            <button v-if="appointment.canClose" type="button" class="staff-secondary-action staff-detail-action--positive" :disabled="transitionProcessing" @click="transition('complete')"><CalendarCheck :size="17" /> Marcar completada</button>
+            <button v-if="appointment.canClose" type="button" class="staff-secondary-action" :disabled="transitionProcessing" @click="transition('no-show')"><UserX :size="17" /> Marcar no asistió</button>
+            <button type="button" class="staff-secondary-action staff-detail-action--danger" :disabled="transitionProcessing" @click="cancelOpen = true"><Ban :size="17" /> Cancelar cita</button>
           </div>
           <span v-else class="staff-closed-notice"><CircleCheck :size="17" /> Estado final: {{ statusLabels[appointment.status] }}</span>
         </StaffDetailCard>
       </aside>
     </div>
 
-    <div v-if="cancelOpen" class="staff-modal" role="dialog" aria-modal="true" aria-labelledby="cancel-title" @click.self="cancelOpen = false"><form class="staff-modal__card" @submit.prevent="cancelAppointment"><span><Ban :size="23" /></span><h2 id="cancel-title">Cancelar cita</h2><p>Esta acción cerrará la cita. El motivo quedará registrado en su historial.</p><label class="staff-field"><span>Motivo de cancelación</span><textarea v-model.trim="cancelForm.note" rows="4" maxlength="500" required></textarea><small v-if="cancelForm.errors.note">{{ cancelForm.errors.note }}</small></label><div><button type="button" @click="cancelOpen = false">Volver</button><button type="submit" class="danger" :disabled="cancelForm.processing">{{ cancelForm.processing ? 'Cancelando…' : 'Confirmar cancelación' }}</button></div></form></div>
+    <StaffConfirmationDialog
+      v-model:open="cancelOpen"
+      title="Cancelar cita"
+      message="La cita se cerrará y el motivo quedará registrado en su historial."
+      cancel-label="Volver"
+      :confirm-label="cancelForm.processing ? 'Cancelando…' : 'Confirmar cancelación'"
+      variant="danger"
+      :icon="Ban"
+      :processing="cancelForm.processing"
+      @confirm="cancelAppointment"
+    >
+      <label class="staff-field">
+        <span>Motivo de cancelación</span>
+        <textarea v-model.trim="cancelForm.note" rows="4" maxlength="500" required :disabled="cancelForm.processing"></textarea>
+        <small v-if="cancelForm.errors.note" role="alert">{{ cancelForm.errors.note }}</small>
+        <small v-if="cancelForm.errors.appointment" role="alert">{{ cancelForm.errors.appointment }}</small>
+      </label>
+    </StaffConfirmationDialog>
   </section>
 </template>

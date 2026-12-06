@@ -3,6 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/vue3'
 import { ArrowLeft, CalendarDays, CirclePause, CirclePlay, FlaskConical, Pencil, Phone, ShieldCheck, UserRound } from '@lucide/vue'
 import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
 import StaffDetailSummary from '../../../Components/staff/StaffDetailSummary.vue'
+import { useStaffConfirmation } from '../../../Composables/useStaffConfirmation'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import { formatResultDate, medicalResultStatuses } from '../../../Utils/medicalResults'
 import '../../../../css/staff-appointments.css'
@@ -22,16 +23,21 @@ const props = defineProps({
 
 const base = '/staff/clients'
 const form = useForm({ is_active: props.patient.isActive })
+const confirmAction = useStaffConfirmation()
 const genders = { male: 'Masculino', female: 'Femenino', other: 'Otro' }
 const appointmentStatuses = { confirmed: 'Confirmada', completed: 'Completada', cancelled: 'Cancelada', no_show: 'No asistió' }
 
-function changeStatus() {
+async function changeStatus() {
   const activating = !props.patient.isActive
-  const message = activating
-    ? '¿Reactivar la cuenta de ' + props.patient.name + '?'
-    : '¿Suspender la cuenta de ' + props.patient.name + '? El cliente perderá el acceso a su portal mientras la cuenta esté suspendida.'
-
-  if (form.processing || !window.confirm(message)) return
+  if (form.processing || !await confirmAction({
+    title: activating ? 'Reactivar cuenta' : 'Suspender cuenta',
+    message: activating
+      ? `La cuenta de ${props.patient.name} volverá a estar activa.`
+      : `${props.patient.name} perderá el acceso a su portal mientras la cuenta esté suspendida.`,
+    confirmLabel: activating ? 'Reactivar' : 'Suspender',
+    variant: activating ? 'positive' : 'danger',
+    icon: activating ? CirclePlay : CirclePause,
+  })) return
 
   form.is_active = activating
   form.patch(base + '/' + props.patient.uuid + '/status', { preserveScroll: true })

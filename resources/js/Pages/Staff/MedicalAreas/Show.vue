@@ -3,6 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/vue3'
 import { ArrowLeft, CalendarDays, CirclePause, CirclePlay, Pencil, Shapes, ShieldCheck } from '@lucide/vue'
 import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
 import StaffDetailSummary from '../../../Components/staff/StaffDetailSummary.vue'
+import { useStaffConfirmation } from '../../../Composables/useStaffConfirmation'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
 import '../../../../css/staff-medical-areas.css'
@@ -18,11 +19,19 @@ const props = defineProps({
 
 const url = '/staff/medical-areas/' + props.area.id
 const form = useForm({ is_active: props.area.isActive })
+const confirmAction = useStaffConfirmation()
 
-function changeStatus() {
+async function changeStatus() {
   const active = !props.area.isActive
-  const action = active ? 'Reactivar' : 'Desactivar'
-  if (form.processing || !window.confirm('¿' + action + ' el área médica ' + props.area.name + '?')) return
+  if (form.processing || !await confirmAction({
+    title: active ? 'Reactivar área médica' : 'Desactivar área médica',
+    message: active
+      ? `«${props.area.name}» volverá a estar disponible para nuevas citas.`
+      : `«${props.area.name}» se ocultará al registrar nuevas citas.`,
+    confirmLabel: active ? 'Reactivar' : 'Desactivar',
+    variant: active ? 'positive' : 'danger',
+    icon: active ? CirclePlay : CirclePause,
+  })) return
 
   form.is_active = active
   form.patch(url + '/status', { preserveScroll: true })
