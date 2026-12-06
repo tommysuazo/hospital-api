@@ -46,7 +46,9 @@ const groups = computed(() => [
   {
     label: 'Recursos',
     items: [
-      { label: 'Áreas médicas', href: '/staff/medical-areas', icon: Shapes },
+      ...(page.props.auth?.can_view_medical_areas ? [
+        { label: 'Áreas médicas', href: '/staff/medical-areas', icon: Shapes },
+      ] : []),
       { label: 'Servicios', href: '/staff/medical-services', icon: Activity },
       { label: 'Instalaciones', href: '/staff/facilities', icon: Building2 },
       { label: 'Seguros', href: '/staff/insurance', icon: ShieldCheck },

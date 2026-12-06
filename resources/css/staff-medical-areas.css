@@ -1,0 +1,110 @@
+.staff-medical-areas {
+  width: 100%;
+  max-width: 1540px;
+  margin-inline: auto;
+}
+
+.staff-medical-areas .staff-medical-area-filters {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.staff-medical-area-filters .staff-filter-search {
+  grid-column: auto;
+}
+
+.staff-medical-areas .staff-panel__header > span {
+  font-size: .75rem;
+}
+
+.staff-medical-areas .staff-panel__header strong {
+  color: #274481;
+  font-size: .82rem;
+}
+
+.staff-medical-area-table .data-table {
+  min-width: 39rem;
+  table-layout: fixed;
+}
+
+.staff-medical-area-table th.staff-medical-area-table__doctors,
+.staff-medical-area-table th.staff-medical-area-table__status {
+  width: 7.5rem;
+}
+
+.staff-medical-area-table th.staff-medical-area-table__actions {
+  width: 6rem;
+}
+
+.staff-medical-area-table .staff-medical-area-table__actions {
+  text-align: right;
+}
+
+.staff-medical-area-table .data-table td {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.staff-medical-area-table td strong {
+  color: #36455b;
+}
+
+.staff-medical-area-form,
+.staff-medical-area-details {
+  max-width: 49rem;
+}
+
+.staff-medical-area-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.staff-medical-area-form h2 {
+  margin-bottom: .9rem;
+}
+
+.staff-medical-area-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.staff-medical-area-actions button:enabled {
+  cursor: pointer;
+}
+
+.staff-medical-area-actions button:disabled {
+  opacity: .6;
+}
+
+.staff-medical-area-actions .staff-medical-area-deactivate {
+  border-color: #ecd0d4;
+  color: #a4424e;
+  background: #fff7f8;
+}
+
+.staff-medical-area-details dl {
+  margin: .8rem 0 0;
+  font-size: .8rem;
+}
+
+.staff-medical-area-details dl > div {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-block: .65rem;
+  border-top: 1px solid #edf0f4;
+}
+
+.staff-medical-area-details dd {
+  margin: 0;
+  color: #43536c;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 572px) {
+  .staff-medical-areas .staff-medical-area-filters {
+    grid-template-columns: 1fr;
+  }
+}

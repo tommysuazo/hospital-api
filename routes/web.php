@@ -11,6 +11,7 @@ use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Staff\AppointmentController as StaffAppointmentController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\DoctorController as StaffDoctorController;
+use App\Http\Controllers\Staff\MedicalAreaController as StaffMedicalAreaController;
 use App\Http\Controllers\Staff\MedicalResultController as StaffMedicalResultController;
 use App\Http\Controllers\Staff\ModuleController as StaffModuleController;
 use App\Http\Controllers\Staff\PatientController as StaffPatientController;
@@ -141,8 +142,15 @@ Route::prefix('staff')->name('staff.')->middleware('auth:staff')->group(function
     });
     Route::get('/schedules', [StaffModuleController::class, 'show'])
         ->defaults('module', 'schedules')->name('schedules.index');
-    Route::get('/medical-areas', [StaffModuleController::class, 'show'])
-        ->defaults('module', 'medical-areas')->name('medical-areas.index');
+    Route::prefix('medical-areas')->name('medical-areas.')->group(function () {
+        Route::get('/', [StaffMedicalAreaController::class, 'index'])->name('index');
+        Route::get('/create', [StaffMedicalAreaController::class, 'create'])->name('create');
+        Route::post('/', [StaffMedicalAreaController::class, 'store'])->name('store');
+        Route::get('/{medicalArea}', [StaffMedicalAreaController::class, 'show'])->whereNumber('medicalArea')->name('show');
+        Route::get('/{medicalArea}/edit', [StaffMedicalAreaController::class, 'edit'])->whereNumber('medicalArea')->name('edit');
+        Route::put('/{medicalArea}', [StaffMedicalAreaController::class, 'update'])->whereNumber('medicalArea')->name('update');
+        Route::patch('/{medicalArea}/status', [StaffMedicalAreaController::class, 'updateStatus'])->whereNumber('medicalArea')->name('status.update');
+    });
     Route::get('/medical-services', [StaffModuleController::class, 'show'])
         ->defaults('module', 'medical-services')->name('medical-services.index');
     Route::get('/facilities', [StaffModuleController::class, 'show'])
