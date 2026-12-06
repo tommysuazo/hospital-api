@@ -61,7 +61,7 @@
 }
 
 .staff-patient-table td small,
-.staff-patient-data small,
+.staff-patient-email small,
 .staff-patient-activity small {
   display: block;
   margin-top: .15rem;
@@ -76,13 +76,9 @@
   gap: .5rem;
 }
 
-.staff-patient-form,
-.staff-patient-activity {
+.staff-patient-form {
   display: grid;
   gap: 1rem;
-}
-
-.staff-patient-form {
   max-width: 56rem;
 }
 
@@ -98,27 +94,12 @@
   opacity: .6;
 }
 
-.staff-patient-actions .staff-patient-suspend {
-  border-color: #ecd0d4;
-  color: #a4424e;
-  background: #fff7f8;
-}
-
-.staff-patient-profile {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 1rem;
-}
-
-.staff-patient-data,
 .staff-patient-activity ul {
   margin: .8rem 0 0;
   padding: 0;
   list-style: none;
 }
 
-.staff-patient-data > div,
 .staff-patient-activity li {
   display: flex;
   justify-content: space-between;
@@ -128,13 +109,6 @@
   border-top: 1px solid #edf0f4;
 }
 
-.staff-patient-data dd {
-  margin: 0;
-  color: #43536c;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
 .staff-patient-activity a {
   color: #274481;
   font-weight: 700;
@@ -142,8 +116,7 @@
 }
 
 @media (max-width: 770px) {
-  .staff-patients .staff-patient-filters,
-  .staff-patient-profile {
+  .staff-patients .staff-patient-filters {
     grid-template-columns: 1fr;
   }
 }

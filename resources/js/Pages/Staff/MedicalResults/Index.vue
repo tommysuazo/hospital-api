@@ -9,6 +9,6 @@ const props = defineProps({ results: Object, filters: Object, viewableResults: A
 </script>
 
 <template>
-  <Head title="Resultados médicos" />
+  <Head title="Listado de resultados médicos" />
   <ResultList v-bind="props" staff />
 </template>

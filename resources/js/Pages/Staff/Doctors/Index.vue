@@ -73,10 +73,10 @@ function clearFilters() {
 </script>
 
 <template>
-  <Head title="Médicos" />
+  <Head title="Listado de doctores" />
   <section class="staff-doctors">
-    <header class="staff-page-heading staff-page-heading--actions">
-      <h1>Médicos</h1>
+    <header class="staff-page-heading staff-page-heading--list">
+      <h1>Listado de doctores</h1>
       <Link v-if="canCreate" :href="base + '/create'" class="staff-primary-action">
         <UserRoundPlus :size="17" aria-hidden="true" /> Nuevo doctor
       </Link>

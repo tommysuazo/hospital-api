@@ -57,10 +57,10 @@ function goToPage(page) {
 </script>
 
 <template>
-  <Head title="Áreas médicas" />
+  <Head title="Listado de áreas médicas" />
   <section class="staff-medical-areas">
-    <header class="staff-page-heading staff-page-heading--actions">
-      <h1>Áreas médicas</h1>
+    <header class="staff-page-heading staff-page-heading--list">
+      <h1>Listado de áreas médicas</h1>
       <Link v-if="canCreate" :href="base + '/create'" class="staff-primary-action"><Plus :size="17" aria-hidden="true" /> Nueva área médica</Link>
     </header>
 

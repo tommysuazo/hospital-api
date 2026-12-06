@@ -59,9 +59,9 @@ function clearFilters() {
 </script>
 
 <template>
-  <Head title="Clientes" />
+  <Head title="Listado de clientes" />
   <section class="staff-patients">
-    <header class="staff-page-heading"><h1>Clientes</h1></header>
+    <header class="staff-page-heading staff-page-heading--list"><h1>Listado de clientes</h1></header>
     <p v-if="status" class="staff-feedback staff-feedback--success" role="status">{{ status }}</p>
 
     <form class="staff-appointment-filters staff-patient-filters" @submit.prevent="applyFilters">

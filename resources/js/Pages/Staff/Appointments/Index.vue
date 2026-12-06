@@ -83,10 +83,10 @@ function formatDate(date) {
 </script>
 
 <template>
-  <Head title="Gestión de citas" />
+  <Head title="Listado de citas" />
   <section class="staff-appointments">
-    <header class="staff-page-heading staff-page-heading--actions">
-      <h1>Gestión de citas</h1>
+    <header class="staff-page-heading staff-page-heading--list">
+      <h1>Listado de citas</h1>
       <Link href="/staff/appointments/create" class="staff-primary-action"><CalendarPlus :size="18" /> Nueva cita</Link>
     </header>
 

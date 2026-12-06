@@ -1,5 +1,5 @@
 <script setup>
-import { Download, ExternalLink, FileText, Image as ImageIcon } from '@lucide/vue'
+import { ClipboardList, Download, ExternalLink, FileText, Image as ImageIcon, Paperclip } from '@lucide/vue'
 import { formatResultDate } from '../../Utils/medicalResults'
 import '../../../css/medical-results.css'
 
@@ -16,10 +16,13 @@ function formatSize(bytes) {
 </script>
 
 <template>
-  <div class="medical-results__detail">
-    <article class="medical-results__card">
-      <h2>Información del resultado</h2>
-      <dl class="medical-results__metadata">
+  <div :class="staff ? 'staff-detail-main' : 'medical-results__detail'">
+    <article :class="staff ? 'staff-panel staff-info-card' : 'medical-results__card'">
+      <header>
+        <ClipboardList v-if="staff" :size="19" aria-hidden="true" />
+        <h2>Información del resultado</h2>
+      </header>
+      <dl :class="{ 'medical-results__metadata': !staff }">
         <div v-if="staff"><dt>Paciente</dt><dd>{{ result.client?.name }}</dd></div>
         <div><dt>Fecha de registro</dt><dd>{{ formatResultDate(result.registeredAt) }}</dd></div>
         <div v-if="result.publishedAt"><dt>Última publicación</dt><dd>{{ formatResultDate(result.publishedAt) }}<template v-if="staff && result.publishedBy"> · {{ result.publishedBy }}</template></dd></div>
@@ -31,8 +34,11 @@ function formatSize(bytes) {
       <p v-if="result.description" class="medical-results__description">{{ result.description }}</p>
     </article>
 
-    <article class="medical-results__card">
-      <h2>Archivos adjuntos</h2>
+    <article :class="staff ? 'staff-panel staff-info-card' : 'medical-results__card'">
+      <header>
+        <Paperclip v-if="staff" :size="19" aria-hidden="true" />
+        <h2>Archivos adjuntos</h2>
+      </header>
       <ul v-if="result.documents?.length" class="medical-results__documents">
         <li v-for="document in result.documents" :key="document.uuid">
           <span class="medical-results__icon"><ImageIcon v-if="document.mimeType?.startsWith('image/')" :size="20" /><FileText v-else :size="20" /></span>

@@ -66,10 +66,10 @@ function goToPage(page) {
 </script>
 
 <template>
-  <Head title="Servicios médicos" />
+  <Head title="Listado de servicios médicos" />
   <section class="staff-medical-services">
-    <header class="staff-page-heading staff-page-heading--actions">
-      <h1>Servicios médicos</h1>
+    <header class="staff-page-heading staff-page-heading--list">
+      <h1>Listado de servicios médicos</h1>
       <Link v-if="canCreate" :href="base + '/create'" class="staff-primary-action">
         <Plus :size="17" aria-hidden="true" /> Nuevo servicio
       </Link>

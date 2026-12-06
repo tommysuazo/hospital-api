@@ -1,7 +1,7 @@
 <script setup>
 import { reactive } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
-import { ChevronRight, Eye, FlaskConical, Plus, RotateCcw, Search } from '@lucide/vue'
+import { ChevronRight, Eye, FilePlusCorner, FlaskConical, RotateCcw, Search } from '@lucide/vue'
 import DataTable from '../DataTable.vue'
 import DatePicker from '../DatePicker.vue'
 import SelectDropdown from '../SelectDropdown.vue'
@@ -57,14 +57,14 @@ function clearFilters() {
 </script>
 
 <template>
-  <section class="medical-results" :class="{ 'medical-results--staff-list': staff }">
-    <header :class="staff ? 'staff-page-heading staff-page-heading--actions' : 'medical-results__heading'">
+  <section class="medical-results" :class="{ 'medical-results--staff': staff }">
+    <header :class="staff ? 'staff-page-heading staff-page-heading--list' : 'medical-results__heading'">
       <div>
         <nav v-if="!staff" aria-label="Migas de pan"><Link href="/portal">Mi portal</Link><ChevronRight :size="14" /><span>Resultados médicos</span></nav>
-        <h1>Resultados médicos</h1>
+        <h1>{{ staff ? 'Listado de resultados médicos' : 'Resultados médicos' }}</h1>
         <p v-if="!staff">Consulta los informes que el centro ha publicado para ti.</p>
       </div>
-      <Link v-if="canCreate" :href="`${base}/create`" class="staff-primary-action"><Plus :size="17" aria-hidden="true" /> Nuevo resultado</Link>
+      <Link v-if="staff && canCreate" :href="`${base}/create`" class="staff-primary-action"><FilePlusCorner :size="17" aria-hidden="true" /> Nuevo resultado</Link>
     </header>
 
     <p v-if="status" class="medical-results__notice" role="status">{{ status }}</p>

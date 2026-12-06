@@ -5,6 +5,8 @@ import {
   ArrowLeft, Ban, CalendarCheck, CalendarDays, CircleAlert, CircleCheck, Clock3, FileText,
   Mail, MapPin, Pencil, Phone, Stethoscope, UserRound, UserX,
 } from '@lucide/vue'
+import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
+import StaffDetailSummary from '../../../Components/staff/StaffDetailSummary.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
 
@@ -37,22 +39,49 @@ function transition(action, message) {
     <div v-if="status" class="staff-feedback staff-feedback--success"><CircleCheck :size="19" /><span>{{ status }}</span></div>
     <div v-if="$page.props.errors?.appointment" class="staff-feedback staff-feedback--error"><CircleAlert :size="19" /><span>{{ $page.props.errors.appointment }}</span></div>
 
-    <div class="staff-appointment-detail">
-      <div class="staff-appointment-detail__main">
-        <article class="staff-panel staff-appointment-hero"><div><span class="staff-appointment-hero__icon"><CalendarDays :size="25" /></span><div><small>Fecha programada</small><h2>{{ appointment.dateLabel }}</h2><p>Turno #{{ appointment.turnNumber }} · {{ appointment.medicalArea.name }}</p></div></div><span class="staff-status" :class="`staff-status--${appointment.status}`">{{ statusLabels[appointment.status] }}</span></article>
+    <div class="staff-detail-layout staff-detail-layout--with-sidebar">
+      <div class="staff-detail-main">
+        <StaffDetailSummary label="Fecha programada" :title="appointment.dateLabel" :subtitle="`Turno #${appointment.turnNumber} · ${appointment.medicalArea.name}`">
+          <template #icon><CalendarDays :size="25" aria-hidden="true" /></template>
+          <template #status><span class="staff-status" :class="`staff-status--${appointment.status}`">{{ statusLabels[appointment.status] }}</span></template>
+        </StaffDetailSummary>
 
         <div class="staff-detail-grid">
-          <article class="staff-panel staff-info-card"><header><UserRound :size="19" /><h2>Paciente</h2></header><dl><div><dt>Nombre</dt><dd>{{ appointment.client.name }}</dd></div><div><dt>Documento</dt><dd>{{ appointment.client.document || 'No registrado' }}</dd></div><div><dt>Correo</dt><dd><Mail :size="13" /> {{ appointment.client.email }}</dd></div><div><dt>Teléfono</dt><dd><Phone :size="13" /> {{ appointment.client.phone }}</dd></div></dl></article>
-          <article class="staff-panel staff-info-card"><header><Stethoscope :size="19" /><h2>Atención médica</h2></header><dl><div><dt>Doctor</dt><dd>{{ appointment.doctor.name }}</dd></div><div><dt>Área</dt><dd>{{ appointment.medicalArea.name }}</dd></div><div><dt>Consultorio</dt><dd><MapPin :size="13" /> {{ appointment.doctor.room || 'Por asignar' }}</dd></div><div><dt>Para</dt><dd>{{ appointment.appointmentFor === 'self' ? 'Paciente' : 'Dependiente' }}</dd></div></dl></article>
+          <StaffDetailCard title="Paciente" :icon="UserRound">
+            <dl>
+              <div><dt>Nombre</dt><dd>{{ appointment.client.name }}</dd></div>
+              <div><dt>Documento</dt><dd>{{ appointment.client.document || 'No registrado' }}</dd></div>
+              <div><dt>Correo</dt><dd><Mail :size="13" aria-hidden="true" /> {{ appointment.client.email }}</dd></div>
+              <div><dt>Teléfono</dt><dd><Phone :size="13" aria-hidden="true" /> {{ appointment.client.phone }}</dd></div>
+            </dl>
+          </StaffDetailCard>
+          <StaffDetailCard title="Atención médica" :icon="Stethoscope">
+            <dl>
+              <div><dt>Doctor</dt><dd>{{ appointment.doctor.name }}</dd></div>
+              <div><dt>Área</dt><dd>{{ appointment.medicalArea.name }}</dd></div>
+              <div><dt>Consultorio</dt><dd><MapPin :size="13" aria-hidden="true" /> {{ appointment.doctor.room || 'Por asignar' }}</dd></div>
+              <div><dt>Para</dt><dd>{{ appointment.appointmentFor === 'self' ? 'Paciente' : 'Dependiente' }}</dd></div>
+            </dl>
+          </StaffDetailCard>
         </div>
 
-        <article class="staff-panel staff-reason-card"><header><FileText :size="18" /><h2>Motivo de consulta</h2></header><p>{{ appointment.reason || 'No se proporcionó un motivo para esta cita.' }}</p></article>
+        <StaffDetailCard title="Motivo de consulta" :icon="FileText">
+          <p>{{ appointment.reason || 'No se proporcionó un motivo para esta cita.' }}</p>
+        </StaffDetailCard>
 
         <article class="staff-panel staff-timeline"><header class="staff-panel__header"><div><h2>Historial de la cita</h2><p>Registro inmutable de acciones y cambios.</p></div></header><ol><li v-for="history in appointment.histories" :key="`${history.createdAt}-${history.event}`"><span><Clock3 :size="15" /></span><div><strong>{{ historyLabels[history.event] || history.event }}</strong><p v-if="history.note">{{ history.note }}</p><small>{{ history.actor }} · {{ history.createdAtLabel }}</small></div></li></ol></article>
       </div>
 
-      <aside class="staff-appointment-actions">
-        <article class="staff-panel"><header><h2>Acciones administrativas</h2><p v-if="appointment.canManage">Actualiza el resultado de la visita.</p><p v-else>Esta cita ya fue cerrada.</p></header><div v-if="appointment.canManage"><button v-if="appointment.canClose" type="button" class="complete" @click="transition('complete', '¿Confirmas que esta cita fue completada?')"><CalendarCheck :size="17" /> Marcar completada</button><button v-if="appointment.canClose" type="button" @click="transition('no-show', '¿Confirmas que el paciente no asistió?')"><UserX :size="17" /> Marcar no asistió</button><button type="button" class="cancel" @click="cancelOpen = true"><Ban :size="17" /> Cancelar cita</button></div><span v-else class="staff-closed-notice"><CircleCheck :size="17" /> Estado final: {{ statusLabels[appointment.status] }}</span></article>
+      <aside class="staff-detail-sidebar staff-detail-sidebar--first-mobile">
+        <StaffDetailCard title="Acciones administrativas" :icon="CalendarCheck">
+          <p>{{ appointment.canManage ? 'Actualiza el resultado de la visita.' : 'Esta cita ya fue cerrada.' }}</p>
+          <div v-if="appointment.canManage" class="staff-detail-actions">
+            <button v-if="appointment.canClose" type="button" class="staff-secondary-action staff-detail-action--positive" @click="transition('complete', '¿Confirmas que esta cita fue completada?')"><CalendarCheck :size="17" /> Marcar completada</button>
+            <button v-if="appointment.canClose" type="button" class="staff-secondary-action" @click="transition('no-show', '¿Confirmas que el paciente no asistió?')"><UserX :size="17" /> Marcar no asistió</button>
+            <button type="button" class="staff-secondary-action staff-detail-action--danger" @click="cancelOpen = true"><Ban :size="17" /> Cancelar cita</button>
+          </div>
+          <span v-else class="staff-closed-notice"><CircleCheck :size="17" /> Estado final: {{ statusLabels[appointment.status] }}</span>
+        </StaffDetailCard>
       </aside>
     </div>
 

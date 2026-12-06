@@ -48,14 +48,10 @@
   color: #36455b;
 }
 
-.staff-medical-area-form,
-.staff-medical-area-details {
-  max-width: 49rem;
-}
-
 .staff-medical-area-form {
   display: grid;
   gap: 1rem;
+  max-width: 49rem;
 }
 
 .staff-medical-area-form h2 {
@@ -74,33 +70,6 @@
 
 .staff-medical-area-actions button:disabled {
   opacity: .6;
-}
-
-.staff-medical-area-actions .staff-medical-area-deactivate {
-  border-color: #ecd0d4;
-  color: #a4424e;
-  background: #fff7f8;
-}
-
-.staff-medical-area-details dl {
-  margin: .8rem 0 0;
-  font-size: .8rem;
-}
-
-.staff-medical-area-details dl > div {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: .75rem;
-  padding-block: .65rem;
-  border-top: 1px solid #edf0f4;
-}
-
-.staff-medical-area-details dd {
-  margin: 0;
-  color: #43536c;
-  text-align: right;
-  overflow-wrap: anywhere;
 }
 
 @media (max-width: 572px) {
