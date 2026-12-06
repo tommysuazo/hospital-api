@@ -49,7 +49,9 @@ const groups = computed(() => [
       ...(page.props.auth?.can_view_medical_areas ? [
         { label: 'Áreas médicas', href: '/staff/medical-areas', icon: Shapes },
       ] : []),
-      { label: 'Servicios', href: '/staff/medical-services', icon: Activity },
+      ...(page.props.auth?.can_view_medical_services ? [
+        { label: 'Servicios médicos', href: '/staff/medical-services', icon: Activity },
+      ] : []),
       { label: 'Instalaciones', href: '/staff/facilities', icon: Building2 },
       { label: 'Seguros', href: '/staff/insurance', icon: ShieldCheck },
       { label: 'Documentos', href: '/staff/documents', icon: FileText },

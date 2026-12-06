@@ -6,6 +6,7 @@ use App\Models\Client;
 use App\Models\Doctor;
 use App\Models\MedicalArea;
 use App\Models\MedicalResult;
+use App\Models\MedicalService;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -60,6 +61,7 @@ class HandleInertiaRequests extends Middleware
                     $sharedAccount['can_view_doctors'] = Gate::forUser($account)->allows('viewAny', Doctor::class);
                     $sharedAccount['can_view_patients'] = Gate::forUser($account)->allows('viewAny', Client::class);
                     $sharedAccount['can_view_medical_areas'] = Gate::forUser($account)->allows('viewAny', MedicalArea::class);
+                    $sharedAccount['can_view_medical_services'] = Gate::forUser($account)->allows('viewAny', MedicalService::class);
                 }
 
                 return $sharedAccount;

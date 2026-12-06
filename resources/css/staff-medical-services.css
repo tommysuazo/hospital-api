@@ -1,0 +1,55 @@
+.staff-medical-services {
+  width: 100%;
+  max-width: 1540px;
+  margin-inline: auto;
+}
+
+.staff-medical-services h1 { overflow-wrap: anywhere; }
+
+.staff-medical-services .staff-medical-services__filters {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+}
+
+.staff-medical-services__filters .staff-filter-search { grid-column: auto; }
+.staff-medical-services .staff-panel__header > span { font-size: .8rem; }
+.staff-medical-services .staff-panel__header strong { color: #274481; }
+.staff-medical-services__table .data-table { min-width: 36rem; }
+.staff-medical-services__table .data-table td { white-space: normal; overflow-wrap: anywhere; }
+.staff-medical-services__table .staff-medical-services__actions-column { width: 6rem; text-align: right; }
+
+.staff-medical-services__content {
+  display: grid;
+  gap: 1rem;
+  max-width: 49rem;
+}
+
+.staff-medical-services__content h2 { margin-bottom: .9rem; }
+.staff-medical-services__content dl { margin: 0; font-size: .8rem; }
+.staff-medical-services__content dl > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(0, 3fr);
+  gap: .75rem;
+  padding-block: .65rem;
+  border-top: 1px solid #edf0f4;
+}
+
+.staff-medical-services__content dd {
+  margin: 0;
+  color: #43536c;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.staff-medical-services__notice { margin-bottom: 0; color: #596a83; font-size: .8rem; }
+.staff-medical-services__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.staff-medical-services__actions button:enabled { cursor: pointer; }
+.staff-medical-services__actions button:disabled { opacity: .6; }
+.staff-medical-services__actions .staff-medical-services__deactivate {
+  border-color: #ecd0d4;
+  color: #a4424e;
+  background: #fff7f8;
+}
+
+@media (max-width: 650px) {
+  .staff-medical-services .staff-medical-services__filters { grid-template-columns: 1fr; }
+}

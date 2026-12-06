@@ -7,6 +7,16 @@ use Illuminate\Database\Eloquent\Collection;
 
 class MedicalServiceCategoryRepository
 {
+    /** @return Collection<int, MedicalServiceCategory> */
+    public function getStaffOptions(): Collection
+    {
+        return MedicalServiceCategory::query()
+            ->with('translations')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+    }
+
     /**
      * @return Collection<int, MedicalServiceCategory>
      */

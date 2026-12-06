@@ -11,7 +11,7 @@ defineOptions({ layout: StaffLayout })
 const props = defineProps({ module: { type: Object, required: true } })
 const icons = {
   appointments: CalendarDays, doctors: Stethoscope,
-  schedules: CalendarClock, 'medical-services': Activity, facilities: Building2,
+  schedules: CalendarClock, facilities: Building2,
   insurance: ShieldCheck, documents: FileText, users: UserCog, roles: KeyRound, audit: ScrollText, settings: Settings,
 }
 const icon = computed(() => icons[props.module.key] || Activity)
