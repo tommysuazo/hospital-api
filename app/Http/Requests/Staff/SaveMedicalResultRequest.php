@@ -31,7 +31,8 @@ class SaveMedicalResultRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'client_uuid.required' => 'Selecciona un paciente.',
+            'client_uuid.required' => 'Selecciona un cliente.',
+            'client_uuid.uuid' => 'El cliente seleccionado no es válido.',
             'title.required' => 'Escribe el nombre del estudio.',
             'english_title.required' => 'Escribe el nombre del estudio en inglés para confirmar la revisión.',
             'files.max' => 'Puedes adjuntar hasta cinco archivos por carga.',

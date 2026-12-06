@@ -79,7 +79,7 @@ class MedicalResultService
                     $client = $this->clients->findActiveByUuid($data['client_uuid']);
 
                     if (! $client) {
-                        throw new KnownException('Selecciona un paciente activo.');
+                        throw new KnownException('Selecciona un cliente activo.');
                     }
 
                     $clientId = $client->id;
@@ -90,7 +90,7 @@ class MedicalResultService
                     $appointmentId = $this->results->findAppointment($clientId, $appointmentUuid)?->id;
 
                     if ($appointmentId === null) {
-                        throw new KnownException('La cita seleccionada debe pertenecer al paciente del resultado.');
+                        throw new KnownException('La cita seleccionada debe pertenecer al cliente del resultado.');
                     }
                 }
 

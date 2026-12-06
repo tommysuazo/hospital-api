@@ -102,7 +102,7 @@ class AppointmentService
             $client = $this->clientRepository->findActiveByUuid($data['client_uuid']);
 
             if (! $client) {
-                throw new KnownException('El paciente seleccionado no está activo o no existe.');
+                throw new KnownException('El cliente seleccionado no está activo o no existe.');
             }
 
             [$doctor, $medicalArea, $appointmentDate] = $this->resolveSelection($client, $data);
@@ -261,7 +261,7 @@ class AppointmentService
             $appointmentDate->toDateString(),
             $excludeAppointmentId,
         )) {
-            throw new KnownException('El paciente ya tiene una cita confirmada con este doctor para esa fecha.');
+            throw new KnownException('Ya existe una cita confirmada con este doctor para esa fecha.');
         }
     }
 

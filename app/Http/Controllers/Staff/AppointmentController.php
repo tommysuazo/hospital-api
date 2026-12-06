@@ -201,7 +201,7 @@ class AppointmentController extends Controller
     private function appointmentForOptions(): array
     {
         return [
-            ['value' => AppointmentForEnum::Self->value, 'label' => 'Paciente'],
+            ['value' => AppointmentForEnum::Self->value, 'label' => 'Cliente'],
             ['value' => AppointmentForEnum::Dependent->value, 'label' => 'Dependiente'],
         ];
     }

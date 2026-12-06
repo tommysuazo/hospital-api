@@ -102,16 +102,16 @@ function submit() {
 
     <form class="medical-results__editor" @submit.prevent="submit">
       <section class="medical-results__card">
-        <h2>Paciente y estudio</h2>
+        <h2>Cliente y estudio</h2>
         <div class="medical-results__form-grid">
-          <div v-if="editing" class="medical-results__field"><span>Paciente</span><strong>{{ result.client?.name }}</strong></div>
+          <div v-if="editing" class="medical-results__field"><span>Cliente</span><strong>{{ result.client?.name }}</strong></div>
           <SelectDropdown
             v-else
             v-model="form.client_uuid"
             class="medical-results__field"
-            trigger-id="medical-result-patient"
-            label="Paciente"
-            placeholder="Selecciona un paciente"
+            trigger-id="medical-result-client"
+            label="Cliente"
+            placeholder="Selecciona un cliente"
             :options="clients"
             :error="form.errors.client_uuid"
             required
@@ -138,7 +138,7 @@ function submit() {
           </label>
           <div class="medical-results__field--wide medical-results__translation">
             <label class="medical-results__translation-toggle"><input v-model="form.review_english" type="checkbox" /> Revisar traducción al inglés</label>
-            <p v-if="result?.englishTranslation?.requiresReview" class="medical-results__muted">La traducción está pendiente de revisión. Mientras tanto, el paciente verá el texto en español.</p>
+            <p v-if="result?.englishTranslation?.requiresReview" class="medical-results__muted">La traducción está pendiente de revisión. Mientras tanto, el cliente verá el texto en español.</p>
             <small v-if="form.errors.review_english" class="medical-results__error">{{ form.errors.review_english }}</small>
             <div v-if="form.review_english" class="medical-results__form-grid">
               <p class="medical-results__field--wide medical-results__muted">Al guardar, confirmas que estos textos corresponden al informe actualizado.</p>

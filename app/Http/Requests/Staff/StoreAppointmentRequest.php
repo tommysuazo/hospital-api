@@ -40,8 +40,8 @@ class StoreAppointmentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'client_uuid.required' => 'Selecciona un paciente.',
-            'client_uuid.uuid' => 'El paciente seleccionado no es válido.',
+            'client_uuid.required' => 'Selecciona un cliente.',
+            'client_uuid.uuid' => 'El cliente seleccionado no es válido.',
             'doctor_uuid.required' => 'Selecciona un doctor.',
             'doctor_uuid.uuid' => 'El doctor seleccionado no es válido.',
             'medical_area_slug.required' => 'Selecciona un área médica.',

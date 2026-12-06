@@ -100,7 +100,7 @@ function submit() {
     <form class="staff-appointment-form" @submit.prevent="submit">
       <div class="staff-appointment-form__fields">
         <section v-if="!editing" class="staff-form-section">
-          <header><span>1</span><div><h2>Paciente</h2><p>Selecciona la persona para quien registrarás la cita.</p></div></header>
+          <header><span>1</span><div><h2>Cliente</h2><p>Selecciona el cliente que solicita la cita.</p></div></header>
           <PatientAutocomplete
             v-model="form.client_uuid"
             class="staff-field"

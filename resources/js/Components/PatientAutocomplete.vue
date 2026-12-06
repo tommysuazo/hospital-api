@@ -115,7 +115,7 @@ watch(activePatient, () => {
 
 <template>
   <div class="select-field">
-    <label :for="inputId">Paciente activo</label>
+    <label :for="inputId">Cliente activo</label>
     <div class="select-dropdown">
       <input
         :id="inputId"
@@ -139,7 +139,7 @@ watch(activePatient, () => {
 
       <Transition name="form-popover">
         <div v-if="showList" class="form-popover select-dropdown__panel">
-          <ul :id="inputId + '-options'" ref="list" class="select-dropdown__options" role="listbox" aria-label="Pacientes activos">
+          <ul :id="inputId + '-options'" ref="list" class="select-dropdown__options" role="listbox" aria-label="Clientes activos">
             <li
               v-for="(patient, index) in suggestions"
               :id="optionId(patient)"
@@ -155,7 +155,7 @@ watch(activePatient, () => {
               <small v-if="patientDetails(patient)">{{ patientDetails(patient) }}</small>
             </li>
           </ul>
-          <p v-if="!suggestions.length" class="select-dropdown__empty" role="status">No se encontraron pacientes.</p>
+          <p v-if="!suggestions.length" class="select-dropdown__empty" role="status">No se encontraron clientes.</p>
         </div>
       </Transition>
     </div>
