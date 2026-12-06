@@ -26,6 +26,9 @@ function transition(action, message) {
 <template>
   <Head :title="`Cita · ${appointment.client.name}`" />
   <section class="staff-appointments">
+    <Link href="/staff/appointments" class="staff-secondary-action staff-secondary-action--back">
+      <ArrowLeft :size="16" aria-hidden="true" /> Volver a citas
+    </Link>
     <header class="staff-page-heading staff-page-heading--actions">
       <h1>Detalle de la cita</h1>
       <Link v-if="appointment.canManage" :href="`/staff/appointments/${appointment.uuid}/edit`" class="staff-secondary-action"><Pencil :size="17" /> Reprogramar</Link>
@@ -50,7 +53,6 @@ function transition(action, message) {
 
       <aside class="staff-appointment-actions">
         <article class="staff-panel"><header><h2>Acciones administrativas</h2><p v-if="appointment.canManage">Actualiza el resultado de la visita.</p><p v-else>Esta cita ya fue cerrada.</p></header><div v-if="appointment.canManage"><button v-if="appointment.canClose" type="button" class="complete" @click="transition('complete', '¿Confirmas que esta cita fue completada?')"><CalendarCheck :size="17" /> Marcar completada</button><button v-if="appointment.canClose" type="button" @click="transition('no-show', '¿Confirmas que el paciente no asistió?')"><UserX :size="17" /> Marcar no asistió</button><button type="button" class="cancel" @click="cancelOpen = true"><Ban :size="17" /> Cancelar cita</button></div><span v-else class="staff-closed-notice"><CircleCheck :size="17" /> Estado final: {{ statusLabels[appointment.status] }}</span></article>
-        <Link href="/staff/appointments" class="staff-secondary-action staff-secondary-action--back"><ArrowLeft :size="16" aria-hidden="true" /> Volver a citas</Link>
       </aside>
     </div>
 
