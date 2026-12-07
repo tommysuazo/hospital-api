@@ -1,8 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
-import { ArrowLeft, EyeOff, FlaskConical, Pencil, Send, ShieldCheck, Trash2 } from '@lucide/vue'
+import { EyeOff, FlaskConical, Pencil, Send, ShieldCheck, Trash2 } from '@lucide/vue'
 import ResultDetails from '../../../Components/medical-results/ResultDetails.vue'
+import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
 import StaffDetailSummary from '../../../Components/staff/StaffDetailSummary.vue'
 import { useStaffConfirmation } from '../../../Composables/useStaffConfirmation'
@@ -66,7 +67,7 @@ async function deleteDraft() {
   <section class="medical-results medical-results--staff">
     <header class="staff-page-heading staff-page-heading--actions">
       <div>
-        <Link :href="base" class="staff-secondary-action staff-secondary-action--back"><ArrowLeft :size="16" aria-hidden="true" /> Resultados médicos</Link>
+        <StaffDetailBack :fallback="page.props.auth?.can_view_medical_results ? base : '/staff'" />
         <h1>Detalle del resultado médico</h1>
       </div>
       <Link v-if="canEdit" :href="`${base}/${result.uuid}/edit`" class="staff-secondary-action"><Pencil :size="16" aria-hidden="true" /> Editar</Link>

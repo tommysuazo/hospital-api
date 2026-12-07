@@ -5,11 +5,13 @@ import StaffConfirmationDialog from '../Components/staff/StaffConfirmationDialog
 import StaffSidebar from '../Components/staff/StaffSidebar.vue'
 import StaffTopbar from '../Components/staff/StaffTopbar.vue'
 import { provideStaffConfirmation } from '../Composables/useStaffConfirmation'
+import { provideStaffNavigation } from '../Composables/useStaffNavigation'
 import '../../css/staff-portal.css'
 
 const sidebarOpen = ref(false)
 const page = usePage()
 const { confirmation, finishConfirmation } = provideStaffConfirmation()
+provideStaffNavigation()
 
 watch(() => page.url, () => finishConfirmation(false))
 </script>

@@ -2,10 +2,11 @@
 import { ref } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import {
-  ArrowLeft, Ban, CalendarCheck, CalendarDays, CircleAlert, CircleCheck, Clock3, FileText,
+  Ban, CalendarCheck, CalendarDays, CircleAlert, CircleCheck, Clock3, FileText,
   Mail, MapPin, Pencil, Phone, Stethoscope, UserRound, UserX,
 } from '@lucide/vue'
 import StaffConfirmationDialog from '../../../Components/staff/StaffConfirmationDialog.vue'
+import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
 import StaffDetailSummary from '../../../Components/staff/StaffDetailSummary.vue'
 import { useStaffConfirmation } from '../../../Composables/useStaffConfirmation'
@@ -45,9 +46,7 @@ async function transition(action) {
 <template>
   <Head :title="`Cita · ${appointment.client.name}`" />
   <section class="staff-appointments">
-    <Link href="/staff/appointments" class="staff-secondary-action staff-secondary-action--back">
-      <ArrowLeft :size="16" aria-hidden="true" /> Volver a citas
-    </Link>
+    <StaffDetailBack fallback="/staff/appointments" />
     <header class="staff-page-heading staff-page-heading--actions">
       <h1>Detalle de la cita</h1>
       <Link v-if="appointment.canManage" :href="`/staff/appointments/${appointment.uuid}/edit`" class="staff-secondary-action"><Pencil :size="17" /> Reprogramar</Link>

@@ -1,3 +1,23 @@
+.staff-detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 36px;
+  margin-bottom: .55rem;
+  padding-block: .45rem;
+  border: 0;
+  border-radius: 10px;
+  color: #274481;
+  background: transparent;
+  font-size: .85rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.staff-detail-back svg { flex: none; }
+.staff-detail-back:hover { text-decoration: underline; }
+
 .staff-detail-layout,
 .staff-detail-main {
   display: grid;

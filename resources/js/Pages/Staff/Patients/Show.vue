@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3'
-import { ArrowLeft, CalendarDays, CirclePause, CirclePlay, FlaskConical, Pencil, Phone, ShieldCheck, UserRound } from '@lucide/vue'
+import { CalendarDays, CirclePause, CirclePlay, FlaskConical, Pencil, Phone, ShieldCheck, UserRound } from '@lucide/vue'
+import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
 import StaffDetailSummary from '../../../Components/staff/StaffDetailSummary.vue'
 import { useStaffConfirmation } from '../../../Composables/useStaffConfirmation'
@@ -49,7 +50,7 @@ async function changeStatus() {
   <section class="staff-patients">
     <header class="staff-page-heading staff-page-heading--actions">
       <div>
-        <Link :href="canList ? base : '/staff'" class="staff-secondary-action staff-secondary-action--back"><ArrowLeft :size="16" aria-hidden="true" /> {{ canList ? 'Clientes' : 'Dashboard' }}</Link>
+        <StaffDetailBack :fallback="canList ? base : '/staff'" />
         <h1>Detalle del cliente</h1>
       </div>
       <Link v-if="canEdit" :href="base + '/' + patient.uuid + '/edit'" class="staff-secondary-action"><Pencil :size="16" aria-hidden="true" /> Editar</Link>

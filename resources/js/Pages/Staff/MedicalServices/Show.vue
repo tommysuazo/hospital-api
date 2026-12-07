@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3'
-import { Activity, ArrowLeft, CirclePause, CirclePlay, Languages, Pencil, ShieldCheck } from '@lucide/vue'
+import { Activity, CirclePause, CirclePlay, Languages, Pencil, ShieldCheck } from '@lucide/vue'
+import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
 import StaffDetailSummary from '../../../Components/staff/StaffDetailSummary.vue'
 import { useStaffConfirmation } from '../../../Composables/useStaffConfirmation'
@@ -44,7 +45,7 @@ async function changeStatus() {
   <section class="staff-medical-services">
     <header class="staff-page-heading staff-page-heading--actions">
       <div>
-        <Link :href="backUrl" class="staff-secondary-action staff-secondary-action--back"><ArrowLeft :size="16" aria-hidden="true" /> Volver</Link>
+        <StaffDetailBack :fallback="backUrl" />
         <h1>Detalle del servicio médico</h1>
       </div>
       <Link v-if="canEdit" :href="url + '/edit'" class="staff-secondary-action"><Pencil :size="16" aria-hidden="true" /> Editar</Link>
