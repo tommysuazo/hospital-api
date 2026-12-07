@@ -16,6 +16,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class StaffAppointmentManagementTest extends TestCase
@@ -51,6 +52,7 @@ class StaffAppointmentManagementTest extends TestCase
     public function test_staff_without_a_role_can_filter_and_view_all_appointments(): void
     {
         [$doctor, $area] = $this->createAvailableDoctor();
+        $doctor->update(['picture' => '/storage/doctor-photos/elena.webp', 'consulting_room' => '203']);
         $staff = User::factory()->create();
         $tommy = Client::factory()->create(['first_name' => 'Tommy', 'last_name' => 'Suazo']);
         $otherClient = Client::factory()->create();
@@ -68,22 +70,35 @@ class StaffAppointmentManagementTest extends TestCase
             'status' => AppointmentStatusEnum::Completed->value,
         ]);
 
-        $this->actingAs($staff, 'staff')
-            ->get(route('staff.appointments.index', [
-                'search' => 'Tommy',
-                'doctor' => $doctor->uuid,
-                'medical_area' => $area->slug,
-                'status' => AppointmentStatusEnum::Confirmed->value,
-                'date_from' => '2026-11-19',
-                'date_to' => '2026-11-19',
-            ]))
+        $index = route('staff.appointments.index', [
+            'search' => 'Tommy',
+            'doctor' => $doctor->uuid,
+            'medical_area' => $area->slug,
+            'status' => AppointmentStatusEnum::Confirmed->value,
+            'date_from' => '2026-11-19',
+            'date_to' => '2026-11-19',
+        ]);
+        $profile = route('staff.doctors.show', $doctor->uuid);
+
+        $this->actingAs($staff, 'staff')->get($index)
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Staff/Appointments/Index')
                 ->where('appointments.total', 1)
                 ->where('appointments.data.0.uuid', $appointment->uuid)
                 ->where('appointments.data.0.client.name', 'Tommy Suazo')
+                ->where('appointments.data.0.doctor.name', 'Elena Pérez')
+                ->where('appointments.data.0.doctor.photo', '/storage/doctor-photos/elena.webp')
+                ->where('appointments.data.0.doctor.room', '203')
+                ->missing('appointments.data.0.doctor.email')
+                ->missing('doctorProfileUrls.'.$doctor->uuid)
                 ->where('filters.status', AppointmentStatusEnum::Confirmed->value));
+
+        $this->get($profile)->assertForbidden();
+        $staff->givePermissionTo(Permission::findOrCreate('doctors.view', 'web'));
+        $this->get($index)->assertInertia(fn (Assert $page) => $page
+            ->where('doctorProfileUrls.'.$doctor->uuid, $profile));
+        $this->get($profile)->assertOk();
 
         $this->actingAs($staff, 'staff')
             ->get(route('staff.appointments.show', ['appointment' => $appointment->uuid]))

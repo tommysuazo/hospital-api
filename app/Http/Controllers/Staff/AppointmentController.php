@@ -13,6 +13,7 @@ use App\Http\Requests\Staff\UpdateAppointmentRequest;
 use App\Http\Resources\AppointmentDoctorResource;
 use App\Http\Resources\StaffAppointmentResource;
 use App\Models\Appointment;
+use App\Models\Doctor;
 use App\Models\User;
 use App\Services\AppointmentService;
 use Illuminate\Http\RedirectResponse;
@@ -32,6 +33,9 @@ class AppointmentController extends Controller
 
         $appointments = $this->appointmentService->getStaffAppointments($request->validated());
         $doctors = $this->appointmentService->getCreationDoctors();
+        $doctorProfileUrls = $appointments->getCollection()->pluck('doctor')->filter()->unique('id')
+            ->filter(fn (Doctor $doctor) => Gate::allows('view', $doctor))
+            ->mapWithKeys(fn (Doctor $doctor) => [$doctor->uuid => route('staff.doctors.show', $doctor->uuid)]);
 
         return Inertia::render('Staff/Appointments/Index', [
             'appointments' => [
@@ -40,6 +44,7 @@ class AppointmentController extends Controller
                 'lastPage' => $appointments->lastPage(),
                 'total' => $appointments->total(),
             ],
+            'doctorProfileUrls' => (object) $doctorProfileUrls->all(),
             'doctors' => $doctors->map(fn ($doctor): array => [
                 'uuid' => $doctor->uuid,
                 'name' => trim("{$doctor->user->first_name} {$doctor->user->last_name}"),

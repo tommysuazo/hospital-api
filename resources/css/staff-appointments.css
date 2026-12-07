@@ -40,8 +40,9 @@
 .staff-appointment-list .staff-panel__header > span strong { color: #274481; font-size: .82rem; }
 .staff-appointments-table .data-table { min-width: 52rem; table-layout: fixed; }
 .staff-appointments-table th { box-sizing: border-box; }
-.staff-appointments-table th.staff-appointments-table__date { width: 17%; }
+.staff-appointments-table th.staff-appointments-table__date { width: 7.75rem; }
 .staff-appointments-table th.staff-appointments-table__client { width: 22%; }
+.staff-appointments-table th.staff-appointments-table__doctor { width: 23%; }
 .staff-appointments-table th.staff-appointments-table__status { width: 8.25rem; }
 .staff-appointments-table th.staff-appointments-table__actions { width: 6rem; }
 .staff-appointments-table .staff-appointments-table__actions { text-align: right; }

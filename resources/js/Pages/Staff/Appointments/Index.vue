@@ -8,6 +8,7 @@ import DataTable from '../../../Components/DataTable.vue'
 import DatePicker from '../../../Components/DatePicker.vue'
 import DoctorDropdown from '../../../Components/DoctorDropdown.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
+import StaffDoctorCell from '../../../Components/staff/StaffDoctorCell.vue'
 import TablePagination from '../../../Components/TablePagination.vue'
 import { useTableSort } from '../../../Composables/useTableSort'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
@@ -18,6 +19,7 @@ defineOptions({ layout: StaffLayout })
 const props = defineProps({
   appointments: { type: Object, required: true },
   doctors: { type: Array, default: () => [] },
+  doctorProfileUrls: { type: Object, default: () => ({}) },
   medicalAreas: { type: Array, default: () => [] },
   statusOptions: { type: Array, default: () => [] },
   filters: { type: Object, default: () => ({}) },
@@ -27,7 +29,7 @@ const props = defineProps({
 const columns = [
   { key: 'date', label: 'Fecha y turno', sortable: true, class: 'staff-appointments-table__date' },
   { key: 'client', label: 'Paciente', sortable: true, class: 'staff-appointments-table__client' },
-  { key: 'doctor', label: 'Doctor', sortable: true },
+  { key: 'doctor', label: 'Doctor', sortable: true, class: 'staff-appointments-table__doctor' },
   { key: 'medicalArea', label: 'Área', sortable: true },
   { key: 'status', label: 'Estado', sortable: true, class: 'staff-appointments-table__status' },
   { key: 'actions', label: 'Acciones', class: 'staff-appointments-table__actions' },
@@ -76,9 +78,7 @@ function clearFilters() {
 }
 
 function formatDate(date) {
-  return new Intl.DateTimeFormat('es-DO', {
-    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-  }).format(new Date(`${date}T12:00:00Z`))
+  return date.split('-').reverse().join('/')
 }
 </script>
 
@@ -159,7 +159,7 @@ function formatDate(date) {
         @sort-change="changeSort"
       >
         <template #cell-date="{ row: appointment }">
-          <strong>{{ formatDate(appointment.date) }}</strong>
+          <strong><time :datetime="appointment.date">{{ formatDate(appointment.date) }}</time></strong>
           <small>Turno #{{ appointment.turnNumber }}</small>
         </template>
         <template #cell-client="{ value: client }">
@@ -169,8 +169,11 @@ function formatDate(date) {
           </div>
         </template>
         <template #cell-doctor="{ value: doctor }">
-          <strong>{{ doctor.name }}</strong>
-          <small v-if="doctor.room">Consultorio {{ doctor.room }}</small>
+          <StaffDoctorCell
+            :doctor="doctor"
+            :subtitle="doctor.room ? 'Consultorio ' + doctor.room : ''"
+            :href="doctorProfileUrls[doctor.uuid]"
+          />
         </template>
         <template #cell-medicalArea="{ value: area }">{{ area.name }}</template>
         <template #cell-status="{ value: status }">

@@ -13,6 +13,8 @@ class StaffAppointmentResource extends JsonResource
     {
         $translation = $this->medicalArea->translations->firstWhere('locale', 'es')
             ?? $this->medicalArea->translations->first();
+        $doctor = $this->doctor;
+        $doctorUser = $doctor?->user;
 
         return [
             'uuid' => $this->uuid,
@@ -33,10 +35,10 @@ class StaffAppointmentResource extends JsonResource
                 'document' => $this->client->document_number,
             ],
             'doctor' => [
-                'uuid' => $this->doctor->uuid,
-                'name' => trim("{$this->doctor->user->first_name} {$this->doctor->user->last_name}"),
-                'photo' => $this->doctor->picture,
-                'room' => $this->doctor->consulting_room,
+                'uuid' => $doctor?->uuid,
+                'name' => $doctorUser ? trim("{$doctorUser->first_name} {$doctorUser->last_name}") : 'Doctor no disponible',
+                'photo' => $doctor?->picture,
+                'room' => $doctor?->consulting_room,
             ],
             'medicalArea' => [
                 'slug' => $this->medicalArea->slug,

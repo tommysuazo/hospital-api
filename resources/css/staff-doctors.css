@@ -72,6 +72,8 @@
   flex: none;
 }
 
+.staff-doctor-avatar { flex: none; border-radius: 50%; object-fit: cover; }
+
 .staff-doctors button.staff-primary-action,
 .staff-doctors button.staff-secondary-action {
   cursor: pointer;
