@@ -1,10 +1,9 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3'
-import { FileText, Pencil, Shapes, ShieldCheck, Stethoscope, UserRound } from '@lucide/vue'
+import { FileText, Pencil, Shapes, ShieldCheck, UserRound } from '@lucide/vue'
 import DoctorStatusAction from '../../../Components/staff/DoctorStatusAction.vue'
 import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
-import StaffDetailSummary from '../../../Components/staff/StaffDetailSummary.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
 import '../../../../css/staff-doctors.css'
@@ -25,7 +24,7 @@ const languages = [{ code: 'es', name: 'Español' }, { code: 'en', name: 'Inglé
 
 <template>
   <Head :title="doctor.name || 'Perfil de doctor'" />
-  <section class="staff-doctors">
+  <section class="staff-doctors staff-doctor-detail">
     <header class="staff-page-heading staff-page-heading--actions">
       <div>
         <StaffDetailBack :fallback="canList ? base : '/staff'" />
@@ -35,57 +34,54 @@ const languages = [{ code: 'es', name: 'Español' }, { code: 'en', name: 'Inglé
     </header>
 
     <p v-if="status" class="staff-feedback staff-feedback--success" role="status">{{ status }}</p>
-    <div class="staff-detail-layout" :class="{ 'staff-detail-layout--with-sidebar': canChangeStatus }">
-      <div class="staff-detail-main">
-        <StaffDetailSummary :title="doctor.name || 'Perfil sin cuenta vinculada'">
-          <template #icon>
-            <img v-if="doctor.photo" :src="doctor.photo" alt="" width="52" height="52" />
-            <UserRound v-else :size="25" aria-hidden="true" />
-          </template>
-          <template #status>
-            <span class="staff-status" :class="doctor.isActive ? 'staff-status--completed' : 'staff-status--cancelled'">{{ doctor.isActive ? 'Activo' : 'Suspendido' }}</span>
-          </template>
-        </StaffDetailSummary>
+    <div class="staff-detail-main">
+      <div class="staff-doctor-detail__columns" :class="{ 'staff-doctor-detail__columns--with-actions': canChangeStatus }">
+        <div class="staff-detail-main">
+          <div class="staff-doctor-detail__portrait">
+            <img v-if="doctor.photo" class="staff-doctor-detail__photo" :src="doctor.photo" alt="" width="240" height="240" />
+            <div v-else class="staff-doctor-detail__photo" aria-hidden="true"><UserRound :size="48" /></div>
+            <span class="staff-status staff-doctor-detail__status" :class="doctor.isActive ? 'staff-status--completed' : 'staff-status--cancelled'">
+              {{ doctor.isActive ? 'Activo' : 'Suspendido' }}
+            </span>
+          </div>
 
-        <div class="staff-detail-grid">
-          <StaffDetailCard title="Datos del perfil" :icon="UserRound">
-            <dl>
-              <div><dt>Correo</dt><dd>{{ doctor.email || '—' }}</dd></div>
-              <div v-if="doctor.email && !doctor.hasActiveAccount"><dt>Cuenta de staff</dt><dd>Inactiva</dd></div>
-              <div><dt>Teléfono</dt><dd>{{ doctor.phone || '—' }}</dd></div>
-            </dl>
-          </StaffDetailCard>
-          <StaffDetailCard title="Atención médica" :icon="Stethoscope">
-            <dl>
-              <div><dt>Consultorio</dt><dd>{{ doctor.room || '—' }}</dd></div>
-              <div><dt>Extensión</dt><dd>{{ doctor.extension || '—' }}</dd></div>
-              <div><dt>Horarios activos</dt><dd>{{ doctor.activeSchedulesCount }}</dd></div>
-            </dl>
+          <StaffDetailCard title="Áreas médicas" :icon="Shapes">
+            <ul v-if="doctor.medicalAreas.length" class="staff-doctor-areas">
+              <li v-for="area in doctor.medicalAreas" :key="area.id">{{ area.name }}<small v-if="!area.isActive"> (inactiva)</small></li>
+            </ul>
+            <p v-else>Sin áreas asignadas.</p>
           </StaffDetailCard>
         </div>
 
-        <StaffDetailCard title="Áreas médicas" :icon="Shapes">
-          <ul v-if="doctor.medicalAreas.length" class="staff-doctor-areas">
-            <li v-for="area in doctor.medicalAreas" :key="area.id">{{ area.name }}<small v-if="!area.isActive"> (inactiva)</small></li>
-          </ul>
-          <p v-else>Sin áreas asignadas.</p>
+        <StaffDetailCard title="Datos generales" :icon="UserRound">
+          <dl class="staff-doctor-detail__fields">
+            <div><dt>Nombre</dt><dd>{{ doctor.name || 'Perfil sin cuenta vinculada' }}</dd></div>
+            <div><dt>Correo</dt><dd>{{ doctor.email || '—' }}</dd></div>
+            <div><dt>Teléfono</dt><dd>{{ doctor.phone || '—' }}</dd></div>
+            <div v-if="doctor.email && !doctor.hasActiveAccount"><dt>Cuenta de staff</dt><dd>Inactiva</dd></div>
+            <div><dt>Consultorio</dt><dd>{{ doctor.room || '—' }}</dd></div>
+            <div><dt>Extensión</dt><dd>{{ doctor.extension || '—' }}</dd></div>
+            <div><dt>Horarios activos</dt><dd>{{ doctor.activeSchedulesCount }}</dd></div>
+          </dl>
         </StaffDetailCard>
-        <StaffDetailCard v-if="languages.some(({ code }) => doctor.titles[code] || doctor.summaries[code])" title="Perfil profesional" :icon="FileText">
-          <template v-for="language in languages" :key="language.code">
-            <section v-if="doctor.titles[language.code] || doctor.summaries[language.code]" class="staff-doctor-language">
-              <h3>{{ language.name }}</h3>
-              <strong v-if="doctor.titles[language.code]">{{ doctor.titles[language.code] }}</strong>
-              <p v-if="doctor.summaries[language.code]" class="staff-doctor-summary-text">{{ doctor.summaries[language.code] }}</p>
-            </section>
-          </template>
-        </StaffDetailCard>
+
+        <aside v-if="canChangeStatus" class="staff-detail-sidebar">
+          <StaffDetailCard title="Acciones administrativas" :icon="ShieldCheck">
+            <div class="staff-detail-actions"><DoctorStatusAction :doctor="doctor" /></div>
+          </StaffDetailCard>
+        </aside>
       </div>
 
-      <aside v-if="canChangeStatus" class="staff-detail-sidebar">
-        <StaffDetailCard title="Acciones administrativas" :icon="ShieldCheck">
-          <div class="staff-detail-actions"><DoctorStatusAction :doctor="doctor" /></div>
-        </StaffDetailCard>
-      </aside>
+      <StaffDetailCard title="Descripciones" :icon="FileText">
+        <div class="staff-doctor-detail__descriptions">
+          <section v-for="{ code, name } in languages" :key="code" class="staff-doctor-language">
+            <h3>{{ name }}</h3>
+            <strong v-if="doctor.titles[code]" :lang="code">{{ doctor.titles[code] }}</strong>
+            <p v-if="doctor.summaries[code]" class="staff-doctor-summary-text" :lang="code">{{ doctor.summaries[code] }}</p>
+            <p v-else class="staff-doctor-summary-text">Sin descripción.</p>
+          </section>
+        </div>
+      </StaffDetailCard>
     </div>
   </section>
 </template>

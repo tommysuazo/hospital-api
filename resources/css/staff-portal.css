@@ -5,7 +5,12 @@
 }
 
 .staff-portal__workspace { min-height: inherit; margin-left: 272px; }
-.staff-portal__main { padding: 2rem clamp(1.25rem, 3vw, 2.5rem) 3rem; }
+.staff-portal__main {
+  max-width: 1300px;
+  margin-inline: auto;
+  padding: 2rem clamp(1.25rem, 3vw, 2.5rem) 3rem;
+}
+.staff-portal__main--doctor-detail { max-width: none; }
 
 .staff-sidebar {
   position: fixed;

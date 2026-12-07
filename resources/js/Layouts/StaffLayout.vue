@@ -21,7 +21,7 @@ watch(() => page.url, () => finishConfirmation(false))
     <StaffSidebar :open="sidebarOpen" @close="sidebarOpen = false" />
     <div class="staff-portal__workspace">
       <StaffTopbar @menu="sidebarOpen = true" />
-      <main class="staff-portal__main">
+      <main class="staff-portal__main" :class="{ 'staff-portal__main--doctor-detail': page.component === 'Staff/Doctors/Show' }">
         <slot />
       </main>
     </div>
