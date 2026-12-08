@@ -62,6 +62,7 @@ class HandleInertiaRequests extends Middleware
                     $sharedAccount['can_view_patients'] = Gate::forUser($account)->allows('viewAny', Client::class);
                     $sharedAccount['can_view_medical_areas'] = Gate::forUser($account)->allows('viewAny', MedicalArea::class);
                     $sharedAccount['can_view_medical_services'] = Gate::forUser($account)->allows('viewAny', MedicalService::class);
+                    $sharedAccount['can_view_users'] = Gate::forUser($account)->allows('viewAny', User::class);
                 }
 
                 return $sharedAccount;

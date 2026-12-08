@@ -29,6 +29,10 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $target = $arguments[0] ?? null;
+            if ($target === User::class || $target instanceof User) {
+                return null;
+            }
+
             $medicalResult = $target === MedicalResult::class || $target instanceof MedicalResult;
             if ($medicalResult && in_array($ability, ['uploadDocuments', 'publish'], true)) {
                 return null;

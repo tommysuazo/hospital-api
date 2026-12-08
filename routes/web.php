@@ -16,7 +16,9 @@ use App\Http\Controllers\Staff\MedicalResultController as StaffMedicalResultCont
 use App\Http\Controllers\Staff\MedicalServiceController as StaffMedicalServiceController;
 use App\Http\Controllers\Staff\ModuleController as StaffModuleController;
 use App\Http\Controllers\Staff\PatientController as StaffPatientController;
+use App\Http\Controllers\Staff\UserController as StaffUserController;
 use App\Http\Middleware\EnsureActiveClient;
+use App\Http\Middleware\EnsureActiveStaff;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\EncryptHistoryMiddleware;
@@ -85,7 +87,7 @@ Route::prefix('portal')->name('client.')->middleware(['auth:client', EnsureActiv
     });
 });
 
-Route::prefix('staff')->name('staff.')->middleware('auth:staff')->group(function () {
+Route::prefix('staff')->name('staff.')->middleware(['auth:staff', EnsureActiveStaff::class])->group(function () {
     Route::get('/', [StaffDashboardController::class, 'index'])->middleware([
         EncryptHistoryMiddleware::class,
         'cache.headers:private;no_store',
@@ -119,8 +121,8 @@ Route::prefix('staff')->name('staff.')->middleware('auth:staff')->group(function
         ->whereUuid('patient')->name('patients.edit');
     Route::prefix('doctors')->name('doctors.')->group(function () {
         Route::get('/', [StaffDoctorController::class, 'index'])->name('index');
-        Route::get('/create', [StaffDoctorController::class, 'create'])->name('create');
-        Route::post('/', [StaffDoctorController::class, 'store'])->name('store');
+        Route::get('/create', [StaffUserController::class, 'create'])->name('create');
+        Route::post('/', [StaffUserController::class, 'store'])->name('store');
         Route::get('/{doctor:uuid}', [StaffDoctorController::class, 'show'])->name('show');
         Route::get('/{doctor:uuid}/edit', [StaffDoctorController::class, 'edit'])->name('edit');
         Route::put('/{doctor:uuid}', [StaffDoctorController::class, 'update'])->name('update');
@@ -167,8 +169,18 @@ Route::prefix('staff')->name('staff.')->middleware('auth:staff')->group(function
         ->defaults('module', 'insurance')->name('insurance.index');
     Route::get('/documents', [StaffModuleController::class, 'show'])
         ->defaults('module', 'documents')->name('documents.index');
-    Route::get('/users', [StaffModuleController::class, 'show'])
-        ->defaults('module', 'users')->name('users.index');
+    Route::prefix('users')->name('users.')->middleware([
+        EncryptHistoryMiddleware::class,
+        'cache.headers:private;no_store',
+    ])->group(function () {
+        Route::get('/', [StaffUserController::class, 'index'])->name('index');
+        Route::get('/create', [StaffUserController::class, 'create'])->name('create');
+        Route::post('/', [StaffUserController::class, 'store'])->name('store');
+        Route::get('/{user:uuid}', [StaffUserController::class, 'show'])->whereUuid('user')->name('show');
+        Route::get('/{user:uuid}/edit', [StaffUserController::class, 'edit'])->whereUuid('user')->name('edit');
+        Route::put('/{user:uuid}', [StaffUserController::class, 'update'])->whereUuid('user')->name('update');
+        Route::patch('/{user:uuid}/status', [StaffUserController::class, 'updateStatus'])->whereUuid('user')->name('status.update');
+    });
     Route::get('/roles', [StaffModuleController::class, 'show'])
         ->defaults('module', 'roles')->name('roles.index');
     Route::get('/audit', [StaffModuleController::class, 'show'])

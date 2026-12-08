@@ -132,11 +132,18 @@ class MedicalAreaRepository
     }
 
     /** @return Collection<int, MedicalArea> */
-    public function getStaffOptions(): Collection
+    public function getStaffOptions(bool $activeOnly = false): Collection
     {
         return $this->query()
             ->select(['id', 'slug', 'is_active'])
             ->with('translations:id,medical_area_id,locale,name')
+            ->when($activeOnly, fn (Builder $query) => $query->where('is_active', true))
             ->get();
+    }
+
+    public function lockActiveIds(array $ids): array
+    {
+        return MedicalArea::query()->whereKey($ids)->where('is_active', true)
+            ->orderBy('id')->lockForUpdate()->pluck('id')->all();
     }
 }

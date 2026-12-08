@@ -42,26 +42,6 @@ class DoctorController extends Controller
         ]);
     }
 
-    public function create(): Response
-    {
-        Gate::authorize('create', Doctor::class);
-
-        return $this->form();
-    }
-
-    public function store(SaveDoctorRequest $request): RedirectResponse
-    {
-        Gate::authorize('create', Doctor::class);
-
-        try {
-            $doctor = $this->service->save($request->validated());
-        } catch (KnownException $exception) {
-            return back()->withErrors(['doctor' => $exception->getMessage()]);
-        }
-
-        return $this->redirectAfterWrite($doctor, 'Doctor registrado correctamente.');
-    }
-
     public function show(Request $request, Doctor $doctor): Response
     {
         Gate::authorize('view', $doctor);
@@ -79,7 +59,11 @@ class DoctorController extends Controller
     {
         Gate::authorize('update', $doctor);
 
-        return $this->form(StaffDoctorResource::make($this->service->details($doctor))->resolve($request));
+        return Inertia::render('Staff/Doctors/Form', [
+            'doctor' => StaffDoctorResource::make($this->service->details($doctor))->resolve($request),
+            'medicalAreas' => fn () => $this->medicalAreaOptions(activeOnly: true),
+            'canList' => Gate::allows('viewAny', Doctor::class),
+        ]);
     }
 
     public function update(SaveDoctorRequest $request, Doctor $doctor): RedirectResponse
@@ -87,7 +71,7 @@ class DoctorController extends Controller
         Gate::authorize('update', $doctor);
 
         try {
-            $doctor = $this->service->save($request->validated(), $doctor);
+            $doctor = $this->service->update($doctor, $request->validated());
         } catch (KnownException $exception) {
             return back()->withErrors(['doctor' => $exception->getMessage()]);
         }
@@ -104,18 +88,9 @@ class DoctorController extends Controller
         return $this->redirectAfterWrite($doctor, $active ? 'Doctor reactivado.' : 'Doctor suspendido.');
     }
 
-    private function form(?array $doctor = null): Response
+    private function medicalAreaOptions(bool $activeOnly = false): Collection
     {
-        return Inertia::render('Staff/Doctors/Form', [
-            'doctor' => $doctor,
-            'medicalAreas' => fn () => $this->medicalAreaOptions(),
-            'canList' => Gate::allows('viewAny', Doctor::class),
-        ]);
-    }
-
-    private function medicalAreaOptions(): Collection
-    {
-        return $this->service->medicalAreas()
+        return $this->service->medicalAreas($activeOnly)
             ->map(fn (MedicalArea $area) => StaffDoctorResource::area($area))
             ->sortBy('name')->values();
     }

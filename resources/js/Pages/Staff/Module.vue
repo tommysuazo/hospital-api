@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { Head, Link } from '@inertiajs/vue3'
 import {
   Activity, ArrowRight, Building2, CalendarClock, CalendarDays, FileText,
-  KeyRound, ScrollText, Settings, ShieldCheck, Stethoscope, UserCog,
+  KeyRound, ScrollText, Settings, ShieldCheck, Stethoscope,
 } from '@lucide/vue'
 import StaffLayout from '../../Layouts/StaffLayout.vue'
 
@@ -12,7 +12,7 @@ const props = defineProps({ module: { type: Object, required: true } })
 const icons = {
   appointments: CalendarDays, doctors: Stethoscope,
   schedules: CalendarClock, facilities: Building2,
-  insurance: ShieldCheck, documents: FileText, users: UserCog, roles: KeyRound, audit: ScrollText, settings: Settings,
+  insurance: ShieldCheck, documents: FileText, roles: KeyRound, audit: ScrollText, settings: Settings,
 }
 const icon = computed(() => icons[props.module.key] || Activity)
 </script>

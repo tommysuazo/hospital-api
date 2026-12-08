@@ -15,6 +15,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class StaffDoctorManagementTest extends TestCase
@@ -66,6 +67,7 @@ class StaffDoctorManagementTest extends TestCase
         $admin = User::factory()->create()->assignRole('administrator');
         $area = MedicalArea::factory()->create();
         $replacementArea = MedicalArea::factory()->create();
+        $inactiveArea = MedicalArea::factory()->create(['is_active' => false]);
         $data = [
             'first_name' => 'Julia',
             'last_name' => 'Ramos',
@@ -81,7 +83,12 @@ class StaffDoctorManagementTest extends TestCase
         ];
 
         $this->actingAs($admin, 'staff')->get(route('staff.doctors.create'))
-            ->assertInertia(fn (Assert $page) => $page->component('Staff/Doctors/Form')->has('medicalAreas', 2));
+            ->assertInertia(fn (Assert $page) => $page->component('Staff/Users/Form')->has('medicalAreas', 2)
+                ->where('fixedRoleId', Role::findByName('doctor', 'web')->id)
+                ->has('roles', 1)->where('roles.0.label', 'Doctor')
+                ->where('canEditDoctorProfile', true)
+                ->where('submitUrl', route('staff.doctors.store'))
+                ->where('backUrl', route('staff.doctors.index')));
         $this->post(route('staff.doctors.store'), [...$data, 'password_confirmation' => 'wrong'])
             ->assertSessionHasErrors('password');
         $this->assertDatabaseCount('doctors', 0);
@@ -98,11 +105,16 @@ class StaffDoctorManagementTest extends TestCase
         $this->assertTrue($doctor->user->hasRole('doctor'));
         $this->assertSame([$area->id], $doctor->medicalAreas()->pluck('medical_areas.id')->all());
 
+        $doctor->medicalAreas()->attach($inactiveArea);
         $this->post(route('staff.doctors.store'), $data)->assertSessionHasErrors('email');
         $this->get(route('staff.doctors.edit', $doctor->uuid))->assertInertia(fn (Assert $page) => $page
             ->component('Staff/Doctors/Form')
+            ->has('medicalAreas', 2)
+            ->where('medicalAreas', fn ($areas) => $areas->every('isActive'))
             ->where('doctor.titles.es', 'Especialista en medicina interna')
             ->where('doctor.summaries.es', 'Resumen en español'));
+        $this->put(route('staff.doctors.update', $doctor->uuid), ['medical_area_ids' => [$inactiveArea->id]])
+            ->assertSessionHasErrors('medical_area_ids.0');
 
         $this->post(route('staff.doctors.update', $doctor->uuid), [
             '_method' => 'put',
@@ -120,12 +132,40 @@ class StaffDoctorManagementTest extends TestCase
         Storage::disk('public')->assertExists(substr($doctor->picture, strlen('/storage/')));
         $this->assertSame('julia@example.test', $doctor->user->email);
         $this->assertTrue(Hash::check('initial-password', $doctor->user->password));
-        $this->assertSame([$replacementArea->id], $doctor->medicalAreas()->pluck('medical_areas.id')->all());
+        $this->assertEqualsCanonicalizing([$replacementArea->id, $inactiveArea->id], $doctor->medicalAreas()->pluck('medical_areas.id')->all());
         $this->get($url)->assertInertia(fn (Assert $page) => $page
             ->where('doctor.name', 'Juliana Ramos')
             ->where('doctor.room', 'B-22')
             ->where('doctor.titles.es', 'Medicina interna')
             ->where('doctor.titles.en', 'Internal medicine specialist'));
+    }
+
+    public function test_doctor_creation_keeps_the_fixed_role_and_the_existing_create_permission(): void
+    {
+        $creator = User::factory()->create()->givePermissionTo('doctors.create');
+        $superAdminRole = Role::findByName('super-admin', 'web');
+        $area = MedicalArea::factory()->create();
+
+        $this->actingAs($creator, 'staff')->get(route('staff.users.create'))->assertForbidden();
+        $this->get(route('staff.doctors.create'))->assertOk();
+        $this->post(route('staff.doctors.store'), [
+            'first_name' => 'Paola',
+            'last_name' => 'López',
+            'gender' => 'female',
+            'email' => 'paola@example.test',
+            'password' => 'initial-password',
+            'password_confirmation' => 'initial-password',
+            'role_id' => $superAdminRole->id,
+            'doctor_profile' => [
+                'consulting_room' => 'A-12',
+                'medical_area_ids' => [$area->id],
+            ],
+        ])->assertSessionHasNoErrors()->assertRedirect(route('staff.dashboard'));
+
+        $doctor = Doctor::query()->sole();
+        $this->assertSame(['doctor'], $doctor->user->getRoleNames()->all());
+        $this->assertSame('A-12', $doctor->consulting_room);
+        $this->assertSame([$area->id], $doctor->medicalAreas()->pluck('medical_areas.id')->all());
     }
 
     public function test_staff_can_filter_doctors_by_area_and_availability_on_a_date(): void

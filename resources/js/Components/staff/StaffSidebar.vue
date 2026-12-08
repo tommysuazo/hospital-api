@@ -60,7 +60,9 @@ const groups = computed(() => [
   {
     label: 'Sistema',
     items: [
-      { label: 'Personal', href: '/staff/users', icon: UserCog },
+      ...(page.props.auth?.can_view_users ? [
+        { label: 'Personal', href: '/staff/users', icon: UserCog },
+      ] : []),
       { label: 'Roles y permisos', href: '/staff/roles', icon: KeyRound },
       { label: 'Auditoría', href: '/staff/audit', icon: ScrollText },
       { label: 'Configuración', href: '/staff/settings', icon: Settings },

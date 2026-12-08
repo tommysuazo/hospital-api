@@ -13,7 +13,7 @@ class StaffDoctorResource extends JsonResource
     public function toArray(Request $request): array
     {
         $user = $this->user;
-        $detail = $request->routeIs('staff.doctors.show', 'staff.doctors.edit');
+        $detail = $request->routeIs('staff.doctors.show', 'staff.doctors.edit', 'staff.users.edit');
 
         return [
             'uuid' => $this->uuid,

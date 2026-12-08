@@ -5,14 +5,15 @@ namespace App\Services;
 use App\Enums\LocaleEnum;
 use App\Exceptions\KnownException;
 use App\Models\Doctor;
+use App\Models\User;
 use App\Repositories\DoctorRepository;
 use App\Repositories\MedicalAreaRepository;
 use App\Repositories\UserRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
-use Throwable;
 
 class DoctorService
 {
@@ -34,66 +35,48 @@ class DoctorService
         return $this->doctors->loadStaffDetails($doctor);
     }
 
-    public function medicalAreas(): Collection
+    public function medicalAreas(bool $activeOnly = false): Collection
     {
-        return $this->medicalAreas->getStaffOptions();
+        return $this->medicalAreas->getStaffOptions($activeOnly);
     }
 
-    public function save(array $data, ?Doctor $existing = null): Doctor
+    public function update(Doctor $existing, array $data): Doctor
     {
-        $disk = Storage::disk('public');
-        $uploadedPath = null;
-        $oldPhoto = null;
-
-        try {
-            $doctor = DB::transaction(function () use ($existing, $data, $disk, &$uploadedPath, &$oldPhoto): Doctor {
-                if ($existing) {
-                    $doctor = $this->doctors->lockForManagement($existing);
-                    if ($doctor->user) {
-                        $this->users->updateProfile($doctor->user, $data);
-                    }
-                } else {
-                    $doctor = $this->doctors->createForStaff($this->users->createDoctorAccount($data)->id);
-                }
-
-                $profile = $data;
-                if (isset($data['photo'])) {
-                    $path = $disk->putFile("doctors/{$doctor->uuid}", $data['photo']);
-                    if ($path === false) {
-                        throw new KnownException('No pudimos guardar la foto del doctor. Inténtalo de nuevo.');
-                    }
-
-                    $uploadedPath = $path;
-                    $profile['picture'] = self::PHOTO_URL_PREFIX.$path;
-                } elseif ($data['remove_photo'] ?? false) {
-                    $profile['picture'] = null;
-                }
-
-                if (array_key_exists('picture', $profile)) {
-                    $oldPhoto = $doctor->picture;
-                }
-
-                $this->doctors->updateProfile($doctor, $profile);
-                if (array_key_exists('medical_area_ids', $data)) {
-                    $this->doctors->syncMedicalAreas($doctor, $data['medical_area_ids'] ?? []);
-                }
-                $this->updateTranslations($doctor, $data);
-
-                return $doctor;
-            });
-        } catch (Throwable $exception) {
-            if ($uploadedPath !== null) {
-                $disk->delete($uploadedPath);
+        return DB::transaction(function () use ($existing, $data): Doctor {
+            $user = $existing->user_id ? $this->users->lockAccount($existing->user_id) : null;
+            $doctor = $this->doctors->lockForManagement($existing);
+            if ($user) {
+                $this->users->updateProfile($user, $data);
             }
 
-            throw $exception;
-        }
+            $this->writeProfessionalProfile($doctor, $data);
 
-        if ($oldPhoto && str_starts_with($oldPhoto, self::PHOTO_URL_PREFIX."doctors/{$doctor->uuid}/")) {
-            $disk->delete(substr($oldPhoto, strlen(self::PHOTO_URL_PREFIX)));
-        }
+            return $doctor;
+        });
+    }
 
-        return $doctor;
+    public function profileForAccount(User $user): ?Doctor
+    {
+        return $this->doctors->findForAccount($user);
+    }
+
+    public function saveForAccount(User $user, array $data, User $actor): void
+    {
+        DB::transaction(function () use ($user, $data, $actor): void {
+            $doctor = $this->doctors->findForAccount($user, lock: true);
+            $gate = Gate::forUser($actor);
+            if ($doctor) {
+                $gate->authorize('update', $doctor);
+                if ($doctor->trashed()) {
+                    throw new KnownException('La cuenta está vinculada a un perfil de doctor eliminado.');
+                }
+            } else {
+                $gate->authorize('create', Doctor::class);
+                $doctor = $this->doctors->createForStaff($user->id);
+            }
+
+            $this->writeProfessionalProfile($doctor, $data);
+        });
     }
 
     public function setActive(Doctor $doctor, bool $active): void
@@ -101,6 +84,48 @@ class DoctorService
         DB::transaction(function () use ($doctor, $active): void {
             $this->doctors->updateStatus($this->doctors->lockForManagement($doctor), $active);
         });
+    }
+
+    private function writeProfessionalProfile(Doctor $doctor, array $data): void
+    {
+        $profile = $data;
+        $photoDirectory = "doctors/{$doctor->uuid}";
+        if (isset($data['photo'])) {
+            $disk = Storage::disk('public');
+            $path = $disk->putFile($photoDirectory, $data['photo']);
+            if ($path === false) {
+                throw new KnownException('No pudimos guardar la foto del doctor. Inténtalo de nuevo.');
+            }
+
+            DB::afterRollBack(fn () => $disk->delete($path));
+            $profile['picture'] = self::PHOTO_URL_PREFIX.$path;
+        } elseif ($data['remove_photo'] ?? false) {
+            $profile['picture'] = null;
+        }
+
+        $oldPhoto = $doctor->picture;
+        if (array_key_exists('picture', $profile) && $oldPhoto && str_starts_with($oldPhoto, self::PHOTO_URL_PREFIX.$photoDirectory.'/')) {
+            $oldPath = substr($oldPhoto, strlen(self::PHOTO_URL_PREFIX));
+            DB::afterCommit(fn () => Storage::disk('public')->delete($oldPath));
+        }
+
+        $this->doctors->updateProfile($doctor, $profile);
+        if (array_key_exists('medical_area_ids', $data)) {
+            $this->syncActiveMedicalAreas($doctor, $data['medical_area_ids'] ?? []);
+        }
+        $this->updateTranslations($doctor, $data);
+    }
+
+    private function syncActiveMedicalAreas(Doctor $doctor, array $requestedIds): void
+    {
+        $assignedIds = $this->doctors->medicalAreaIds($doctor);
+        $activeIds = $this->medicalAreas->lockActiveIds([...$assignedIds, ...$requestedIds]);
+        if (array_diff($requestedIds, $activeIds) !== []) {
+            throw new KnownException('Alguna de las áreas médicas seleccionadas ya no está activa.');
+        }
+
+        $inactiveAssignments = array_diff($assignedIds, $activeIds);
+        $this->doctors->syncMedicalAreas($doctor, [...$requestedIds, ...$inactiveAssignments]);
     }
 
     private function updateTranslations(Doctor $doctor, array $data): void

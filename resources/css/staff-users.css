@@ -1,0 +1,25 @@
+.staff-appointment-filters.staff-user-filters {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+}
+
+.staff-user-filters .staff-filter-search { grid-column: auto; }
+.staff-users .staff-panel__header > span { font-size: .75rem; }
+.staff-users .staff-panel__header strong { color: #274481; font-size: .82rem; }
+
+.staff-user-table .data-table { min-width: 56rem; table-layout: fixed; }
+.staff-user-table .staff-user-table__name { width: 22%; }
+.staff-user-table .staff-user-table__actions { width: 6rem; text-align: right; }
+.staff-user-table .data-table td { overflow-wrap: anywhere; white-space: normal; }
+.staff-user-table .staff-person > span { flex: none; }
+.staff-user-table td strong { color: #36455b; }
+
+.staff-user-form { display: grid; gap: 1rem; max-width: 56rem; }
+.staff-user-form h2 { margin-bottom: .9rem; }
+.staff-user-form__notice { color: #657287; font-size: .8rem; }
+.staff-user-form__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.staff-user-form__actions button:enabled { cursor: pointer; }
+.staff-user-form__actions button:disabled { opacity: .6; }
+
+@media (max-width: 680px) {
+  .staff-appointment-filters.staff-user-filters { grid-template-columns: 1fr; }
+}

@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Doctor;
 use App\Models\MedicalArea;
+use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -92,7 +93,14 @@ class DoctorRepository
 
     public function lockForManagement(Doctor $doctor): Doctor
     {
-        return Doctor::query()->with('user')->lockForUpdate()->findOrFail($doctor->id);
+        return Doctor::query()->lockForUpdate()->findOrFail($doctor->id);
+    }
+
+    public function findForAccount(User $user, bool $lock = false): ?Doctor
+    {
+        return Doctor::withTrashed()->where('user_id', $user->id)
+            ->when($lock, fn (Builder $query) => $query->lockForUpdate())
+            ->first();
     }
 
     public function createForStaff(int $userId): Doctor
@@ -108,6 +116,11 @@ class DoctorRepository
     public function syncMedicalAreas(Doctor $doctor, array $areaIds): void
     {
         $doctor->medicalAreas()->sync($areaIds);
+    }
+
+    public function medicalAreaIds(Doctor $doctor): array
+    {
+        return $doctor->medicalAreas()->withTrashed()->pluck('medical_areas.id')->all();
     }
 
     public function updateTranslation(Doctor $doctor, string $locale, array $data): void

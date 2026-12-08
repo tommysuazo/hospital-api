@@ -2,12 +2,111 @@
 
 namespace App\Services;
 
+use App\Exceptions\KnownException;
 use App\Models\User;
+use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Spatie\Permission\Models\Role;
 
 class UserService
 {
-    public function __construct(private readonly UserRepository $userRepository) {}
+    public function __construct(
+        private readonly UserRepository $userRepository,
+        private readonly RoleRepository $roleRepository,
+        private readonly DoctorService $doctorService,
+    ) {}
+
+    public function listForStaff(array $filters): LengthAwarePaginator
+    {
+        return $this->userRepository->paginateForStaff($filters);
+    }
+
+    public function details(User $user): User
+    {
+        return $this->userRepository->loadStaffDetails($user);
+    }
+
+    /** @return Collection<int, Role> */
+    public function rolesForStaff(bool $withPermissions = false): Collection
+    {
+        return $this->roleRepository->forStaff($withPermissions);
+    }
+
+    public function findStaffRole(int|string $role): ?Role
+    {
+        return $this->roleRepository->findForStaff($role);
+    }
+
+    public function createForStaff(array $data, Role $role, User $actor): User
+    {
+        try {
+            return DB::transaction(function () use ($data, $role, $actor): User {
+                $user = $this->userRepository->createWithRole($data, $role);
+                if ($role->name === 'doctor') {
+                    $this->doctorService->saveForAccount($user, $data['doctor_profile'] ?? [], $actor);
+                }
+
+                return $user;
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw new KnownException('Ese correo ya está registrado para otra cuenta de staff.');
+        }
+    }
+
+    public function updateForStaff(User $user, array $data, User $actor, ?Role $role): void
+    {
+        try {
+            DB::transaction(function () use ($user, $data, $actor, $role): void {
+                $accounts = $this->userRepository->lockAccounts($user->id, $actor->id);
+                $user = $accounts->find($user->id);
+                $actor = $accounts->find($actor->id);
+                $gate = Gate::forUser($actor);
+                $gate->authorize('update', $user);
+                if ($role !== null) {
+                    $gate->authorize('assignRole', [User::class, $role, $user]);
+                }
+
+                if (($data['password'] ?? null) === null) {
+                    unset($data['password']);
+                }
+                if ($this->userRepository->updateStaffAccount($user, $data)) {
+                    $this->userRepository->invalidateAccess($user);
+                }
+                if ($role !== null) {
+                    $this->userRepository->replaceStaffRole($user, $role);
+                }
+
+                if ($role?->name === 'doctor' || (isset($data['doctor_profile']) && $user->hasRole('doctor', 'web'))) {
+                    $this->doctorService->saveForAccount($user, $data['doctor_profile'] ?? [], $actor);
+                }
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw new KnownException('Ese correo ya está registrado para otra cuenta de staff.');
+        }
+    }
+
+    public function setActive(User $user, bool $active, User $actor): void
+    {
+        DB::transaction(function () use ($user, $active, $actor): void {
+            $accounts = $this->userRepository->lockAccounts($user->id, $actor->id);
+            $user = $accounts->find($user->id);
+            Gate::forUser($accounts->find($actor->id))->authorize('deactivate', $user);
+
+            if ($user->is_active === $active) {
+                return;
+            }
+
+            $this->userRepository->updateStatus($user, $active);
+            if (! $active) {
+                $this->userRepository->invalidateAccess($user);
+            }
+        });
+    }
 
     public function findActiveByEmail(string $email): ?User
     {
