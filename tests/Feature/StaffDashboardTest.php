@@ -133,7 +133,6 @@ class StaffDashboardTest extends TestCase
             '/staff/facilities' => 'facilities',
             '/staff/insurance' => 'insurance',
             '/staff/documents' => 'documents',
-            '/staff/roles' => 'roles',
             '/staff/audit' => 'audit',
             '/staff/settings' => 'settings',
         ];

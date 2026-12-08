@@ -12,6 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Middleware;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -63,6 +65,8 @@ class HandleInertiaRequests extends Middleware
                     $sharedAccount['can_view_medical_areas'] = Gate::forUser($account)->allows('viewAny', MedicalArea::class);
                     $sharedAccount['can_view_medical_services'] = Gate::forUser($account)->allows('viewAny', MedicalService::class);
                     $sharedAccount['can_view_users'] = Gate::forUser($account)->allows('viewAny', User::class);
+                    $sharedAccount['can_view_roles'] = Gate::forUser($account)->allows('viewAny', Role::class);
+                    $sharedAccount['can_view_permissions'] = Gate::forUser($account)->allows('viewAny', Permission::class);
                 }
 
                 return $sharedAccount;

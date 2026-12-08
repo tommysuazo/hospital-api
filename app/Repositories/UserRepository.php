@@ -104,6 +104,12 @@ class UserRepository
         return User::query()->lockForUpdate()->find($id);
     }
 
+    public function syncStaffPermissions(User $user, Collection $permissions): void
+    {
+        $otherGuards = $user->permissions->where('guard_name', '!=', 'web');
+        $user->syncPermissions($otherGuards->merge($permissions));
+    }
+
     public function updateStatus(User $user, bool $active): void
     {
         $user->update(['is_active' => $active]);

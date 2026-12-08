@@ -16,7 +16,6 @@ class ModuleController extends Controller
         'facilities' => ['title' => 'Instalaciones', 'description' => 'Sucursales, departamentos, pisos y consultorios.'],
         'insurance' => ['title' => 'Seguros', 'description' => 'Aseguradoras, planes y coberturas aceptadas.'],
         'documents' => ['title' => 'Documentos', 'description' => 'Acceso organizado a documentos clínicos relacionados.'],
-        'roles' => ['title' => 'Roles y permisos', 'description' => 'Asignación de roles y capacidades del personal.'],
         'audit' => ['title' => 'Auditoría', 'description' => 'Registro de acciones relevantes dentro del sistema.'],
         'settings' => ['title' => 'Configuración', 'description' => 'Preferencias generales y parámetros del centro médico.'],
     ];

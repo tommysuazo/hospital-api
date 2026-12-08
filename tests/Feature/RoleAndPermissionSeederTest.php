@@ -19,7 +19,7 @@ class RoleAndPermissionSeederTest extends TestCase
     {
         $this->seed(RoleAndPermissionSeeder::class);
 
-        $this->assertDatabaseCount('permissions', 54);
+        $this->assertDatabaseCount('permissions', 55);
         $this->assertDatabaseCount('roles', 7);
 
         $this->assertSame([
@@ -39,10 +39,11 @@ class RoleAndPermissionSeederTest extends TestCase
         $superAdmin = Role::findByName('super-admin');
         $administrator = Role::findByName('administrator');
 
-        $this->assertCount(54, $superAdmin->permissions);
+        $this->assertCount(55, $superAdmin->permissions);
         $this->assertTrue($administrator->hasPermissionTo('roles.assign'));
         $this->assertFalse($administrator->hasPermissionTo('roles.delete'));
         $this->assertFalse($administrator->hasPermissionTo('permissions.assign'));
+        $this->assertFalse($administrator->hasPermissionTo('permissions.create'));
     }
 
     public function test_role_assignments_follow_the_expected_access_boundaries(): void
@@ -86,9 +87,9 @@ class RoleAndPermissionSeederTest extends TestCase
         $this->seed(RoleAndPermissionSeeder::class);
         $this->seed(RoleAndPermissionSeeder::class);
 
-        $this->assertDatabaseCount('permissions', 54);
+        $this->assertDatabaseCount('permissions', 55);
         $this->assertDatabaseCount('roles', 7);
-        $this->assertSame(54, Permission::query()->distinct()->count('name'));
+        $this->assertSame(55, Permission::query()->distinct()->count('name'));
     }
 
     public function test_it_syncs_roles_when_model_events_are_disabled(): void

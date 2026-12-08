@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Support\StaffAccess;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -74,6 +75,7 @@ class RoleAndPermissionSeeder extends Seeder
         'roles.assign',
 
         'permissions.viewAny',
+        'permissions.create',
         'permissions.assign',
 
         'settings.view',
@@ -84,15 +86,21 @@ class RoleAndPermissionSeeder extends Seeder
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
+        $added = [];
         foreach (self::PERMISSIONS as $permission) {
-            Permission::findOrCreate($permission, self::GUARD);
+            if (Permission::findOrCreate($permission, self::GUARD)->wasRecentlyCreated) {
+                $added[] = $permission;
+            }
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         foreach ($this->rolePermissions() as $roleName => $permissions) {
-            Role::findOrCreate($roleName, self::GUARD)
-                ->syncPermissions($permissions);
+            $role = Role::findOrCreate($roleName, self::GUARD);
+            $defaults = $role->wasRecentlyCreated || $roleName === 'super-admin'
+                ? $permissions
+                : array_intersect($permissions, $added);
+            $role->givePermissionTo($defaults);
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
@@ -108,6 +116,7 @@ class RoleAndPermissionSeeder extends Seeder
             'administrator' => array_values(array_diff(self::PERMISSIONS, [
                 'roles.delete',
                 'permissions.assign',
+                'permissions.create',
             ])),
             'receptionist' => [
                 'dashboard.view',
@@ -131,31 +140,7 @@ class RoleAndPermissionSeeder extends Seeder
                 'medical-services.viewAny',
                 'medical-services.view',
             ],
-            'doctor' => [
-                'dashboard.view',
-                'clients.viewAny',
-                'clients.view',
-                'appointments.viewAny',
-                'appointments.view',
-                'appointments.update',
-                'appointments.reschedule',
-                'appointments.cancel',
-                'appointments.complete',
-                'appointments.markNoShow',
-                'doctors.viewAny',
-                'doctors.view',
-                'doctor-schedules.view',
-                'doctor-unavailabilities.view',
-                'medical-areas.viewAny',
-                'medical-areas.view',
-                'medical-services.viewAny',
-                'medical-services.view',
-                'medical-results.viewAny',
-                'medical-results.view',
-                'medical-results.create',
-                'medical-results.update',
-                'medical-results.publish',
-            ],
+            'doctor' => StaffAccess::DOCTOR_PERMISSIONS,
             'laboratory' => [
                 'dashboard.view',
                 'clients.viewAny',

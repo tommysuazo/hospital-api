@@ -1,0 +1,74 @@
+.staff-access-tabs {
+  display: flex;
+  gap: .4rem;
+  width: fit-content;
+  margin-bottom: 1rem;
+  padding: .25rem;
+  border: 1px solid #e1e7ef;
+  border-radius: .65rem;
+  background: white;
+}
+
+.staff-access-tabs a {
+  padding: .48rem .8rem;
+  border-radius: .45rem;
+  color: #43536c;
+  font-size: .85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.staff-access-tabs a:hover { background: #f8fafc; }
+.staff-access-tabs a[aria-current='page'] { color: var(--color-accent-dark); background: #e8f7ef; }
+
+.staff-appointment-filters.staff-access-filters { grid-template-columns: minmax(0, 1fr); }
+.staff-access-table .data-table td { white-space: normal; overflow-wrap: anywhere; }
+.staff-access-table .data-table { min-width: 35rem; }
+.staff-access .staff-panel__header > span { font-size: .8rem; }
+
+.staff-access-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 56rem;
+}
+
+.staff-access-form h2 { margin-bottom: .75rem; }
+.staff-access-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.staff-access-actions button:enabled { cursor: pointer; }
+.staff-access-actions button:disabled { opacity: .6; }
+.staff-access-note { color: #657287; font-size: .8rem; }
+.staff-permission-picker { display: grid; gap: .75rem; }
+
+.staff-permission-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  align-items: start;
+  gap: .75rem;
+}
+
+.staff-permission-groups > :is(section, fieldset) {
+  min-width: 0;
+  margin: 0;
+  padding: .6rem .75rem;
+  border: 1px solid #e1e7ef;
+  border-radius: .55rem;
+}
+
+.staff-permission-groups :is(h3, legend) {
+  margin: 0 0 .35rem;
+  color: #33445d;
+  font-size: .85rem;
+  font-weight: 650;
+}
+
+.staff-permission-groups legend { padding-inline: .2rem; }
+.staff-permission-groups ul { margin: 0; padding: 0; list-style: none; }
+.staff-permission-groups label { display: flex; align-items: flex-start; gap: .45rem; cursor: pointer; }
+.staff-permission-groups :is(label, li) { padding: .25rem 0; color: #43536c; font-size: .8rem; overflow-wrap: anywhere; }
+.staff-permission-groups small { display: block; color: #657287; font-size: .75rem; }
+.staff-permission-groups input { margin-top: .17rem; accent-color: var(--color-accent-dark); }
+
+.staff-permission-sources { display: grid; gap: .6rem; }
+.staff-permission-sources details { border: 1px solid #e1e7ef; border-radius: .5rem; padding: .55rem; }
+.staff-permission-sources summary { color: #43536c; cursor: pointer; font-size: .85rem; font-weight: 600; }
+.staff-permission-sources details[open] > :not(summary) { margin-top: .6rem; }

@@ -43,6 +43,11 @@ class User extends Authenticatable
         return $this->hasMany(MedicalResult::class, 'created_by');
     }
 
+    protected function getDefaultGuardName(): string
+    {
+        return 'web';
+    }
+
     protected function casts(): array
     {
         return [

@@ -3,9 +3,11 @@
 namespace App\Services;
 
 use App\Exceptions\KnownException;
+use App\Models\Doctor;
 use App\Models\User;
 use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -19,6 +21,7 @@ class UserService
         private readonly UserRepository $userRepository,
         private readonly RoleRepository $roleRepository,
         private readonly DoctorService $doctorService,
+        private readonly PermissionService $permissionService,
     ) {}
 
     public function listForStaff(array $filters): LengthAwarePaginator
@@ -42,10 +45,19 @@ class UserService
         return $this->roleRepository->findForStaff($role);
     }
 
-    public function createForStaff(array $data, Role $role, User $actor): User
+    public function createForStaff(array $data, Role $role, User $actor, bool $fixedDoctorRole = false): User
     {
         try {
-            return DB::transaction(function () use ($data, $role, $actor): User {
+            return DB::transaction(function () use ($data, $role, $actor, $fixedDoctorRole): User {
+                $this->roleRepository->lockAccessChanges();
+                $actor = $this->userRepository->lockAccount($actor->id) ?? throw new AuthorizationException;
+                $role = $this->findStaffRole($role->id) ?? throw new KnownException('El rol seleccionado ya no está disponible.');
+                $gate = Gate::forUser($actor);
+                if ($fixedDoctorRole) {
+                    $gate->authorize('create', Doctor::class);
+                }
+                $gate->authorize($fixedDoctorRole ? 'assignDoctorRole' : 'assignRole', [User::class, $role]);
+
                 $user = $this->userRepository->createWithRole($data, $role);
                 if ($role->name === 'doctor') {
                     $this->doctorService->saveForAccount($user, $data['doctor_profile'] ?? [], $actor);
@@ -62,12 +74,14 @@ class UserService
     {
         try {
             DB::transaction(function () use ($user, $data, $actor, $role): void {
+                $this->roleRepository->lockAccessChanges();
                 $accounts = $this->userRepository->lockAccounts($user->id, $actor->id);
                 $user = $accounts->find($user->id);
                 $actor = $accounts->find($actor->id);
                 $gate = Gate::forUser($actor);
                 $gate->authorize('update', $user);
                 if ($role !== null) {
+                    $role = $this->findStaffRole($role->id) ?? throw new KnownException('El rol seleccionado ya no está disponible.');
                     $gate->authorize('assignRole', [User::class, $role, $user]);
                 }
 
@@ -88,6 +102,31 @@ class UserService
         } catch (UniqueConstraintViolationException) {
             throw new KnownException('Ese correo ya está registrado para otra cuenta de staff.');
         }
+    }
+
+    public function permissionSources(User $user): array
+    {
+        $inherited = $user->getPermissionsViaRoles()->where('guard_name', 'web')->unique('id')->values();
+        $direct = $user->getDirectPermissions()->where('guard_name', 'web')->values();
+
+        return [
+            'inherited' => $inherited,
+            'direct' => $direct,
+            'effective' => $inherited->merge($direct)->unique('id')->values(),
+        ];
+    }
+
+    public function assignPermissions(User $actor, User $user, array $permissionIds): void
+    {
+        DB::transaction(function () use ($user, $actor, $permissionIds): void {
+            $this->roleRepository->lockAccessChanges();
+            $accounts = $this->userRepository->lockAccounts($user->id, $actor->id);
+            $user = $accounts->find($user->id);
+            $actor = $accounts->find($actor->id);
+            Gate::forUser($actor)->authorize('assignPermissions', $user);
+            $permissions = $this->permissionService->forAssignment($actor, $permissionIds);
+            $this->userRepository->syncStaffPermissions($user, $permissions);
+        });
     }
 
     public function setActive(User $user, bool $active, User $actor): void

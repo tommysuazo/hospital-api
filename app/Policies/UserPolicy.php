@@ -3,6 +3,9 @@
 namespace App\Policies;
 
 use App\Models\User;
+use App\Support\StaffAccess;
+use Illuminate\Support\Facades\Gate;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class UserPolicy
@@ -37,6 +40,25 @@ class UserPolicy
     public function update(User $actor, User $user): bool
     {
         return $this->canManage($actor, $user, 'users.update');
+    }
+
+    public function viewPermissions(User $actor, User $user): bool
+    {
+        return $this->view($actor, $user) && Gate::forUser($actor)->allows('viewAny', Permission::class);
+    }
+
+    public function assignPermissions(User $actor, User $user): bool
+    {
+        return ! $actor->is($user) && ! $this->isSuperAdmin($user)
+            && $this->update($actor, $user) && $this->viewPermissions($actor, $user)
+            && Gate::forUser($actor)->allows('assignAny', Permission::class);
+    }
+
+    public function assignDoctorRole(User $actor, Role $role): bool
+    {
+        return $actor->is_active && $role->guard_name === 'web' && $role->name === 'doctor'
+            && ($this->isSuperAdmin($actor) || $role->permissions->pluck('name')
+                ->diff(StaffAccess::DOCTOR_PERMISSIONS)->diff($actor->getAllPermissions()->pluck('name'))->isEmpty());
     }
 
     public function deactivate(User $actor, User $user): bool

@@ -6,14 +6,17 @@ use App\Exceptions\KnownException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\FilterStaffUsersRequest;
 use App\Http\Requests\Staff\SaveStaffUserRequest;
+use App\Http\Requests\Staff\UpdateStaffPermissionsRequest;
 use App\Http\Requests\Staff\UpdateStaffUserStatusRequest;
 use App\Http\Resources\StaffDoctorResource;
+use App\Http\Resources\StaffPermissionResource;
 use App\Http\Resources\StaffRoleResource;
 use App\Http\Resources\StaffUserResource;
 use App\Models\Doctor;
 use App\Models\MedicalArea;
 use App\Models\User;
 use App\Services\DoctorService;
+use App\Services\PermissionService;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,6 +32,7 @@ class UserController extends Controller
     public function __construct(
         private readonly UserService $service,
         private readonly DoctorService $doctors,
+        private readonly PermissionService $permissions,
     ) {}
 
     public function index(FilterStaffUsersRequest $request): Response
@@ -54,8 +58,10 @@ class UserController extends Controller
     {
         if ($request->routeIs('staff.doctors.create')) {
             Gate::authorize('create', Doctor::class);
+            $role = $this->selectedRole('doctor');
+            Gate::authorize('assignDoctorRole', [User::class, $role]);
 
-            return $this->form($request, fixedRole: $this->selectedRole('doctor'));
+            return $this->form($request, fixedRole: $role);
         }
 
         Gate::authorize('create', User::class);
@@ -68,12 +74,10 @@ class UserController extends Controller
         $data = $request->validated();
         $fromDoctors = $request->routeIs('staff.doctors.store');
         $role = $this->selectedRole($fromDoctors ? 'doctor' : (int) $data['role_id']);
-        if (! $fromDoctors) {
-            Gate::authorize('assignRole', [User::class, $role]);
-        }
+        Gate::authorize($fromDoctors ? 'assignDoctorRole' : 'assignRole', [User::class, $role]);
 
         try {
-            $user = $this->service->createForStaff($data, $role, $request->user('staff'));
+            $user = $this->service->createForStaff($data, $role, $request->user('staff'), fixedDoctorRole: $fromDoctors);
         } catch (KnownException $exception) {
             return back()->withErrors(['account' => $exception->getMessage()]);
         }
@@ -98,9 +102,39 @@ class UserController extends Controller
             'user' => StaffUserResource::make($this->service->details($user))->resolve($request),
             'canEdit' => Gate::allows('update', $user),
             'canChangeStatus' => Gate::allows('deactivate', $user),
+            'canAssignPermissions' => Gate::allows('assignPermissions', $user),
+            'permissionSources' => Gate::allows('viewPermissions', $user) ? $this->permissionSources($request, $user) : null,
             'backUrl' => $this->listUrl(),
             'status' => $request->session()->get('status'),
         ]);
+    }
+
+    public function editPermissions(Request $request, User $user): Response
+    {
+        Gate::authorize('assignPermissions', $user);
+
+        return Inertia::render('Staff/Access/UserPermissions', [
+            'user' => StaffUserResource::make($this->service->details($user))->resolve($request),
+            'permissions' => StaffPermissionResource::collection($this->permissions->assignableBy($request->user('staff')))->resolve($request),
+            'permissionSources' => $this->permissionSources($request, $user),
+            'backUrl' => $this->destination($user),
+        ]);
+    }
+
+    public function updatePermissions(UpdateStaffPermissionsRequest $request, User $user): RedirectResponse
+    {
+        try {
+            $this->service->assignPermissions($request->user('staff'), $user, $request->validated('permission_ids'));
+        } catch (KnownException $exception) {
+            return back()->withErrors(['permission_ids' => $exception->getMessage()]);
+        }
+
+        return redirect($this->destination($user))->with('status', 'Permisos directos actualizados.');
+    }
+
+    private function permissionSources(Request $request, User $user): array
+    {
+        return array_map(fn ($permissions) => StaffPermissionResource::collection($permissions)->resolve($request), $this->service->permissionSources($user));
     }
 
     public function edit(Request $request, User $user): Response

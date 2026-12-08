@@ -4,9 +4,13 @@ namespace App\Providers;
 
 use App\Models\MedicalResult;
 use App\Models\User;
+use App\Policies\PermissionPolicy;
+use App\Policies\RolePolicy;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,13 +27,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(Role::class, RolePolicy::class);
+        Gate::policy(Permission::class, PermissionPolicy::class);
+
         Gate::before(function (Authenticatable $account, string $ability, array $arguments): ?bool {
             if (! ($account instanceof User && $account->hasRole('super-admin'))) {
                 return null;
             }
 
             $target = $arguments[0] ?? null;
-            if ($target === User::class || $target instanceof User) {
+            if (in_array($target, [User::class, Role::class, Permission::class], true) || $target instanceof User || $target instanceof Role || $target instanceof Permission) {
                 return null;
             }
 

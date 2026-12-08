@@ -4,6 +4,7 @@ import { CirclePause, CirclePlay, KeyRound, Pencil, ShieldCheck, UserRound } fro
 import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
 import StaffDetailSummary from '../../../Components/staff/StaffDetailSummary.vue'
+import StaffPermissionList from '../../../Components/staff/StaffPermissionList.vue'
 import { useStaffConfirmation } from '../../../Composables/useStaffConfirmation'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import { formatResultDate } from '../../../Utils/medicalResults'
@@ -16,6 +17,8 @@ const props = defineProps({
   backUrl: { type: String, required: true },
   canEdit: Boolean,
   canChangeStatus: Boolean,
+  canAssignPermissions: Boolean,
+  permissionSources: Object,
   status: String,
 })
 
@@ -23,6 +26,11 @@ const url = '/staff/users/' + props.user.uuid
 const genders = { male: 'Masculino', female: 'Femenino', other: 'Otro' }
 const form = useForm({ is_active: props.user.isActive })
 const confirmAction = useStaffConfirmation()
+const permissionLabels = {
+  inherited: 'Heredados del rol',
+  direct: 'Asignados directamente',
+  effective: 'Permisos efectivos',
+}
 
 async function changeStatus() {
   const active = !props.user.isActive
@@ -80,6 +88,18 @@ async function changeStatus() {
             </dl>
           </StaffDetailCard>
         </div>
+
+        <StaffDetailCard v-if="permissionSources" title="Permisos del usuario" :icon="KeyRound">
+          <div class="staff-permission-sources">
+            <details v-for="(label, source) in permissionLabels" :key="source">
+              <summary>{{ label }} ({{ permissionSources[source].length }})</summary>
+              <StaffPermissionList :permissions="permissionSources[source]" />
+            </details>
+            <div v-if="canAssignPermissions">
+              <Link :href="url + '/permissions'" class="staff-secondary-action"><Pencil :size="16" aria-hidden="true" /> Editar permisos directos</Link>
+            </div>
+          </div>
+        </StaffDetailCard>
       </div>
 
       <aside v-if="canChangeStatus" class="staff-detail-sidebar">

@@ -16,6 +16,8 @@ use App\Http\Controllers\Staff\MedicalResultController as StaffMedicalResultCont
 use App\Http\Controllers\Staff\MedicalServiceController as StaffMedicalServiceController;
 use App\Http\Controllers\Staff\ModuleController as StaffModuleController;
 use App\Http\Controllers\Staff\PatientController as StaffPatientController;
+use App\Http\Controllers\Staff\PermissionController as StaffPermissionController;
+use App\Http\Controllers\Staff\RoleController as StaffRoleController;
 use App\Http\Controllers\Staff\UserController as StaffUserController;
 use App\Http\Middleware\EnsureActiveClient;
 use App\Http\Middleware\EnsureActiveStaff;
@@ -179,10 +181,24 @@ Route::prefix('staff')->name('staff.')->middleware(['auth:staff', EnsureActiveSt
         Route::get('/{user:uuid}', [StaffUserController::class, 'show'])->whereUuid('user')->name('show');
         Route::get('/{user:uuid}/edit', [StaffUserController::class, 'edit'])->whereUuid('user')->name('edit');
         Route::put('/{user:uuid}', [StaffUserController::class, 'update'])->whereUuid('user')->name('update');
+        Route::get('/{user:uuid}/permissions', [StaffUserController::class, 'editPermissions'])->whereUuid('user')->name('permissions.edit');
+        Route::put('/{user:uuid}/permissions', [StaffUserController::class, 'updatePermissions'])->whereUuid('user')->name('permissions.update');
         Route::patch('/{user:uuid}/status', [StaffUserController::class, 'updateStatus'])->whereUuid('user')->name('status.update');
     });
-    Route::get('/roles', [StaffModuleController::class, 'show'])
-        ->defaults('module', 'roles')->name('roles.index');
+    Route::prefix('roles')->name('roles.')->middleware([EncryptHistoryMiddleware::class, 'cache.headers:private;no_store'])->group(function () {
+        Route::get('/', [StaffRoleController::class, 'index'])->name('index');
+        Route::get('/create', [StaffRoleController::class, 'create'])->name('create');
+        Route::post('/', [StaffRoleController::class, 'store'])->name('store');
+        Route::get('/{role}', [StaffRoleController::class, 'show'])->whereNumber('role')->name('show');
+        Route::get('/{role}/edit', [StaffRoleController::class, 'edit'])->whereNumber('role')->name('edit');
+        Route::put('/{role}', [StaffRoleController::class, 'update'])->whereNumber('role')->name('update');
+        Route::delete('/{role}', [StaffRoleController::class, 'destroy'])->whereNumber('role')->name('destroy');
+    });
+    Route::prefix('permissions')->name('permissions.')->middleware([EncryptHistoryMiddleware::class, 'cache.headers:private;no_store'])->group(function () {
+        Route::get('/', [StaffPermissionController::class, 'index'])->name('index');
+        Route::get('/create', [StaffPermissionController::class, 'create'])->name('create');
+        Route::post('/', [StaffPermissionController::class, 'store'])->name('store');
+    });
     Route::get('/audit', [StaffModuleController::class, 'show'])
         ->defaults('module', 'audit')->name('audit.index');
     Route::get('/settings', [StaffModuleController::class, 'show'])

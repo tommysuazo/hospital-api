@@ -2,6 +2,7 @@
 import { router } from '@inertiajs/vue3'
 import { ArrowLeft } from '@lucide/vue'
 import { useStaffPreviousPage } from '../../Composables/useStaffNavigation'
+import '../../../css/staff-detail.css'
 
 const props = defineProps({ fallback: { type: String, required: true } })
 const previousPage = useStaffPreviousPage()

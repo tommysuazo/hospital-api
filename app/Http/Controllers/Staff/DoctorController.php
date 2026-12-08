@@ -10,7 +10,9 @@ use App\Http\Requests\Staff\UpdateDoctorStatusRequest;
 use App\Http\Resources\StaffDoctorResource;
 use App\Models\Doctor;
 use App\Models\MedicalArea;
+use App\Models\User;
 use App\Services\DoctorService;
+use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -20,7 +22,10 @@ use Inertia\Response;
 
 class DoctorController extends Controller
 {
-    public function __construct(private readonly DoctorService $service) {}
+    public function __construct(
+        private readonly DoctorService $service,
+        private readonly UserService $users,
+    ) {}
 
     public function index(FilterDoctorsRequest $request): Response
     {
@@ -30,6 +35,7 @@ class DoctorController extends Controller
         $actions = $doctors->getCollection()->mapWithKeys(fn (Doctor $doctor) => [
             $doctor->uuid => ['canView' => Gate::allows('view', $doctor)],
         ]);
+        $doctorRole = Gate::allows('create', Doctor::class) ? $this->users->findStaffRole('doctor') : null;
 
         return Inertia::render('Staff/Doctors/Index', [
             'doctors' => StaffDoctorResource::collection($doctors),
@@ -37,7 +43,7 @@ class DoctorController extends Controller
             'filters' => (object) $filters,
             'medicalAreas' => fn () => $this->medicalAreaOptions(),
             'minimumDate' => now()->toDateString(),
-            'canCreate' => Gate::allows('create', Doctor::class),
+            'canCreate' => $doctorRole !== null && Gate::allows('assignDoctorRole', [User::class, $doctorRole]),
             'status' => $request->session()->get('status'),
         ]);
     }

@@ -63,7 +63,9 @@ const groups = computed(() => [
       ...(page.props.auth?.can_view_users ? [
         { label: 'Personal', href: '/staff/users', icon: UserCog },
       ] : []),
-      { label: 'Roles y permisos', href: '/staff/roles', icon: KeyRound },
+      ...(page.props.auth?.can_view_roles || page.props.auth?.can_view_permissions ? [
+        { label: 'Roles y permisos', href: page.props.auth.can_view_roles ? '/staff/roles' : '/staff/permissions', icon: KeyRound },
+      ] : []),
       { label: 'Auditoría', href: '/staff/audit', icon: ScrollText },
       { label: 'Configuración', href: '/staff/settings', icon: Settings },
     ],
@@ -71,6 +73,10 @@ const groups = computed(() => [
 ])
 
 function isActive(href) {
+  if (href === '/staff/roles' || href === '/staff/permissions') {
+    return /^\/staff\/(roles|permissions)(?:[/?]|$)/.test(page.url)
+  }
+
   return href === '/staff'
     ? page.url === '/staff' || page.url.startsWith('/staff?')
     : page.url === href || page.url.startsWith(`${href}/`) || page.url.startsWith(`${href}?`)
