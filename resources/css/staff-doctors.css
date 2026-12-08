@@ -1,4 +1,4 @@
-.staff-doctors {
+:where(.staff-doctors) {
   width: 100%;
   max-width: 1540px;
   margin: 0 auto;
@@ -148,81 +148,6 @@
   white-space: pre-wrap;
 }
 
-.staff-doctor-detail { max-width: 56.25rem; }
-
-.staff-doctor-detail__columns {
-  display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr);
-  align-items: start;
-  gap: 1rem;
-}
-
-.staff-doctor-detail__columns--with-actions {
-  grid-template-columns: 15rem minmax(0, 1fr) 14rem;
-}
-
-.staff-doctor-detail__portrait {
-  display: grid;
-  gap: .45rem;
-  width: 15rem;
-  max-width: 100%;
-}
-
-.staff-doctor-detail__photo {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: .5rem;
-  object-fit: cover;
-  color: #486b9f;
-  background: #edf3fb;
-}
-
-.staff-status.staff-doctor-detail__status {
-  justify-content: center;
-  width: 100%;
-  min-height: 2.5rem;
-  box-sizing: border-box;
-  padding: .5rem .75rem;
-  border: 1px solid;
-  border-radius: .5rem;
-  font-size: .85rem;
-  text-align: center;
-}
-
-.staff-doctor-detail__status.staff-status--completed {
-  border-color: #b2dfca;
-  color: #206247;
-  background: #d9f2e6;
-}
-
-.staff-doctor-detail__status.staff-status--cancelled {
-  border-color: #edbdc6;
-  color: #913541;
-  background: #ffe6ea;
-}
-
-.staff-doctor-detail__fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: .5rem;
-}
-
-.staff-info-card .staff-doctor-detail__fields > div {
-  display: grid;
-  align-content: start;
-  justify-content: stretch;
-  gap: .2rem;
-  padding-bottom: 0;
-}
-
-.staff-info-card .staff-doctor-detail__fields dd {
-  display: block;
-  text-align: start;
-}
-
 .staff-doctor-detail__descriptions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -230,26 +155,7 @@
   overflow-wrap: anywhere;
 }
 
-.staff-doctor-areas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .4rem;
-  margin: .8rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.staff-doctor-areas > li {
-  padding: .3rem .55rem;
-  border-radius: 999px;
-  color: #315275;
-  background: #edf3fb;
-  font-weight: 700;
-}
-
 @media (width < 750px) {
-  .staff-doctor-detail__columns,
-  .staff-doctor-detail__columns--with-actions,
   .staff-doctor-detail__descriptions { grid-template-columns: minmax(0, 1fr); }
 }
 

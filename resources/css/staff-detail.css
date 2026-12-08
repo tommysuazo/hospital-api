@@ -93,3 +93,100 @@
 @media (max-width: 572px) {
   .staff-detail-summary { align-items: flex-start; flex-direction: column; }
 }
+
+.staff-profile-detail { max-width: 56.25rem; margin-inline: auto; }
+
+.staff-profile-detail__columns {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.staff-profile-detail__columns--with-actions {
+  grid-template-columns: 15rem minmax(0, 1fr) 14rem;
+}
+
+.staff-profile-detail__portrait {
+  display: grid;
+  gap: .45rem;
+  width: 15rem;
+  max-width: 100%;
+}
+
+.staff-profile-detail__photo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: .5rem;
+  object-fit: cover;
+  color: #486b9f;
+  background: #edf3fb;
+}
+
+.staff-status.staff-profile-detail__status {
+  justify-content: center;
+  width: 100%;
+  min-height: 2.5rem;
+  box-sizing: border-box;
+  padding: .5rem .75rem;
+  border: 1px solid;
+  border-radius: .5rem;
+  font-size: .85rem;
+  text-align: center;
+}
+
+.staff-profile-detail__status.staff-status--completed {
+  border-color: #b2dfca;
+  color: #206247;
+  background: #d9f2e6;
+}
+
+.staff-profile-detail__status.staff-status--cancelled {
+  border-color: #edbdc6;
+  color: #913541;
+  background: #ffe6ea;
+}
+
+.staff-profile-detail__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .5rem;
+}
+
+.staff-info-card .staff-profile-detail__fields > div {
+  display: grid;
+  align-content: start;
+  justify-content: stretch;
+  gap: .2rem;
+  padding-bottom: 0;
+}
+
+.staff-info-card .staff-profile-detail__fields dd {
+  display: block;
+  text-align: start;
+}
+
+.staff-profile-detail__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: .8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.staff-profile-detail__tags > li {
+  padding: .3rem .55rem;
+  border-radius: 999px;
+  color: #315275;
+  background: #edf3fb;
+  font-weight: 700;
+}
+
+@media (width < 750px) {
+  .staff-profile-detail__columns,
+  .staff-profile-detail__columns--with-actions { grid-template-columns: minmax(0, 1fr); }
+}

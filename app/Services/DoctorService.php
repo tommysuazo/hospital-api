@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\DayOfWeekEnum;
 use App\Enums\LocaleEnum;
 use App\Exceptions\KnownException;
+use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\User;
 use App\Repositories\DoctorRepository;
@@ -33,6 +35,38 @@ class DoctorService
     public function details(Doctor $doctor): Doctor
     {
         return $this->doctors->loadStaffDetails($doctor);
+    }
+
+    public function schedule(Doctor $doctor): Doctor
+    {
+        return $this->doctors->loadSchedule($doctor);
+    }
+
+    public function updateSchedule(Doctor $doctor, DayOfWeekEnum $day, array $ranges): void
+    {
+        usort($ranges, fn (array $first, array $second) => $first['start_time'] <=> $second['start_time']);
+        $previousEnd = '';
+        foreach ($ranges as $range) {
+            if ($range['start_time'] >= $range['end_time']) {
+                throw new KnownException('La hora de fin debe ser posterior a la hora de inicio.');
+            }
+            if ($range['start_time'] < $previousEnd) {
+                throw new KnownException('Los rangos de un mismo día no pueden superponerse.');
+            }
+            $previousEnd = $range['end_time'];
+        }
+
+        DB::transaction(function () use ($doctor, $day, $ranges): void {
+            $doctor = $this->doctors->lockForManagement($doctor);
+            if ($ranges === [] && $this->doctors->hasActiveScheduleForDay($doctor, $day)) {
+                $appointment = $this->doctors->upcomingConfirmedDates($doctor)->first(fn (Appointment $appointment) => strtolower($appointment->appointment_date->format('l')) === $day->value);
+                if ($appointment) {
+                    throw new KnownException('Hay una cita confirmada el '.$appointment->appointment_date->format('d/m/Y').'. Reprográmala antes de quitar el horario de ese día.');
+                }
+            }
+
+            $this->doctors->replaceScheduleForDay($doctor, $day, $ranges);
+        });
     }
 
     public function medicalAreas(bool $activeOnly = false): Collection

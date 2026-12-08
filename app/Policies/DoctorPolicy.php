@@ -32,6 +32,17 @@ class DoctorPolicy
         return $this->allows($user, 'deactivate');
     }
 
+    public function viewSchedule(User $user, Doctor $doctor): bool
+    {
+        return $this->view($user, $doctor) && ($user->checkPermissionTo('doctor-schedules.view', 'web')
+            || $this->manageSchedule($user, $doctor));
+    }
+
+    public function manageSchedule(User $user, Doctor $doctor): bool
+    {
+        return $this->view($user, $doctor) && $user->checkPermissionTo('doctor-schedules.manage', 'web');
+    }
+
     private function allows(User $user, string $action): bool
     {
         return $user->is_active && $user->checkPermissionTo("doctors.{$action}", 'web');

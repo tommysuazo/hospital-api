@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Staff;
 
+use App\Enums\DayOfWeekEnum;
 use App\Exceptions\KnownException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Staff\FilterDoctorsRequest;
 use App\Http\Requests\Staff\SaveDoctorRequest;
+use App\Http\Requests\Staff\UpdateDoctorScheduleRequest;
 use App\Http\Requests\Staff\UpdateDoctorStatusRequest;
 use App\Http\Resources\StaffDoctorResource;
+use App\Http\Resources\StaffDoctorScheduleResource;
 use App\Models\Doctor;
 use App\Models\MedicalArea;
 use App\Models\User;
@@ -56,6 +59,10 @@ class DoctorController extends Controller
             'doctor' => StaffDoctorResource::make($this->service->details($doctor))->resolve($request),
             'canEdit' => Gate::allows('update', $doctor),
             'canChangeStatus' => Gate::allows('deactivate', $doctor),
+            'schedule' => Gate::allows('viewSchedule', $doctor)
+                ? StaffDoctorScheduleResource::make($this->service->schedule($doctor))->resolve($request)
+                : null,
+            'canManageSchedule' => Gate::allows('manageSchedule', $doctor),
             'canList' => Gate::allows('viewAny', Doctor::class),
             'status' => $request->session()->get('status'),
         ]);
@@ -92,6 +99,18 @@ class DoctorController extends Controller
         $this->service->setActive($doctor, $active);
 
         return $this->redirectAfterWrite($doctor, $active ? 'Doctor reactivado.' : 'Doctor suspendido.');
+    }
+
+    public function updateSchedule(UpdateDoctorScheduleRequest $request, Doctor $doctor): RedirectResponse
+    {
+        $data = $request->validated();
+        try {
+            $this->service->updateSchedule($doctor, DayOfWeekEnum::from($data['day']), $data['ranges']);
+        } catch (KnownException $exception) {
+            return back()->withErrors(['schedule' => $exception->getMessage()]);
+        }
+
+        return $this->redirectAfterWrite($doctor, 'Horario actualizado.');
     }
 
     private function medicalAreaOptions(bool $activeOnly = false): Collection

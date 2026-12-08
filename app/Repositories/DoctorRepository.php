@@ -2,6 +2,8 @@
 
 namespace App\Repositories;
 
+use App\Enums\AppointmentStatusEnum;
+use App\Enums\DayOfWeekEnum;
 use App\Models\Doctor;
 use App\Models\MedicalArea;
 use App\Models\User;
@@ -89,6 +91,48 @@ class DoctorRepository
     {
         return $doctor->load(['user', 'medicalAreas.translations', 'translations'])
             ->loadCount(['schedules as active_schedules_count' => fn ($query) => $query->where('is_active', true)]);
+    }
+
+    public function loadSchedule(Doctor $doctor): Doctor
+    {
+        return $doctor->load([
+            'schedules' => fn ($query) => $query->where('is_active', true)->orderBy('day_of_week')->orderBy('start_time'),
+            'unavailabilities' => fn ($query) => $query->where('ends_on', '>=', today()->toDateString())->orderBy('starts_on'),
+        ]);
+    }
+
+    public function hasActiveScheduleForDay(Doctor $doctor, DayOfWeekEnum $day): bool
+    {
+        return $doctor->schedules()->where('day_of_week', $day->value)->where('is_active', true)->exists();
+    }
+
+    public function upcomingConfirmedDates(Doctor $doctor): Collection
+    {
+        return $doctor->appointments()->where('status', AppointmentStatusEnum::Confirmed->value)
+            ->where('appointment_date', '>=', today()->toDateString())->select('appointment_date')->distinct()->orderBy('appointment_date')->get();
+    }
+
+    public function replaceScheduleForDay(Doctor $doctor, DayOfWeekEnum $day, array $ranges): void
+    {
+        $activeIds = [];
+
+        foreach ($ranges as $range) {
+            $schedule = $doctor->schedules()->withTrashed()->firstOrNew([
+                'day_of_week' => $day->value,
+                'start_time' => $range['start_time'].':00',
+                'end_time' => $range['end_time'].':00',
+            ]);
+            $schedule->is_active = true;
+            if ($schedule->trashed()) {
+                $schedule->restore();
+            } else {
+                $schedule->save();
+            }
+            $activeIds[] = $schedule->id;
+        }
+
+        $doctor->schedules()->where('day_of_week', $day->value)->where('is_active', true)
+            ->whereNotIn('id', $activeIds)->update(['is_active' => false]);
     }
 
     public function lockForManagement(Doctor $doctor): Doctor

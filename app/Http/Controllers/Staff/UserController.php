@@ -97,9 +97,11 @@ class UserController extends Controller
     public function show(Request $request, User $user): Response
     {
         Gate::authorize('view', $user);
+        $doctor = $this->doctors->profileForAccount($user);
 
         return Inertia::render('Staff/Users/Show', [
             'user' => StaffUserResource::make($this->service->details($user))->resolve($request),
+            'photo' => $doctor?->trashed() ? null : $doctor?->picture,
             'canEdit' => Gate::allows('update', $user),
             'canChangeStatus' => Gate::allows('deactivate', $user),
             'canAssignPermissions' => Gate::allows('assignPermissions', $user),

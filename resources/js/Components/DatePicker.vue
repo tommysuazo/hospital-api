@@ -12,6 +12,7 @@ const props = defineProps({
   minimumDate: { type: String, default: '' },
   maximumDate: { type: String, default: '' },
   isDateAvailable: { type: Function, default: () => true },
+  allowUnavailableSelection: { type: Boolean, default: false },
   allowPast: { type: Boolean, default: false },
   clearable: { type: Boolean, default: false },
   inline: { type: Boolean, default: false },
@@ -130,7 +131,11 @@ const days = computed(() => {
 })
 
 function isSelected(day) {
-  return !day.outsideRange && !day.unavailable && props.value === day.iso
+  return canSelectDate(day) && props.value === day.iso
+}
+
+function canSelectDate(day) {
+  return !day.outsideRange && (!day.unavailable || props.allowUnavailableSelection)
 }
 
 function toggleCalendar() {
@@ -139,7 +144,7 @@ function toggleCalendar() {
 }
 
 function selectDate(day) {
-  if (props.disabled || day.outsideRange || day.unavailable) return
+  if (props.disabled || !canSelectDate(day)) return
 
   if (props.editable) draft.value = displayDate(day.iso)
   emit('change', day.iso)
@@ -326,11 +331,11 @@ onBeforeUnmount(() => {
                 'calendar__day--outside': day.date.getMonth() !== displayedMonth.getMonth(),
                 'calendar__day--today': day.iso === todayKey,
                 'calendar__day--selected': isSelected(day),
-                'calendar__day--unavailable': day.unavailable,
+                'calendar__day--unavailable': day.unavailable && !isSelected(day),
               }"
-              :aria-label="day.date.toLocaleDateString(locale, { dateStyle: 'full' })"
+              :aria-label="day.date.toLocaleDateString(locale, { dateStyle: 'full' }) + (allowUnavailableSelection && day.unavailable ? (english ? ', unavailable' : ', sin consulta') : '')"
               :aria-pressed="isSelected(day)"
-              :disabled="day.outsideRange || day.unavailable"
+              :disabled="!canSelectDate(day)"
               @click="selectDate(day)"
             >
               {{ day.date.getDate() }}

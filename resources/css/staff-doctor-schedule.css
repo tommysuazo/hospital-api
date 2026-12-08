@@ -1,0 +1,59 @@
+.staff-doctor-schedule {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.staff-doctor-schedule__calendar {
+  min-width: 0;
+  padding: .7rem;
+  border: 1px solid #e1e7ef;
+  border-radius: .55rem;
+}
+
+.staff-doctor-schedule__calendar .calendar__days button:enabled:not(.calendar__day--unavailable, .calendar__day--selected) {
+  color: #206247;
+  background: #e8f7ef;
+}
+
+.staff-doctor-schedule__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .85rem;
+  margin-top: .65rem;
+  color: #657287;
+}
+
+.staff-doctor-schedule__legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.staff-doctor-schedule__legend i { width: .65rem; height: .65rem; border-radius: .2rem; background: #aadfc4; }
+.staff-doctor-schedule__legend span + span i { background: #f4b8be; }
+
+.staff-doctor-schedule__absence { margin: .65rem 0 0; color: #913541; }
+.staff-doctor-schedule__details { min-width: 0; }
+.staff-doctor-schedule__details h3 { margin: 0; color: #33445d; font-size: .95rem; }
+.staff-doctor-schedule__details p { margin: .65rem 0 0; color: #657287; line-height: 1.5; }
+
+.staff-info-card .staff-doctor-schedule__week > div {
+  display: grid;
+  justify-content: start;
+  gap: .3rem;
+}
+
+.staff-doctor-schedule__week dt { color: #43536c; font-size: .85rem; font-weight: 650; }
+
+.staff-info-card .staff-doctor-schedule__week dd {
+  justify-content: flex-start;
+  font-size: .8rem;
+  font-weight: 500;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+
+.staff-doctor-schedule__edit { margin-top: .85rem; }
+.staff-doctor-schedule__edit:disabled { opacity: .6; }
+
+@media (width < 750px) {
+  .staff-doctor-schedule { grid-template-columns: minmax(0, 1fr); }
+}

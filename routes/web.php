@@ -129,6 +129,7 @@ Route::prefix('staff')->name('staff.')->middleware(['auth:staff', EnsureActiveSt
         Route::get('/{doctor:uuid}/edit', [StaffDoctorController::class, 'edit'])->name('edit');
         Route::put('/{doctor:uuid}', [StaffDoctorController::class, 'update'])->name('update');
         Route::patch('/{doctor:uuid}/status', [StaffDoctorController::class, 'updateStatus'])->name('status.update');
+        Route::put('/{doctor:uuid}/schedule', [StaffDoctorController::class, 'updateSchedule'])->name('schedule.update');
     });
     Route::prefix('medical-results')->name('medical-results.')->middleware([
         EncryptHistoryMiddleware::class,

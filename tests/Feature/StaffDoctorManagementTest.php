@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AppointmentStatusEnum;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\DoctorSchedule;
@@ -27,6 +28,68 @@ class StaffDoctorManagementTest extends TestCase
         parent::setUp();
 
         $this->seed(RoleAndPermissionSeeder::class);
+    }
+
+    public function test_staff_can_view_the_schedule_and_only_schedule_managers_can_change_it(): void
+    {
+        $doctor = Doctor::factory()->for(User::factory())->create();
+        $monday = DoctorSchedule::factory()->for($doctor)->create(['day_of_week' => 'monday', 'start_time' => '08:00:00', 'end_time' => '12:00:00']);
+        $wednesday = DoctorSchedule::factory()->for($doctor)->create(['day_of_week' => 'wednesday']);
+        $oldRange = DoctorSchedule::factory()->for($doctor)->create(['day_of_week' => 'monday', 'start_time' => '14:00:00', 'end_time' => '18:00:00']);
+        $oldRange->delete();
+        $period = DoctorUnavailability::factory()->for($doctor)->create([
+            'starts_on' => today()->addDay(), 'ends_on' => today()->addDays(2), 'reason' => 'Motivo privado',
+        ]);
+        $show = route('staff.doctors.show', $doctor->uuid);
+        $update = route('staff.doctors.schedule.update', $doctor->uuid);
+        $ranges = [['start_time' => '09:00', 'end_time' => '12:00'], ['start_time' => '14:00', 'end_time' => '18:00']];
+
+        $viewer = User::factory()->create()->assignRole('viewer');
+        $doctorViewer = User::factory()->create()->givePermissionTo('doctors.view');
+        $manager = User::factory()->create()->assignRole('administrator');
+
+        $this->actingAs($doctorViewer, 'staff')->get($show)->assertInertia(fn (Assert $page) => $page->where('schedule', null));
+        $this->actingAs($viewer, 'staff')->get($show)->assertInertia(fn (Assert $page) => $page
+            ->where('canManageSchedule', false)->has('schedule.ranges', 2)
+            ->where('schedule.ranges.0.startTime', '08:00')
+            ->where('schedule.unavailabilities.0.startsOn', $period->starts_on->toDateString())
+            ->missing('schedule.unavailabilities.0.reason'));
+        $this->put($update, ['day' => 'monday', 'ranges' => $ranges])->assertForbidden();
+
+        $this->actingAs($manager, 'staff')->put($update, ['day' => 'monday', 'ranges' => $ranges])
+            ->assertSessionHasNoErrors()->assertRedirect($show);
+        $this->get($show)->assertInertia(fn (Assert $page) => $page
+            ->where('canManageSchedule', true)->has('schedule.ranges', 3)
+            ->where('schedule.ranges.0.startTime', '09:00')->where('schedule.ranges.1.startTime', '14:00'));
+        $this->assertFalse($monday->refresh()->is_active);
+        $this->assertTrue($wednesday->refresh()->is_active);
+        $this->assertDatabaseHas('doctor_schedules', ['id' => $oldRange->id, 'deleted_at' => null, 'is_active' => true]);
+        $this->put($update, ['day' => 'monday', 'ranges' => $ranges])->assertSessionHasNoErrors();
+        $this->assertSame(4, $doctor->schedules()->withTrashed()->count());
+    }
+
+    public function test_overlapping_ranges_and_removing_a_day_with_confirmed_appointments_are_rejected(): void
+    {
+        $admin = User::factory()->create()->assignRole('administrator');
+        $doctor = Doctor::factory()->for(User::factory())->create();
+        $schedule = DoctorSchedule::factory()->for($doctor)->create(['day_of_week' => 'monday']);
+        $appointment = Appointment::factory()->for($doctor)->create(['appointment_date' => today()->next('Monday')]);
+        $url = route('staff.doctors.schedule.update', $doctor->uuid);
+
+        $this->actingAs($admin, 'staff')->put($url, ['day' => 'monday', 'ranges' => [['start_time' => '25:00', 'end_time' => '12:00']]])
+            ->assertSessionHasErrors('ranges.0.start_time');
+        $this->put($url, ['day' => 'monday', 'ranges' => [['start_time' => '12:00', 'end_time' => '10:00']]])
+            ->assertSessionHasErrors('schedule');
+        $this->put($url, ['day' => 'monday', 'ranges' => [
+            ['start_time' => '08:00', 'end_time' => '12:00'], ['start_time' => '11:00', 'end_time' => '14:00'],
+        ]])->assertSessionHasErrors('schedule');
+        $this->put($url, ['day' => 'monday', 'ranges' => []])->assertSessionHasErrors('schedule');
+        $this->assertTrue($schedule->refresh()->is_active);
+        $this->assertSame(AppointmentStatusEnum::Confirmed->value, $appointment->refresh()->status);
+
+        $appointment->update(['status' => AppointmentStatusEnum::Cancelled->value]);
+        $this->put($url, ['day' => 'monday', 'ranges' => []])->assertSessionHasNoErrors();
+        $this->assertFalse($schedule->refresh()->is_active);
     }
 
     public function test_staff_can_search_a_doctor_by_full_name_and_view_a_suspended_profile(): void

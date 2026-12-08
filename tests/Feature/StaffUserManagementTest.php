@@ -53,6 +53,7 @@ class StaffUserManagementTest extends TestCase
 
         $this->get($show)->assertInertia(fn (Assert $page) => $page
             ->component('Staff/Users/Show')->where('user.uuid', $profile->uuid)->missing('user.password')
+            ->where('photo', null)
             ->where('user.roles.0.label', 'Laboratorio')
             ->where('canEdit', false)->where('canChangeStatus', false));
         $this->get(route('staff.users.create'))->assertForbidden();
@@ -211,6 +212,7 @@ class StaffUserManagementTest extends TestCase
 
         $worker = User::query()->where('email', 'personal@example.test')->sole();
         $doctor = $worker->doctor()->sole();
+        $this->get(route('staff.users.show', $worker->uuid))->assertInertia(fn (Assert $page) => $page->where('photo', $doctor->picture));
         $photoPath = substr($doctor->picture, strlen('/storage/'));
         Storage::disk('public')->assertExists($photoPath);
         $this->assertTrue($worker->hasRole('doctor'));
