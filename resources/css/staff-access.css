@@ -68,7 +68,24 @@
 .staff-permission-groups small { display: block; color: #657287; font-size: .75rem; }
 .staff-permission-groups input { margin-top: .17rem; accent-color: var(--color-accent-dark); }
 
-.staff-permission-sources { display: grid; gap: .6rem; }
+.staff-permission-sources { display: grid; gap: .6rem; margin-top: .85rem; }
 .staff-permission-sources details { border: 1px solid #e1e7ef; border-radius: .5rem; padding: .55rem; }
-.staff-permission-sources summary { color: #43536c; cursor: pointer; font-size: .85rem; font-weight: 600; }
+.staff-permission-sources summary {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  list-style: none;
+  color: #43536c;
+  cursor: pointer;
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.staff-permission-sources summary::-webkit-details-marker { display: none; }
+.staff-permission-sources summary svg { flex: none; transition: transform .15s ease; }
+.staff-permission-sources details[open] > summary svg { transform: rotate(90deg); }
 .staff-permission-sources details[open] > :not(summary) { margin-top: .6rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .staff-permission-sources summary svg { transition: none; }
+}

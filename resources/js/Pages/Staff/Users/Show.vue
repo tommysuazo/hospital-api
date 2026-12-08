@@ -1,6 +1,6 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3'
-import { CirclePause, CirclePlay, KeyRound, Pencil, ShieldCheck, UserRound } from '@lucide/vue'
+import { ChevronRight, CirclePause, CirclePlay, KeyRound, Pencil, ShieldCheck, UserRound } from '@lucide/vue'
 import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
 import StaffPermissionList from '../../../Components/staff/StaffPermissionList.vue'
@@ -27,7 +27,6 @@ const genders = { male: 'Masculino', female: 'Femenino', other: 'Otro' }
 const form = useForm({ is_active: props.user.isActive })
 const confirmAction = useStaffConfirmation()
 const permissionLabels = {
-  inherited: 'Heredados del rol',
   direct: 'Asignados directamente',
   effective: 'Permisos efectivos',
 }
@@ -106,7 +105,10 @@ async function changeStatus() {
       <StaffDetailCard v-if="permissionSources" title="Permisos del usuario" :icon="KeyRound">
         <div class="staff-permission-sources">
           <details v-for="(label, source) in permissionLabels" :key="source">
-            <summary>{{ label }} ({{ permissionSources[source].length }})</summary>
+            <summary>
+              <ChevronRight :size="16" aria-hidden="true" />
+              {{ label }} ({{ permissionSources[source].length }})
+            </summary>
             <StaffPermissionList :permissions="permissionSources[source]" />
           </details>
           <div v-if="canAssignPermissions">
