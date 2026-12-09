@@ -1,17 +1,3 @@
-export const insurers = [
-  { name: 'ARS Universal', logo: 'ars-universal.png' },
-  { name: 'Humano', logo: 'humano.png' },
-  { name: 'SeNaSa', logo: 'senasa.webp' },
-  { name: 'ARS CMD', logo: 'ars-cmd.png' },
-  { name: 'ARS SIMAG', logo: 'ars-simag.png' },
-  { name: 'ARS Renacer', logo: 'ars-renacer.png' },
-  { name: 'ARS Futuro', logo: 'ars-futuro.png' },
-  { name: 'BMI', logo: 'bmi.png' },
-  { name: 'ARS Yunen', logo: 'ars-yunen.png' },
-  { name: 'ARS MetaSalud', logo: 'metasalud.png' },
-  { name: 'MAPFRE Salud ARS', logo: 'mapfre.webp' },
-]
-
 export const translations = {
   es: {
     nav: {

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Doctor;
 use App\Models\MedicalService;
 use App\Repositories\DoctorRepository;
+use App\Repositories\InsuranceRepository;
 use App\Repositories\MedicalAreaRepository;
 use App\Repositories\MedicalServiceCategoryRepository;
 use App\Repositories\MedicalServiceRepository;
@@ -17,12 +18,14 @@ class PublicSiteService
         private readonly MedicalAreaRepository $medicalAreaRepository,
         private readonly MedicalServiceCategoryRepository $medicalServiceCategoryRepository,
         private readonly MedicalServiceRepository $medicalServiceRepository,
+        private readonly InsuranceRepository $insuranceRepository,
     ) {}
 
     /**
      * @return array{
      *     medicalAreas: Collection,
      *     medicalServices: Collection,
+     *     insurances: Collection,
      * }
      */
     public function getHomeData(): array
@@ -30,6 +33,7 @@ class PublicSiteService
         return [
             'medicalAreas' => $this->medicalAreaRepository->getPublicTranslatedList(),
             'medicalServices' => $this->medicalServiceRepository->getPublicList(),
+            'insurances' => $this->insuranceRepository->getPublicList(),
         ];
     }
 

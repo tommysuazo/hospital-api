@@ -14,6 +14,7 @@ defineOptions({ layout: PublicLayout })
 defineProps({
   medicalAreas: { type: Array, default: () => [] },
   medicalServices: { type: Array, default: () => [] },
+  insurances: { type: Array, default: () => [] },
 })
 </script>
 
@@ -23,7 +24,7 @@ defineProps({
     <HeroSection />
     <ServicesSection :medical-services="medicalServices" />
     <MedicalAreasSection :medical-areas="medicalAreas" />
-    <InsuranceSection />
+    <InsuranceSection :insurances="insurances" />
     <AboutSection />
     <TestimonialsSection />
     <ContactSection />

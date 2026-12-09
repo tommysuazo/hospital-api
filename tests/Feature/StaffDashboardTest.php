@@ -130,8 +130,6 @@ class StaffDashboardTest extends TestCase
         $staff = User::factory()->create();
         $modules = [
             '/staff/facilities' => 'facilities',
-            '/staff/insurance' => 'insurance',
-            '/staff/documents' => 'documents',
             '/staff/audit' => 'audit',
             '/staff/settings' => 'settings',
         ];

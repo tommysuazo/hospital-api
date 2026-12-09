@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             DoctorSeeder::class,
             AppointmentSeeder::class,
             MedicalServiceSeeder::class,
+            InsuranceSeeder::class,
         ]);
     }
 }

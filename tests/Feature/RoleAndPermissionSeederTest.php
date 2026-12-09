@@ -19,7 +19,7 @@ class RoleAndPermissionSeederTest extends TestCase
     {
         $this->seed(RoleAndPermissionSeeder::class);
 
-        $this->assertDatabaseCount('permissions', 55);
+        $this->assertDatabaseCount('permissions', 60);
         $this->assertDatabaseCount('roles', 7);
 
         $this->assertSame([
@@ -39,8 +39,9 @@ class RoleAndPermissionSeederTest extends TestCase
         $superAdmin = Role::findByName('super-admin');
         $administrator = Role::findByName('administrator');
 
-        $this->assertCount(55, $superAdmin->permissions);
+        $this->assertCount(60, $superAdmin->permissions);
         $this->assertTrue($administrator->hasPermissionTo('roles.assign'));
+        $this->assertTrue($administrator->hasPermissionTo('insurances.deactivate'));
         $this->assertFalse($administrator->hasPermissionTo('roles.delete'));
         $this->assertFalse($administrator->hasPermissionTo('permissions.assign'));
         $this->assertFalse($administrator->hasPermissionTo('permissions.create'));
@@ -58,6 +59,8 @@ class RoleAndPermissionSeederTest extends TestCase
 
         $this->assertTrue($receptionist->hasPermissionTo('appointments.create'));
         $this->assertFalse($receptionist->hasPermissionTo('medical-results.view'));
+        $this->assertTrue($receptionist->hasPermissionTo('insurances.view'));
+        $this->assertFalse($receptionist->hasPermissionTo('insurances.update'));
 
         $this->assertTrue($doctor->hasPermissionTo('medical-results.publish'));
         $this->assertFalse($doctor->hasPermissionTo('users.update'));
@@ -87,9 +90,9 @@ class RoleAndPermissionSeederTest extends TestCase
         $this->seed(RoleAndPermissionSeeder::class);
         $this->seed(RoleAndPermissionSeeder::class);
 
-        $this->assertDatabaseCount('permissions', 55);
+        $this->assertDatabaseCount('permissions', 60);
         $this->assertDatabaseCount('roles', 7);
-        $this->assertSame(55, Permission::query()->distinct()->count('name'));
+        $this->assertSame(60, Permission::query()->distinct()->count('name'));
     }
 
     public function test_it_syncs_roles_when_model_events_are_disabled(): void

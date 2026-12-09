@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\PublicInsuranceResource;
 use App\Http\Resources\PublicMedicalAreaResource;
 use App\Http\Resources\PublicMedicalServiceCategoryResource;
 use App\Http\Resources\PublicMedicalServiceResource;
@@ -28,6 +29,7 @@ class PageController extends Controller
             'medicalServices' => PublicMedicalServiceResource::collection(
                 $data['medicalServices']
             )->resolve($request),
+            'insurances' => PublicInsuranceResource::collection($data['insurances'])->resolve($request),
         ]);
     }
 

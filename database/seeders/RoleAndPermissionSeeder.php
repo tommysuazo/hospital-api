@@ -55,6 +55,12 @@ class RoleAndPermissionSeeder extends Seeder
         'medical-services.update',
         'medical-services.delete',
 
+        'insurances.viewAny',
+        'insurances.view',
+        'insurances.create',
+        'insurances.update',
+        'insurances.deactivate',
+
         'medical-results.viewAny',
         'medical-results.view',
         'medical-results.create',
@@ -139,6 +145,8 @@ class RoleAndPermissionSeeder extends Seeder
                 'medical-areas.view',
                 'medical-services.viewAny',
                 'medical-services.view',
+                'insurances.viewAny',
+                'insurances.view',
             ],
             'doctor' => StaffAccess::DOCTOR_PERMISSIONS,
             'laboratory' => [
@@ -199,6 +207,8 @@ class RoleAndPermissionSeeder extends Seeder
                 'roles.viewAny',
                 'permissions.viewAny',
                 'settings.view',
+                'insurances.viewAny',
+                'insurances.view',
             ],
         ];
     }

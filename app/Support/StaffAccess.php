@@ -51,6 +51,7 @@ class StaffAccess
         'doctor-unavailabilities' => 'Ausencias médicas',
         'medical-areas' => 'Áreas médicas',
         'medical-services' => 'Servicios médicos',
+        'insurances' => 'Seguros',
         'medical-results' => 'Resultados médicos',
         'users' => 'Personal',
         'roles' => 'Roles',

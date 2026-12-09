@@ -6,7 +6,6 @@ import {
   Building2,
   CalendarClock,
   CalendarDays,
-  FileText,
   FlaskConical,
   KeyRound,
   LayoutDashboard,
@@ -55,8 +54,9 @@ const groups = computed(() => [
         { label: 'Servicios médicos', href: '/staff/medical-services', icon: Activity },
       ] : []),
       { label: 'Instalaciones', href: '/staff/facilities', icon: Building2 },
-      { label: 'Seguros', href: '/staff/insurance', icon: ShieldCheck },
-      { label: 'Documentos', href: '/staff/documents', icon: FileText },
+      ...(page.props.auth?.can_view_insurances ? [
+        { label: 'Seguros', href: '/staff/insurance', icon: ShieldCheck },
+      ] : []),
     ],
   },
   {

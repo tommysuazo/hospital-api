@@ -13,6 +13,7 @@ use App\Http\Controllers\Staff\AppointmentController as StaffAppointmentControll
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\DoctorController as StaffDoctorController;
 use App\Http\Controllers\Staff\DoctorScheduleController as StaffDoctorScheduleController;
+use App\Http\Controllers\Staff\InsuranceController as StaffInsuranceController;
 use App\Http\Controllers\Staff\MedicalAreaController as StaffMedicalAreaController;
 use App\Http\Controllers\Staff\MedicalResultController as StaffMedicalResultController;
 use App\Http\Controllers\Staff\MedicalServiceController as StaffMedicalServiceController;
@@ -183,10 +184,15 @@ Route::prefix('staff')->name('staff.')->middleware(['auth:staff', EnsureActiveSt
     });
     Route::get('/facilities', [StaffModuleController::class, 'show'])
         ->defaults('module', 'facilities')->name('facilities.index');
-    Route::get('/insurance', [StaffModuleController::class, 'show'])
-        ->defaults('module', 'insurance')->name('insurance.index');
-    Route::get('/documents', [StaffModuleController::class, 'show'])
-        ->defaults('module', 'documents')->name('documents.index');
+    Route::prefix('insurance')->name('insurance.')->group(function () {
+        Route::get('/', [StaffInsuranceController::class, 'index'])->name('index');
+        Route::get('/create', [StaffInsuranceController::class, 'create'])->name('create');
+        Route::post('/', [StaffInsuranceController::class, 'store'])->name('store');
+        Route::get('/{insurance}', [StaffInsuranceController::class, 'show'])->whereNumber('insurance')->name('show');
+        Route::get('/{insurance}/edit', [StaffInsuranceController::class, 'edit'])->whereNumber('insurance')->name('edit');
+        Route::put('/{insurance}', [StaffInsuranceController::class, 'update'])->whereNumber('insurance')->name('update');
+        Route::patch('/{insurance}/status', [StaffInsuranceController::class, 'updateStatus'])->whereNumber('insurance')->name('status.update');
+    });
     Route::prefix('users')->name('users.')->middleware([
         EncryptHistoryMiddleware::class,
         'cache.headers:private;no_store',
