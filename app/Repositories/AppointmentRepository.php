@@ -161,18 +161,16 @@ class AppointmentRepository
             'medical_area_id' => $data['medical_area_id'],
             'appointment_for' => $data['appointment_for'],
             'appointment_date' => $data['appointment_date'],
-            'appointment_time' => $data['appointment_time'] ?? null,
             'turn_number' => $data['turn_number'],
             'reason' => $data['reason'] ?? null,
             'status' => $data['status'],
         ]);
     }
 
-    public function reschedule(Appointment $appointment, string $date, int $turnNumber, ?string $time): Appointment
+    public function reschedule(Appointment $appointment, string $date, int $turnNumber): Appointment
     {
         $appointment->update([
             'appointment_date' => $date,
-            'appointment_time' => $time,
             'turn_number' => $turnNumber,
         ]);
 
@@ -199,7 +197,6 @@ class AppointmentRepository
                 'medical_area_id' => $appointment->medical_area_id,
                 'appointment_for' => $appointment->appointment_for,
                 'appointment_date' => $appointment->appointment_date->toDateString(),
-                'appointment_time' => $appointment->appointment_time,
                 'turn_number' => $appointment->turn_number,
                 'reason' => $appointment->reason,
             ],
@@ -219,7 +216,6 @@ class AppointmentRepository
                 'medical_area_id' => $appointment->medical_area_id,
                 'appointment_for' => $appointment->appointment_for,
                 'appointment_date' => $appointment->appointment_date->toDateString(),
-                'appointment_time' => $appointment->appointment_time,
                 'turn_number' => $appointment->turn_number,
                 'status' => $appointment->status,
             ],

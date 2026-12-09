@@ -6,5 +6,5 @@ return [
     'weekly_saved' => 'Schedules saved.',
     'absence_saved' => 'Absence saved.',
     'absence_cancelled' => 'Absence cancelled.',
-    'slot_unavailable' => 'That time is unavailable. Appointments require at least four hours’ notice.',
+    'date_full' => 'No appointments are available for that date.',
 ];

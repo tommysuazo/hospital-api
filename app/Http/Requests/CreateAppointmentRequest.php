@@ -38,7 +38,6 @@ class CreateAppointmentRequest extends FormRequest
                 Rule::in(array_column(AppointmentForEnum::cases(), 'value')),
             ],
             'appointment_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.DoctorAvailabilityService::now()->toDateString()],
-            'appointment_time' => ['nullable', 'date_format:H:i'],
             'reason' => ['nullable', 'string', 'max:1000'],
         ];
     }

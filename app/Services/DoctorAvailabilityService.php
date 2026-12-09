@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Appointment;
 use Carbon\CarbonImmutable;
 
 class DoctorAvailabilityService
@@ -100,36 +99,16 @@ class DoctorAvailabilityService
         ];
     }
 
-    public function slots(array $ranges): array
+    public function dailyCapacity(array $ranges): int
     {
-        $slots = [];
+        $capacity = 0;
         foreach ($ranges as $range) {
-            $start = (int) ceil($this->minutes($range['start']) / self::SLOT_MINUTES) * self::SLOT_MINUTES;
-            $end = $this->minutes($range['end']);
-            for ($time = $start; $time + self::SLOT_MINUTES <= $end; $time += self::SLOT_MINUTES) {
-                $slots[] = $this->time($time);
-            }
+            $start = (int) ceil($this->minutes($range['start']) / self::SLOT_MINUTES);
+            $end = intdiv($this->minutes($range['end']), self::SLOT_MINUTES);
+            $capacity += max(0, $end - $start);
         }
 
-        return $slots;
-    }
-
-    /** @param iterable<Appointment> $bookings */
-    public function bookableSlots(string $date, array $ranges, iterable $bookings, CarbonImmutable $earliest): array
-    {
-        $occupied = [];
-        $untimed = 0;
-        foreach ($bookings as $booking) {
-            if ($booking->appointment_time === null) {
-                $untimed++;
-            } else {
-                $occupied[substr($booking->appointment_time, 0, 5)] = true;
-            }
-        }
-
-        $unoccupied = array_values(array_filter($this->slots($ranges), fn (string $slot) => ! isset($occupied[$slot])));
-
-        return array_values(array_filter(array_slice($unoccupied, $untimed), fn (string $slot) => CarbonImmutable::parse($date.' '.$slot, self::TIMEZONE)->gte($earliest)));
+        return $capacity;
     }
 
     private function dateValue(mixed $date): string

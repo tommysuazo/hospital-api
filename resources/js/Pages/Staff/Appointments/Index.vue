@@ -1,5 +1,4 @@
 <script setup>
-import { formatScheduleTime } from '../../../Utils/doctorSchedule'
 import { computed, reactive } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import {
@@ -161,7 +160,7 @@ function formatDate(date) {
       >
         <template #cell-date="{ row: appointment }">
           <strong><time :datetime="appointment.date">{{ formatDate(appointment.date) }}</time></strong>
-          <small>Turno #{{ appointment.turnNumber }}<template v-if="appointment.time"> · {{ formatScheduleTime(appointment.time) }}</template></small>
+          <small>Turno #{{ appointment.turnNumber }}</small>
         </template>
         <template #cell-client="{ value: client }">
           <div class="staff-person">

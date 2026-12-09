@@ -33,7 +33,6 @@ class StoreAppointmentRequest extends FormRequest
             'medical_area_slug' => ['required', 'string', 'max:255'],
             'appointment_for' => ['required', Rule::enum(AppointmentForEnum::class)],
             'appointment_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.DoctorAvailabilityService::now()->toDateString()],
-            'appointment_time' => ['nullable', 'date_format:H:i'],
             'reason' => ['nullable', 'string', 'max:1000'],
         ];
     }

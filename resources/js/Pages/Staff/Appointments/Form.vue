@@ -22,13 +22,12 @@ const props = defineProps({
 })
 
 const editing = computed(() => Boolean(props.appointment))
-const form = useForm(editing.value ? { appointment_date: props.appointment.date, appointment_time: props.appointment.time || '' } : {
+const form = useForm(editing.value ? { appointment_date: props.appointment.date } : {
   client_uuid: '',
   doctor_uuid: '',
   medical_area_slug: '',
   appointment_for: 'self',
   appointment_date: '',
-  appointment_time: '',
   reason: '',
 })
 const areaFilter = ref('')
@@ -38,8 +37,8 @@ const dateMessages = {
   past: 'La fecha no puede estar en el pasado.',
   'no-schedule': 'El doctor no consulta ese día.',
   absence: 'El doctor tiene una ausencia registrada en esa fecha.',
-  'no-slots': 'No hay horas disponibles con al menos cuatro horas de anticipación.',
-  available: 'La fecha está dentro de la disponibilidad habitual.',
+  'no-slots': 'No quedan cupos para la fecha seleccionada.',
+  available: 'Hay cupo para la fecha seleccionada.',
 }
 const medicalAreas = computed(() => {
   const areas = new Map()
@@ -59,10 +58,10 @@ const appointmentAreaOptions = computed(() => selectedDoctorAreas.value.map((are
 const selectedArea = computed(() => selectedDoctorAreas.value.find((area) => area.slug === form.medical_area_slug))
 const onlyAreaSlug = computed(() => selectedDoctorAreas.value.length === 1 ? selectedDoctorAreas.value[0].slug : '')
 const booking = useDoctorBookingCalendar(() => selectedDoctor.value ? (editing.value ? '/staff/appointments/' + props.appointment.uuid + '/availability' : '/doctors/' + selectedDoctor.value.uuid + '/availability') : '', () => (form.appointment_date || props.minimumDate))
-const timeOptions = computed(() => booking.options(form.appointment_date))
 const dateAvailability = computed(() => booking.status(form.appointment_date))
 const isConsultationDate = booking.available
-const canSubmit = computed(() => (editing.value || (form.client_uuid && selectedArea.value)) && dateAvailability.value === 'available' && timeOptions.value.some(option => option.value === form.appointment_time) && !form.processing)
+const canSubmit = computed(() => (editing.value || (form.client_uuid && selectedArea.value))
+  && dateAvailability.value === 'available' && !booking.loading.value && !form.processing)
 
 if (!editing.value) {
   watch(areaFilter, (slug) => {
@@ -168,15 +167,11 @@ function submit() {
                 :is-date-available="isConsultationDate"
                 :disabled="!selectedDoctor"
                 @month-change="booking.load"
-                @change="form.appointment_date = $event; form.appointment_time = ''; form.clearErrors('appointment_date', 'appointment_time', 'appointment')"
+                @change="form.appointment_date = $event; form.clearErrors('appointment_date', 'appointment')"
               />
               <small v-if="form.errors.appointment_date">{{ form.errors.appointment_date }}</small>
-            </div>
-            <div class="staff-field">
-              <SelectDropdown v-model="form.appointment_time" trigger-id="appointment-time" :label="'Hora'"
-                :placeholder="'Selecciona una hora'" :options="timeOptions" :disabled="booking.loading.value || !timeOptions.length" :error="form.errors.appointment_time" />
-              <small v-if="booking.loading.value" role="status">{{ 'Cargando disponibilidad…' }}</small>
-              <button v-if="booking.error.value" type="button" class="appointment-availability-retry" @click="booking.load(booking.month.value)">{{ 'No se pudo cargar la disponibilidad. Reintentar.' }}</button>
+              <small v-if="booking.loading.value" role="status">Cargando disponibilidad…</small>
+              <button v-if="booking.error.value" type="button" class="appointment-availability-retry" @click="booking.load(booking.month.value)">No se pudo cargar la disponibilidad. Reintentar.</button>
             </div>
             <div class="staff-schedule-summary"><span><Clock3 :size="16" /> Horario habitual</span><template v-if="selectedDoctor"><p>{{ [...new Set(selectedDoctor.schedules.map((item) => dayLabels[item.dayOfWeek]))].join(', ') }}</p><small v-for="schedule in selectedDoctor.schedules" :key="`${schedule.dayOfWeek}-${schedule.startTime}`">{{ dayLabels[schedule.dayOfWeek] }} · {{ formatTime(schedule.startTime) }}–{{ formatTime(schedule.endTime) }}</small></template><p v-else>{{ editing ? 'El doctor de esta cita no tiene disponibilidad para reprogramarla.' : 'Selecciona un doctor.' }}</p></div>
           </div>

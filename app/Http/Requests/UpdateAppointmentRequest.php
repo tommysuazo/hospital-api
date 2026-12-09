@@ -17,7 +17,6 @@ class UpdateAppointmentRequest extends FormRequest
     {
         return [
             'appointment_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.DoctorAvailabilityService::now()->toDateString()],
-            'appointment_time' => ['nullable', 'date_format:H:i'],
             'doctor_uuid' => ['missing'],
             'medical_area_slug' => ['missing'],
             'client_uuid' => ['missing'],

@@ -2,7 +2,6 @@
 import { Link } from '@inertiajs/vue3'
 import StaffConfirmationDialog from './StaffConfirmationDialog.vue'
 import { dateLabel } from '../../Utils/scheduleCopy'
-import { formatScheduleTime } from '../../Utils/doctorSchedule'
 
 defineProps({
   appointments: Array,
@@ -25,7 +24,7 @@ const emit = defineEmits(['confirm'])
   >
     <ul class="staff-schedule-impact">
       <li v-for="appointment in appointments" :key="appointment.uuid">
-        <span>{{ dateLabel(appointment.date, locale, { dateStyle: 'medium' }) }} · {{ appointment.time ? formatScheduleTime(appointment.time, locale) : copy.noTime }}</span>
+        <span>{{ dateLabel(appointment.date, locale, { dateStyle: 'medium' }) }}</span>
         <Link v-if="appointment.url" :href="appointment.url">{{ copy.turn }} #{{ appointment.turn }}</Link>
         <strong v-else>{{ copy.turn }} #{{ appointment.turn }}</strong>
       </li>

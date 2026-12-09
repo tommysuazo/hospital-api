@@ -6,7 +6,7 @@ return [
     'weekly_saved' => 'Horarios guardados.',
     'absence_saved' => 'Ausencia guardada.',
     'absence_cancelled' => 'Ausencia cancelada.',
-    'slot_unavailable' => 'No hay disponibilidad para esa hora. Las citas deben reservarse con al menos cuatro horas de anticipación.',
+    'date_full' => 'No quedan cupos para la fecha seleccionada.',
     'validation' => [
         'required' => 'Completa el campo :attribute.',
         'required_if' => 'Agrega al menos una franja para cada día habilitado.',

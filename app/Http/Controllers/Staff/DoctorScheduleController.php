@@ -128,7 +128,6 @@ class DoctorScheduleController extends Controller
             'appointments' => $impact['appointments']->map(fn (Appointment $appointment) => [
                 'uuid' => $appointment->uuid,
                 'date' => $appointment->appointment_date->toDateString(),
-                'time' => $appointment->appointment_time === null ? null : substr($appointment->appointment_time, 0, 5),
                 'turn' => $appointment->turn_number,
                 'url' => Gate::allows('view', $appointment) ? route('staff.appointments.show', $appointment->uuid) : null,
             ]),

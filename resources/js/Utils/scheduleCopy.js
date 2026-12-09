@@ -18,7 +18,7 @@ export const scheduleCopy = {
     confirmCancel: 'Se restablecerá el horario habitual en las fechas afectadas, salvo que haya otras ausencias.',
     emptyList: 'No se encontraron ausencias.', pagination: 'Paginación de ausencias', availability: 'Disponibilidad',
     affectedTitle: 'Citas afectadas', affectedMessage: 'Estas citas se conservarán. Puedes reprogramarlas o cancelarlas desde Citas.',
-    confirm: 'Confirmar y guardar', turn: 'Turno', noTime: 'Sin hora asignada', date: 'Fecha',
+    confirm: 'Confirmar y guardar', turn: 'Turno', date: 'Fecha',
     networkError: 'No se pudo completar la solicitud. Inténtalo de nuevo.',
   },
   en: {
@@ -38,7 +38,7 @@ export const scheduleCopy = {
     confirmCancel: 'Regular hours will resume on the affected dates unless other absences still apply.',
     emptyList: 'No absences found.', pagination: 'Absence pagination', availability: 'Availability',
     affectedTitle: 'Affected appointments', affectedMessage: 'These appointments will be kept. You can reschedule or cancel them in Appointments.',
-    confirm: 'Confirm and save', turn: 'Turn', noTime: 'No assigned time', date: 'Date',
+    confirm: 'Confirm and save', turn: 'Turn', date: 'Date',
     networkError: 'The request could not be completed. Please try again.',
   },
 }

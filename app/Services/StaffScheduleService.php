@@ -220,11 +220,10 @@ class StaffScheduleService
             ->flatMap(function (Collection $appointments, string $date) use ($doctor, $schedules, $absences): Collection {
                 $old = $this->availability->forDate($date, $doctor->schedules, $doctor->unavailabilities);
                 $new = $this->availability->forDate($date, $schedules, $absences);
-                $lost = array_diff($this->availability->slots($old['consultations']), $this->availability->slots($new['consultations']));
 
-                return $appointments->filter(fn (Appointment $appointment) => $appointment->appointment_time === null
-                    ? $lost !== []
-                    : in_array(substr($appointment->appointment_time, 0, 5), $lost, true));
+                return $this->availability->dailyCapacity($new['consultations']) < $this->availability->dailyCapacity($old['consultations'])
+                    ? $appointments
+                    : collect();
             })->values();
 
         return [

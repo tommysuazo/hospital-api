@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import { CircleAlert, Clock3, Pencil, ShieldCheck, Stethoscope } from '@lucide/vue'
 import DatePicker from '../../../Components/DatePicker.vue'
-import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import { useLanguage } from '../../../Composables/useLanguage'
 import ClientPortalLayout from '../../../Layouts/ClientPortalLayout.vue'
 import { useDoctorBookingCalendar } from '../../../Composables/useDoctorBookingCalendar'
@@ -20,22 +19,20 @@ const props = defineProps({
 const { language } = useLanguage()
 const form = useForm({
   appointment_date: props.appointment.date,
-  appointment_time: props.appointment.time || '',
 })
 const dayLabels = { monday: 'lunes', tuesday: 'martes', wednesday: 'miércoles', thursday: 'jueves', friday: 'viernes', saturday: 'sábado', sunday: 'domingo' }
 const dateMessages = {
   past: 'La fecha no puede estar en el pasado.',
   'no-schedule': 'El doctor no consulta ese día de la semana.',
   absence: 'El doctor no está disponible en esa fecha.',
-  'no-slots': 'No hay horas disponibles con al menos cuatro horas de anticipación.',
-  available: 'La fecha coincide con el horario habitual del doctor.',
+  'no-slots': 'No quedan cupos para la fecha seleccionada.',
+  available: 'Hay cupo para la fecha seleccionada.',
 }
 
 const booking = useDoctorBookingCalendar(() => props.reschedulingDoctor ? '/portal/appointments/' + props.appointment.uuid + '/availability' : '', () => (form.appointment_date || props.minimumDate))
-const timeOptions = computed(() => booking.options(form.appointment_date, language.value === 'en' ? 'en-US' : 'es-DO'))
 const dateAvailability = computed(() => booking.status(form.appointment_date))
 const isConsultationDate = booking.available
-const canSubmit = computed(() => dateAvailability.value === 'available' && timeOptions.value.some(option => option.value === form.appointment_time) && !form.processing)
+const canSubmit = computed(() => dateAvailability.value === 'available' && !booking.loading.value && !form.processing)
 
 function formatTime(time) { const [hour, minute] = time.split(':').map(Number); return new Intl.DateTimeFormat('es-DO', { hour: 'numeric', minute: '2-digit' }).format(new Date(2026, 0, 1, hour, minute)) }
 function submit() {
@@ -71,13 +68,9 @@ function submit() {
                 :disabled="!reschedulingDoctor"
                 :english="language === 'en'"
                 @month-change="booking.load"
-                @change="form.appointment_date = $event; form.appointment_time = ''; form.clearErrors('appointment_date', 'appointment_time', 'appointment')"
+                @change="form.appointment_date = $event; form.clearErrors('appointment_date', 'appointment')"
               />
               <small v-if="form.errors.appointment_date" class="appointment-field__error">{{ form.errors.appointment_date }}</small>
-            </div>
-            <div class="appointment-field">
-              <SelectDropdown v-model="form.appointment_time" trigger-id="appointment-time" :label="language === 'en' ? 'Time' : 'Hora'"
-                :placeholder="language === 'en' ? 'Select a time' : 'Selecciona una hora'" :options="timeOptions" :disabled="booking.loading.value || !timeOptions.length" :error="form.errors.appointment_time" />
               <small v-if="booking.loading.value" role="status">{{ language === 'en' ? 'Loading availability…' : 'Cargando disponibilidad…' }}</small>
               <button v-if="booking.error.value" type="button" class="appointment-availability-retry" @click="booking.load(booking.month.value)">{{ language === 'en' ? 'Unable to load availability. Retry.' : 'No se pudo cargar la disponibilidad. Reintentar.' }}</button>
             </div>

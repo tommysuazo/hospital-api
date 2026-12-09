@@ -1,5 +1,4 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { formatScheduleTime } from '../Utils/doctorSchedule'
 
 export function useDoctorBookingCalendar(endpoint, initialDate) {
   const days = shallowRef({})
@@ -49,13 +48,9 @@ export function useDoctorBookingCalendar(endpoint, initialDate) {
     return date ? days.value[date]?.status ?? null : null
   }
 
-  function options(date, locale = 'es-DO') {
-    return (days.value[date]?.slots ?? []).map(time => ({ value: time, label: formatScheduleTime(time, locale) }))
-  }
-
   onMounted(reset)
   watch(endpoint, reset)
   onBeforeUnmount(() => request?.abort())
 
-  return { days, loading, error, month, load, status, options, available: date => status(date) === 'available' }
+  return { days, loading, error, month, load, status, available: date => status(date) === 'available' }
 }

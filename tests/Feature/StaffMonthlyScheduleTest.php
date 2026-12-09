@@ -69,7 +69,7 @@ class StaffMonthlyScheduleTest extends TestCase
     {
         $manager = User::factory()->create()->assignRole('administrator');
         [$doctor] = $this->doctor();
-        $appointment = Appointment::factory()->for($doctor)->create(['appointment_date' => '2026-12-14', 'appointment_time' => '08:30']);
+        $appointment = Appointment::factory()->for($doctor)->create(['appointment_date' => '2026-12-14']);
         $url = route('staff.schedules.weekly.update', $doctor->uuid);
         $preview = route('staff.schedules.weekly.preview', $doctor->uuid);
         $days = array_map(fn (DayOfWeekEnum $day) => ['day' => $day->value, 'enabled' => false, 'ranges' => []], DayOfWeekEnum::cases());
@@ -79,6 +79,7 @@ class StaffMonthlyScheduleTest extends TestCase
         $days[0]['ranges'] = [['start_time' => '09:00', 'end_time' => '12:00'], ['start_time' => '11:00', 'end_time' => '15:00']];
         $this->postJson($preview, ['days' => $days])->assertUnprocessable();
         $days[0]['ranges'][1]['start_time'] = '14:00';
+        $days[0]['ranges'][1]['end_time'] = '14:30';
         $data = ['days' => $days];
         $result = $this->postJson($preview, $data)->assertOk()->assertJsonPath('appointments.0.uuid', $appointment->uuid);
         $this->put($url, $data)->assertSessionHasErrors('schedule');
@@ -87,40 +88,46 @@ class StaffMonthlyScheduleTest extends TestCase
         $this->assertSame('confirmed', $appointment->refresh()->status);
     }
 
-    public function test_absence_preview_preserves_existing_appointments_and_cancellation_restores_slots(): void
+    public function test_same_day_turns_use_daily_capacity_and_cancelling_an_absence_restores_capacity(): void
     {
         $staff = User::factory()->create()->assignRole('administrator');
         [$doctor, $area] = $this->doctor();
-        $occupied = Appointment::factory()->for($doctor)->create(['appointment_date' => '2026-12-07', 'appointment_time' => '10:30']);
-        $unaffected = Appointment::factory()->for($doctor)->create(['appointment_date' => '2026-12-07', 'appointment_time' => '11:30']);
+        $existing = Appointment::factory()->count(5)->for($doctor)->for($area)->sequence(
+            fn ($sequence) => ['appointment_date' => '2026-12-07', 'turn_number' => $sequence->index + 1],
+        )->create();
         $data = ['doctor_uuid' => $doctor->uuid, 'type' => 'partial', 'starts_on' => '2026-12-07', 'start_time' => '10:00', 'end_time' => '11:00', 'reason' => 'Reunión'];
         $this->actingAs($staff, 'staff');
-        $preview = $this->postJson(route('staff.schedules.absences.preview'), $data)->assertOk()->assertJsonCount(1, 'appointments')
-            ->assertJsonPath('appointments.0.uuid', $occupied->uuid);
+        $preview = $this->postJson(route('staff.schedules.absences.preview'), $data)->assertOk()->assertJsonCount(5, 'appointments')
+            ->assertJsonPath('appointments.0.uuid', $existing->first()->uuid)->assertJsonMissingPath('appointments.0.time');
         $this->post(route('staff.schedules.absences.store'), [...$data, 'confirmation' => $preview->json('confirmation')])->assertSessionHasNoErrors();
         $absence = DoctorUnavailability::query()->sole();
         $this->get(route('staff.schedules.index', ['tab' => 'absences', 'status' => 'ongoing', 'doctor' => $doctor->uuid]))
             ->assertInertia(fn (Assert $page) => $page->where('absences.data.0.type', 'partial')->where('absences.data.0.reason', 'Reunión'));
 
         $availability = route('public.doctors.availability', ['doctor' => $doctor->uuid, 'month' => '2026-12']);
-        $slots = $this->getJson($availability)->assertOk()->json('days.2026-12-07.slots');
-        $this->assertSame(['08:00', '08:30', '09:00', '09:30', '11:00'], $slots);
-        $this->assertSame('confirmed', $occupied->refresh()->status);
-        $this->assertSame('confirmed', $unaffected->refresh()->status);
-
-        $this->delete(route('staff.schedules.absences.destroy', $absence))->assertRedirect();
-        $this->assertSoftDeleted($absence);
-        $this->assertContains('10:00', $this->getJson($availability)->json('days.2026-12-07.slots'));
-
+        $this->assertSame(['confirmed'], $existing->fresh()->pluck('status')->unique()->values()->all());
         $client = Client::factory()->create(['email_verified_at' => now()]);
         $booking = [
             'doctor_uuid' => $doctor->uuid, 'medical_area_slug' => $area->slug, 'appointment_for' => 'self', 'appointment_date' => '2026-12-07',
         ];
-        $this->travelTo(Carbon::parse('2026-12-07 04:01:00', 'America/Santo_Domingo'));
-        $this->actingAs($client, 'client')->post(route('client.appointments.store'), [...$booking, 'appointment_time' => '08:00'])->assertSessionHasErrors('appointment');
-        $this->post(route('client.appointments.store'), [...$booking, 'appointment_time' => '10:30'])->assertSessionHasErrors('appointment');
-        $this->post(route('client.appointments.store'), [...$booking, 'appointment_time' => '08:30'])->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('appointments', ['client_id' => $client->id, 'appointment_time' => '08:30:00']);
+        $this->travelTo(Carbon::parse('2026-12-07 09:00:00', 'America/Santo_Domingo'));
+        $this->getJson($availability)->assertOk()->assertJsonPath('days.2026-12-07', ['status' => 'available']);
+        $this->actingAs($client, 'client')->post(route('client.appointments.store'), $booking)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('appointments', [
+            'client_id' => $client->id, 'doctor_id' => $doctor->id, 'appointment_date' => '2026-12-07', 'turn_number' => 6, 'status' => 'confirmed',
+        ]);
+
+        $nextClient = Client::factory()->create(['email_verified_at' => now()]);
+        $this->getJson($availability)->assertJsonPath('days.2026-12-07.status', 'no-slots');
+        $this->actingAs($nextClient, 'client')->post(route('client.appointments.store'), $booking)->assertSessionHasErrors('appointment');
+
+        $this->actingAs($staff, 'staff')->delete(route('staff.schedules.absences.destroy', $absence))->assertRedirect();
+        $this->assertSoftDeleted($absence);
+        $this->getJson($availability)->assertJsonPath('days.2026-12-07.status', 'available');
+        $this->actingAs($nextClient, 'client')->post(route('client.appointments.store'), $booking)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('appointments', [
+            'client_id' => $nextClient->id, 'doctor_id' => $doctor->id, 'appointment_date' => '2026-12-07', 'turn_number' => 7, 'status' => 'confirmed',
+        ]);
     }
 
     private function doctor(): array

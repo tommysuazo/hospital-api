@@ -73,7 +73,7 @@ class AppointmentService
     public function create(Client $client, array $data): Appointment
     {
         return DB::transaction(function () use ($client, $data): Appointment {
-            [$doctor, $medicalArea, $appointmentDate, $time] = $this->resolveSelection($client, $data);
+            [$doctor, $medicalArea, $appointmentDate] = $this->resolveSelection($client, $data);
 
             $appointment = $this->appointmentRepository->create([
                 'client_id' => $client->id,
@@ -81,7 +81,6 @@ class AppointmentService
                 'medical_area_id' => $medicalArea->id,
                 'appointment_for' => $data['appointment_for'],
                 'appointment_date' => $appointmentDate,
-                'appointment_time' => $time,
                 'turn_number' => $this->appointmentRepository->nextTurnNumber(
                     $doctor->id,
                     $appointmentDate
@@ -105,14 +104,13 @@ class AppointmentService
                 throw new KnownException('El cliente seleccionado no está activo o no existe.');
             }
 
-            [$doctor, $medicalArea, $appointmentDate, $time] = $this->resolveSelection($client, $data);
+            [$doctor, $medicalArea, $appointmentDate] = $this->resolveSelection($client, $data);
             $appointment = $this->appointmentRepository->create([
                 'client_id' => $client->id,
                 'doctor_id' => $doctor->id,
                 'medical_area_id' => $medicalArea->id,
                 'appointment_for' => $data['appointment_for'],
                 'appointment_date' => $appointmentDate,
-                'appointment_time' => $time,
                 'turn_number' => $this->appointmentRepository->nextTurnNumber(
                     $doctor->id,
                     $appointmentDate
@@ -129,12 +127,12 @@ class AppointmentService
 
     public function update(Client $client, Appointment $appointment, array $data): Appointment
     {
-        return $this->reschedule($client, $appointment, $data['appointment_date'], $data['appointment_time'] ?? null);
+        return $this->reschedule($client, $appointment, $data['appointment_date']);
     }
 
     public function updateForStaff(User $actor, Appointment $appointment, array $data): Appointment
     {
-        return $this->reschedule($actor, $appointment, $data['appointment_date'], $data['appointment_time'] ?? null);
+        return $this->reschedule($actor, $appointment, $data['appointment_date']);
     }
 
     public function changeStatus(
@@ -173,9 +171,8 @@ class AppointmentService
         Client|User $actor,
         Appointment $appointment,
         string $date,
-        ?string $requestedTime,
     ): Appointment {
-        return DB::transaction(function () use ($actor, $appointment, $date, $requestedTime): Appointment {
+        return DB::transaction(function () use ($actor, $appointment, $date): Appointment {
             $doctor = $this->doctorRepository->findActiveByIdForAppointment($appointment->doctor_id);
             $appointment = $this->appointmentRepository->lockForUpdate($appointment);
 
@@ -191,28 +188,23 @@ class AppointmentService
                 throw new KnownException('El área médica de esta cita no está disponible con este doctor.');
             }
 
-            $sameDate = $appointment->appointment_date->toDateString() === $date;
-            $currentTime = $appointment->appointment_time === null ? null : substr($appointment->appointment_time, 0, 5);
-            if ($sameDate && ($requestedTime === null || $requestedTime === $currentTime)) {
+            if ($appointment->appointment_date->toDateString() === $date) {
                 return $this->appointmentRepository->loadCreationRelations($appointment);
             }
 
-            $time = $this->selectTime($doctor, $date, $appointment->client_id, $requestedTime, $appointment->id);
+            $this->ensureDateHasCapacity($doctor, $date, $appointment->client_id);
 
             $oldValues = [
                 'doctor_id' => $appointment->doctor_id,
                 'medical_area_id' => $appointment->medical_area_id,
                 'appointment_date' => $appointment->appointment_date->toDateString(),
-                'appointment_time' => $appointment->appointment_time,
                 'turn_number' => $appointment->turn_number,
                 'appointment_for' => $appointment->appointment_for,
                 'reason' => $appointment->reason,
             ];
 
-            $turnNumber = $sameDate
-                ? $appointment->turn_number
-                : $this->appointmentRepository->nextTurnNumber($doctor->id, $date);
-            $appointment = $this->appointmentRepository->reschedule($appointment, $date, $turnNumber, $time);
+            $turnNumber = $this->appointmentRepository->nextTurnNumber($doctor->id, $date);
+            $appointment = $this->appointmentRepository->reschedule($appointment, $date, $turnNumber);
 
             $this->appointmentRepository->recordRescheduledHistory($appointment, $actor, $oldValues);
 
@@ -228,22 +220,18 @@ class AppointmentService
             ? $this->appointmentRepository->bookingsBetween($doctor->id, $calendar['start'], $calendar['end'], $exclude?->id)
                 ->groupBy(fn (Appointment $booking) => $booking->appointment_date->toDateString())
             : collect();
-        $now = DoctorAvailabilityService::now();
-        $earliest = $now->addHours(4);
+        $today = DoctorAvailabilityService::now()->toDateString();
+        $hasMedicalAreas = $doctor && $doctor->medicalAreas->isNotEmpty();
         $dates = [];
 
         foreach ($calendar['dates'] as $date) {
             $day = $this->availability->forDate($date, $doctor?->schedules ?? [], $doctor?->unavailabilities ?? []);
-            $slots = $doctor && $doctor->medicalAreas->isNotEmpty()
-                ? $this->availability->bookableSlots($date, $day['consultations'], $bookings->get($date, []), $earliest)
-                : [];
             $dates[$date] = [
-                'slots' => $slots,
                 'status' => match (true) {
-                    $date < $now->toDateString() => 'past',
-                    $slots !== [] => 'available',
+                    $date < $today => 'past',
                     $day['habitual'] === [] => 'no-schedule',
                     $day['consultations'] === [] => 'absence',
+                    $hasMedicalAreas && $this->availability->dailyCapacity($day['consultations']) > count($bookings->get($date, [])) => 'available',
                     default => 'no-slots',
                 },
             ];
@@ -254,24 +242,22 @@ class AppointmentService
 
     public function availableDoctors(string $date): array
     {
-        $now = DoctorAvailabilityService::now();
-        if ($date < $now->toDateString()) {
+        if ($date < DoctorAvailabilityService::now()->toDateString()) {
             return [];
         }
 
         $doctors = $this->doctorRepository->calendarDoctors([], $date, $date);
         $bookings = $this->appointmentRepository->bookingsBetween($doctors->modelKeys(), $date, $date)->groupBy('doctor_id');
-        $earliest = $now->addHours(4);
 
-        return $doctors->filter(function (Doctor $doctor) use ($date, $bookings, $earliest): bool {
+        return $doctors->filter(function (Doctor $doctor) use ($date, $bookings): bool {
             $day = $this->availability->forDate($date, $doctor->schedules, $doctor->unavailabilities);
 
             return $doctor->medicalAreas->isNotEmpty()
-                && $this->availability->bookableSlots($date, $day['consultations'], $bookings->get($doctor->id, []), $earliest) !== [];
+                && $this->availability->dailyCapacity($day['consultations']) > count($bookings->get($doctor->id, []));
         })->pluck('uuid')->all();
     }
 
-    /** @return array{Doctor, MedicalArea, string, string} */
+    /** @return array{Doctor, MedicalArea, string} */
     private function resolveSelection(Client $client, array $data): array
     {
         $doctor = $this->doctorRepository->findActiveForAppointment($data['doctor_uuid']);
@@ -287,10 +273,12 @@ class AppointmentService
             throw new KnownException('El área médica seleccionada no está disponible con este doctor.');
         }
 
-        return [$doctor, $medicalArea, $date, $this->selectTime($doctor, $date, $client->id, $data['appointment_time'] ?? null)];
+        $this->ensureDateHasCapacity($doctor, $date, $client->id);
+
+        return [$doctor, $medicalArea, $date];
     }
 
-    private function selectTime(Doctor $doctor, string $date, int $clientId, ?string $requestedTime, ?int $exclude = null): string
+    private function ensureDateHasCapacity(Doctor $doctor, string $date, int $clientId): void
     {
         $day = $this->availability->forDate($date, $doctor->schedules, $doctor->unavailabilities);
         if ($day['habitual'] === []) {
@@ -299,23 +287,14 @@ class AppointmentService
         if ($day['consultations'] === []) {
             throw new KnownException('El doctor no está disponible en la fecha seleccionada.');
         }
-        $bookings = $this->appointmentRepository->bookingsBetween($doctor->id, $date, $date, $exclude, lock: true);
+        $bookings = $this->appointmentRepository->bookingsBetween($doctor->id, $date, $date, lock: true);
         if ($bookings->contains(fn (Appointment $appointment) => $appointment->client_id === $clientId
             && $appointment->status === AppointmentStatusEnum::Confirmed->value)) {
             throw new KnownException('Ya existe una cita confirmada con este doctor para esa fecha.');
         }
 
-        $slots = $this->availability->bookableSlots(
-            $date,
-            $day['consultations'],
-            $bookings,
-            DoctorAvailabilityService::now()->addHours(4),
-        );
-        $time = $requestedTime ?? ($slots[0] ?? null);
-        if ($time === null || ! in_array($time, $slots, true)) {
-            throw new KnownException(__('schedules.slot_unavailable'));
+        if ($bookings->count() >= $this->availability->dailyCapacity($day['consultations'])) {
+            throw new KnownException(__('schedules.date_full'));
         }
-
-        return $time;
     }
 }
