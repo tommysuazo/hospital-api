@@ -34,13 +34,33 @@ class DoctorPolicy
 
     public function viewSchedule(User $user, Doctor $doctor): bool
     {
-        return $this->view($user, $doctor) && ($user->checkPermissionTo('doctor-schedules.view', 'web')
-            || $this->manageSchedule($user, $doctor));
+        return $this->viewSchedules($user);
+    }
+
+    public function viewSchedules(User $user): bool
+    {
+        return $this->allows($user, 'view') && ($user->checkPermissionTo('doctor-schedules.view', 'web')
+            || $user->checkPermissionTo('doctor-schedules.manage', 'web'));
     }
 
     public function manageSchedule(User $user, Doctor $doctor): bool
     {
         return $this->view($user, $doctor) && $user->checkPermissionTo('doctor-schedules.manage', 'web');
+    }
+
+    public function viewScheduleModule(User $user): bool
+    {
+        return $this->viewSchedules($user) || $this->viewAbsences($user);
+    }
+
+    public function viewAbsences(User $user): bool
+    {
+        return $this->allows($user, 'view') && ($user->checkPermissionTo('doctor-unavailabilities.view', 'web') || $this->manageAbsences($user));
+    }
+
+    public function manageAbsences(User $user): bool
+    {
+        return $this->allows($user, 'view') && $user->checkPermissionTo('doctor-unavailabilities.manage', 'web');
     }
 
     private function allows(User $user, string $action): bool

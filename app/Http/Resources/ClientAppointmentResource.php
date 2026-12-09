@@ -16,6 +16,7 @@ class ClientAppointmentResource extends JsonResource
         return [
             'uuid' => $this->uuid,
             'date' => $this->appointment_date->toDateString(),
+            'time' => $this->appointment_time === null ? null : substr($this->appointment_time, 0, 5),
             'turnNumber' => $this->turn_number,
             'appointmentFor' => $this->appointment_for,
             'reason' => $this->reason,

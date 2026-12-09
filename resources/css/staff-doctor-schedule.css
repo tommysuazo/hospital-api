@@ -52,7 +52,6 @@
 }
 
 .staff-doctor-schedule__edit { margin-top: .85rem; }
-.staff-doctor-schedule__edit:disabled { opacity: .6; }
 
 @media (width < 750px) {
   .staff-doctor-schedule { grid-template-columns: minmax(0, 1fr); }

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\AppointmentForEnum;
+use App\Services\DoctorAvailabilityService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -36,7 +37,8 @@ class CreateAppointmentRequest extends FormRequest
                 'required',
                 Rule::in(array_column(AppointmentForEnum::cases(), 'value')),
             ],
-            'appointment_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'appointment_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.DoctorAvailabilityService::now()->toDateString()],
+            'appointment_time' => ['nullable', 'date_format:H:i'],
             'reason' => ['nullable', 'string', 'max:1000'],
         ];
     }

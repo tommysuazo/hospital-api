@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'doctor_id',
     'starts_on',
     'ends_on',
+    'start_time',
+    'end_time',
     'reason',
 ])]
 class DoctorUnavailability extends Model

@@ -1,4 +1,5 @@
 <script setup>
+import { formatScheduleTime } from '../../../Utils/doctorSchedule'
 import { ref } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import {
@@ -57,7 +58,7 @@ async function transition(action) {
 
     <div class="staff-detail-layout staff-detail-layout--with-sidebar">
       <div class="staff-detail-main">
-        <StaffDetailSummary label="Fecha programada" :title="appointment.dateLabel" :subtitle="`Turno #${appointment.turnNumber} · ${appointment.medicalArea.name}`">
+        <StaffDetailSummary label="Fecha programada" :title="appointment.dateLabel" :subtitle="[`Turno #${appointment.turnNumber}`, appointment.time && formatScheduleTime(appointment.time), appointment.medicalArea.name].filter(Boolean).join(' · ')">
           <template #icon><CalendarDays :size="25" aria-hidden="true" /></template>
           <template #status><span class="staff-status" :class="`staff-status--${appointment.status}`">{{ statusLabels[appointment.status] }}</span></template>
         </StaffDetailSummary>

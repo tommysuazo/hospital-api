@@ -126,27 +126,31 @@ class AppointmentRepository
             ->get();
     }
 
-    public function clientHasConfirmedAppointment(
-        int $clientId,
-        int $doctorId,
-        string $appointmentDate,
-        ?int $excludeAppointmentId = null,
-    ): bool {
-        return Appointment::query()
-            ->where('client_id', $clientId)
-            ->where('doctor_id', $doctorId)
-            ->whereDate('appointment_date', $appointmentDate)
-            ->where('status', AppointmentStatusEnum::Confirmed->value)
-            ->when($excludeAppointmentId, fn ($query) => $query->whereKeyNot($excludeAppointmentId))
-            ->exists();
-    }
-
     public function nextTurnNumber(int $doctorId, string $appointmentDate): int
     {
         return ((int) Appointment::withTrashed()
             ->where('doctor_id', $doctorId)
             ->whereDate('appointment_date', $appointmentDate)
-            ->max('turn_number')) + 1;
+            ->orderByDesc('turn_number')->lockForUpdate()->value('turn_number')) + 1;
+    }
+
+    public function bookingsBetween(int|array $doctorIds, string $start, string $end, ?int $exclude = null, bool $lock = false): Collection
+    {
+        return Appointment::query()->whereIn('doctor_id', (array) $doctorIds)
+            ->whereBetween('appointment_date', [$start, $end])
+            ->where('status', '!=', AppointmentStatusEnum::Cancelled->value)
+            ->when($exclude !== null, fn (Builder $query) => $query->whereKeyNot($exclude))
+            ->when($lock, fn (Builder $query) => $query->lockForUpdate())
+            ->orderBy('appointment_date')->orderBy('turn_number')->get();
+    }
+
+    public function confirmedBetween(int $doctorId, string $start, ?string $end = null): Collection
+    {
+        return Appointment::query()->where('doctor_id', $doctorId)
+            ->where('status', AppointmentStatusEnum::Confirmed->value)
+            ->where('appointment_date', '>=', $start)
+            ->when($end !== null, fn (Builder $query) => $query->where('appointment_date', '<=', $end))
+            ->orderBy('appointment_date')->orderBy('turn_number')->get();
     }
 
     public function create(array $data): Appointment
@@ -157,16 +161,18 @@ class AppointmentRepository
             'medical_area_id' => $data['medical_area_id'],
             'appointment_for' => $data['appointment_for'],
             'appointment_date' => $data['appointment_date'],
+            'appointment_time' => $data['appointment_time'] ?? null,
             'turn_number' => $data['turn_number'],
             'reason' => $data['reason'] ?? null,
             'status' => $data['status'],
         ]);
     }
 
-    public function reschedule(Appointment $appointment, string $date, int $turnNumber): Appointment
+    public function reschedule(Appointment $appointment, string $date, int $turnNumber, ?string $time): Appointment
     {
         $appointment->update([
             'appointment_date' => $date,
+            'appointment_time' => $time,
             'turn_number' => $turnNumber,
         ]);
 
@@ -193,6 +199,7 @@ class AppointmentRepository
                 'medical_area_id' => $appointment->medical_area_id,
                 'appointment_for' => $appointment->appointment_for,
                 'appointment_date' => $appointment->appointment_date->toDateString(),
+                'appointment_time' => $appointment->appointment_time,
                 'turn_number' => $appointment->turn_number,
                 'reason' => $appointment->reason,
             ],
@@ -212,6 +219,7 @@ class AppointmentRepository
                 'medical_area_id' => $appointment->medical_area_id,
                 'appointment_for' => $appointment->appointment_for,
                 'appointment_date' => $appointment->appointment_date->toDateString(),
+                'appointment_time' => $appointment->appointment_time,
                 'turn_number' => $appointment->turn_number,
                 'status' => $appointment->status,
             ],

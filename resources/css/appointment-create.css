@@ -135,3 +135,14 @@
   .appointment-doctor > img,
   .appointment-doctor__placeholder { width: 46px; height: 46px; }
 }
+
+.appointment-availability-retry {
+  width: fit-content;
+  padding: .25rem 0;
+  border: 0;
+  background: transparent;
+  color: #274481;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}

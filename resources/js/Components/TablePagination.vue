@@ -7,6 +7,7 @@ const props = defineProps({
   currentPage: { type: Number, required: true },
   lastPage: { type: Number, required: true },
   label: { type: String, default: 'Paginación' },
+  english: Boolean,
 })
 
 const emit = defineEmits(['change'])
@@ -36,7 +37,7 @@ function selectPage(page) {
   <nav class="table-pagination" :aria-label="label">
     <button
       type="button"
-      aria-label="Página anterior"
+      :aria-label="english ? 'Previous page' : 'Página anterior'"
       :disabled="currentPage <= 1"
       @click="selectPage(Math.min(currentPage - 1, finalPage))"
     ><ChevronLeft :size="16" aria-hidden="true" /></button>
@@ -44,7 +45,7 @@ function selectPage(page) {
       <button
         v-if="typeof page === 'number'"
         type="button"
-        :aria-label="'Página ' + page"
+        :aria-label="(english ? 'Page ' : 'Página ') + page"
         :aria-current="page === currentPage ? 'page' : undefined"
         @click="selectPage(page)"
       >{{ page }}</button>
@@ -52,7 +53,7 @@ function selectPage(page) {
     </template>
     <button
       type="button"
-      aria-label="Página siguiente"
+      :aria-label="english ? 'Next page' : 'Página siguiente'"
       :disabled="currentPage >= finalPage"
       @click="selectPage(currentPage + 1)"
     ><ChevronRight :size="16" aria-hidden="true" /></button>

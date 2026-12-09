@@ -41,7 +41,7 @@ function changeSort(column) {
                 <component v-if="column.key === sort.column" :is="sort.direction === 'asc' ? ChevronUp : ChevronDown" :size="15" />
               </span>
             </button>
-            <template v-else>{{ column.label }}</template>
+            <slot v-else :name="'header-' + column.key">{{ column.label }}</slot>
           </th>
         </tr>
       </thead>

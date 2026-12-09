@@ -17,7 +17,7 @@ import ClientPortalLayout from '../../../Layouts/ClientPortalLayout.vue'
 import DatePicker from '../../../Components/DatePicker.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import { useLanguage } from '../../../Composables/useLanguage'
-import { consultationDateStatus } from '../../../Utils/appointmentDates'
+import { useDoctorBookingCalendar } from '../../../Composables/useDoctorBookingCalendar'
 import '../../../../css/appointment-create.css'
 
 defineOptions({ layout: ClientPortalLayout })
@@ -36,6 +36,7 @@ const form = useForm({
   medical_area_slug: initialDoctor?.medicalAreas?.[0]?.slug || '',
   doctor_uuid: initialDoctor?.uuid || '',
   appointment_date: '',
+  appointment_time: '',
   appointment_for: 'self',
   reason: '',
 })
@@ -53,6 +54,7 @@ const dateMessages = {
   past: 'La fecha de la cita no puede estar en el pasado.',
   'no-schedule': 'El doctor no consulta ese día de la semana.',
   absence: 'El doctor no está disponible en esa fecha.',
+  'no-slots': 'No hay horas disponibles con al menos cuatro horas de anticipación.',
   available: 'La fecha coincide con el horario habitual del doctor.',
 }
 
@@ -90,17 +92,17 @@ const scheduleDays = computed(() => [...new Set(
   (selectedDoctor.value?.schedules || []).map((schedule) => schedule.dayOfWeek)
 )])
 
-const dateAvailability = computed(() => consultationDateStatus(selectedDoctor.value, form.appointment_date, props.minimumDate))
-
-function isConsultationDate(date) {
-  return consultationDateStatus(selectedDoctor.value, date, props.minimumDate) === 'available'
-}
+const booking = useDoctorBookingCalendar(() => selectedDoctor.value ? '/doctors/' + selectedDoctor.value.uuid + '/availability' : '', () => (form.appointment_date || props.minimumDate))
+const timeOptions = computed(() => booking.options(form.appointment_date, language.value === 'en' ? 'en-US' : 'es-DO'))
+const dateAvailability = computed(() => booking.status(form.appointment_date))
+const isConsultationDate = booking.available
 
 const canSubmit = computed(() => (
   form.medical_area_slug
   && form.doctor_uuid
   && form.appointment_date
   && form.appointment_for
+  && timeOptions.value.some(option => option.value === form.appointment_time)
   && dateAvailability.value === 'available'
   && !form.processing
 ))
@@ -218,14 +220,22 @@ function submit() {
               <DatePicker
                 trigger-id="appointment-date"
                 trigger-class="appointment-field__date-trigger"
+                :key="selectedDoctor?.uuid"
                 :value="form.appointment_date"
                 :minimum-date="minimumDate"
                 :is-date-available="isConsultationDate"
                 :disabled="!selectedDoctor"
                 :english="language === 'en'"
-                @change="form.appointment_date = $event; form.clearErrors('appointment_date', 'appointment')"
+                @month-change="booking.load"
+                @change="form.appointment_date = $event; form.appointment_time = ''; form.clearErrors('appointment_date', 'appointment_time', 'appointment')"
               />
               <small v-if="form.errors.appointment_date" class="appointment-field__error">{{ form.errors.appointment_date }}</small>
+            </div>
+            <div class="appointment-field">
+              <SelectDropdown v-model="form.appointment_time" trigger-id="appointment-time" :label="language === 'en' ? 'Time' : 'Hora'"
+                :placeholder="language === 'en' ? 'Select a time' : 'Selecciona una hora'" :options="timeOptions" :disabled="booking.loading.value || !timeOptions.length" :error="form.errors.appointment_time" />
+              <small v-if="booking.loading.value" role="status">{{ language === 'en' ? 'Loading availability…' : 'Cargando disponibilidad…' }}</small>
+              <button v-if="booking.error.value" type="button" class="appointment-availability-retry" @click="booking.load(booking.month.value)">{{ language === 'en' ? 'Unable to load availability. Retry.' : 'No se pudo cargar la disponibilidad. Reintentar.' }}</button>
             </div>
             <div class="appointment-schedule" :class="{ 'appointment-schedule--empty': !selectedDoctor }">
               <span><Clock3 :size="17" /> Horario habitual</span>

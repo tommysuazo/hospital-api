@@ -11,11 +11,10 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Carbon;
 
 class DoctorRepository
 {
-    public function paginateForStaff(array $filters): LengthAwarePaginator
+    public function paginateForStaff(array $filters, ?array $availableDoctors = null): LengthAwarePaginator
     {
         $terms = preg_split('/\s+/u', $filters['search'] ?? '', -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $status = $filters['status'] ?? null;
@@ -36,15 +35,7 @@ class DoctorRepository
                 ->whereHas('medicalAreas', fn (Builder $areas) => $areas
                     ->when($area !== null, fn (Builder $areas) => $areas->where('medical_areas.slug', $area))
                     ->when($date !== null, fn (Builder $areas) => $areas->where('medical_areas.is_active', true))))
-            ->when($date !== null, fn (Builder $query) => $query
-                ->where('doctors.is_active', true)
-                ->where('users.is_active', true)
-                ->whereHas('schedules', fn (Builder $schedules) => $schedules
-                    ->where('is_active', true)
-                    ->where('day_of_week', strtolower(Carbon::parse($date)->format('l'))))
-                ->whereDoesntHave('unavailabilities', fn (Builder $periods) => $periods
-                    ->where('starts_on', '<=', $date)
-                    ->where('ends_on', '>=', $date)))
+            ->when($availableDoctors !== null, fn (Builder $query) => $query->whereIn('doctors.uuid', $availableDoctors))
             ->when($terms !== [], function (Builder $query) use ($terms): void {
                 foreach ($terms as $term) {
                     $pattern = '%'.$term.'%';
@@ -93,12 +84,45 @@ class DoctorRepository
             ->loadCount(['schedules as active_schedules_count' => fn ($query) => $query->where('is_active', true)]);
     }
 
-    public function loadSchedule(Doctor $doctor): Doctor
+    public function loadSchedule(Doctor $doctor, string $from): Doctor
     {
         return $doctor->load([
             'schedules' => fn ($query) => $query->where('is_active', true)->orderBy('day_of_week')->orderBy('start_time'),
-            'unavailabilities' => fn ($query) => $query->where('ends_on', '>=', today()->toDateString())->orderBy('starts_on'),
+            'unavailabilities' => fn ($query) => $query->where('ends_on', '>=', $from)->orderBy('starts_on'),
         ]);
+    }
+
+    public function calendarDoctors(array $filters, string $start, string $end): Collection
+    {
+        return $this->scheduleDoctorsQuery()
+            ->with([
+                'schedules' => fn ($query) => $query->where('is_active', true)->orderBy('start_time'),
+                'unavailabilities' => fn ($query) => $query->where('starts_on', '<=', $end)->where('ends_on', '>=', $start),
+            ])
+            ->when($filters['doctor'] ?? null, fn (Builder $query, string $uuid) => $query->where('doctors.uuid', $uuid))
+            ->when(isset($filters['medical_area']), fn (Builder $query) => $query->whereHas('medicalAreas', fn (Builder $areas) => $areas
+                ->where('slug', $filters['medical_area'])->where('is_active', true)))
+            ->get();
+    }
+
+    public function scheduleDoctorOptions(): Collection
+    {
+        return $this->scheduleDoctorsQuery()->with('user:id,first_name,last_name,email')->get();
+    }
+
+    public function findScheduleDoctor(string $uuid): ?Doctor
+    {
+        return $this->scheduleDoctorsQuery()->where('doctors.uuid', $uuid)
+            ->with(['schedules' => fn ($query) => $query->where('is_active', true)->orderBy('start_time')])->first();
+    }
+
+    private function scheduleDoctorsQuery(): Builder
+    {
+        return Doctor::query()->select('doctors.*')
+            ->join('users', fn ($join) => $join->on('users.id', '=', 'doctors.user_id')->whereNull('users.deleted_at'))
+            ->where('doctors.is_active', true)->where('users.is_active', true)
+            ->with(['user:id,first_name,last_name', 'medicalAreas' => fn ($query) => $query->where('is_active', true)->with('translations')])
+            ->orderBy('users.first_name')->orderBy('users.last_name')->orderBy('doctors.id');
     }
 
     public function hasActiveScheduleForDay(Doctor $doctor, DayOfWeekEnum $day): bool
@@ -261,16 +285,31 @@ class DoctorRepository
 
     public function findActiveForAppointment(string $uuid): ?Doctor
     {
-        return $this->activeAppointmentDoctors()->where('uuid', $uuid)->lockForUpdate()->first();
+        return $this->activeAppointmentDoctors(lock: true)->where('uuid', $uuid)->lockForUpdate()->first();
     }
 
     public function findActiveByIdForAppointment(int $doctorId): ?Doctor
     {
-        return $this->activeAppointmentDoctors()->whereKey($doctorId)->lockForUpdate()->first();
+        return $this->activeAppointmentDoctors(lock: true)->whereKey($doctorId)->lockForUpdate()->first();
+    }
+
+    public function findForAvailability(string $uuid, string $start, string $end): ?Doctor
+    {
+        return $this->activeAppointmentDoctors()->where('uuid', $uuid)
+            ->with(['unavailabilities' => fn ($query) => $query->where('starts_on', '<=', $end)->where('ends_on', '>=', $start)])
+            ->first();
+    }
+
+    public function loadScheduleBetween(Doctor $doctor, string $start, string $end): Doctor
+    {
+        return $doctor->load([
+            'schedules' => fn ($query) => $query->where('is_active', true),
+            'unavailabilities' => fn ($query) => $query->where('starts_on', '<=', $end)->where('ends_on', '>=', $start),
+        ]);
     }
 
     /** @return Builder<Doctor> */
-    private function activeAppointmentDoctors(): Builder
+    private function activeAppointmentDoctors(bool $lock = false): Builder
     {
         return Doctor::query()
             ->with([
@@ -278,8 +317,8 @@ class DoctorRepository
                 'medicalAreas' => fn ($query) => $query
                     ->where('is_active', true),
                 'schedules' => fn ($query) => $query
-                    ->where('is_active', true),
-                'unavailabilities',
+                    ->where('is_active', true)->when($lock, fn ($rows) => $rows->lockForUpdate()),
+                'unavailabilities' => fn ($query) => $query->when($lock, fn ($rows) => $rows->lockForUpdate()),
             ])
             ->where('is_active', true)
             ->whereHas('user', fn ($query) => $query->where('is_active', true));

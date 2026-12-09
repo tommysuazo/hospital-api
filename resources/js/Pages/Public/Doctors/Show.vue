@@ -10,9 +10,10 @@ import {
   Stethoscope,
 } from '@lucide/vue'
 import DatePicker from '../../../Components/DatePicker.vue'
+import { useDoctorBookingCalendar } from '../../../Composables/useDoctorBookingCalendar'
 import { useLanguage } from '../../../Composables/useLanguage'
 import { resolveDoctorPhoto } from '../../../Data/doctorPhotos'
-import { isAvailableOnDate, todayInCenter, toIsoDate } from '../../../Utils/directoryUtils'
+import { todayInCenter, toIsoDate } from '../../../Utils/directoryUtils'
 import PublicLayout from '../../../Layouts/PublicLayout.vue'
 import '../../../../css/doctor-profile.css'
 
@@ -29,6 +30,7 @@ const today = todayInCenter()
 const minimumDate = toIsoDate(today)
 const maximumDate = toIsoDate(new Date(today.getFullYear(), today.getMonth() + 10, 0))
 const selectedDate = ref('')
+const booking = useDoctorBookingCalendar(() => '/doctors/' + props.doctor.uuid + '/availability', () => minimumDate)
 
 const doctor = computed(() => ({
   ...props.doctor,
@@ -79,7 +81,7 @@ const nextAvailableDate = computed(() => {
   for (let offset = 0; offset < 14; offset += 1) {
     const date = new Date(today)
     date.setDate(date.getDate() + offset)
-    if (isAvailableOnDate(doctor.value, date)) return date
+    if (booking.available(toIsoDate(date))) return date
   }
 
   return null
@@ -107,7 +109,7 @@ const appointmentUrl = computed(() => {
 })
 
 function isConsultationDate(date) {
-  return isAvailableOnDate(doctor.value, new Date(`${date}T12:00:00`))
+  return booking.available(date)
 }
 
 watch(() => props.doctor.uuid, () => {
@@ -165,6 +167,8 @@ watch(() => props.doctor.uuid, () => {
               <span><i class="availability-legend__dot"></i>{{ copy.unavailable }}</span>
             </div>
 
+            <p v-if="booking.loading.value" role="status">{{ english ? 'Loading availability…' : 'Cargando disponibilidad…' }}</p>
+            <button v-if="booking.error.value" type="button" class="appointment-availability-retry" @click="booking.load(booking.month.value)">{{ english ? 'Reload availability' : 'Volver a cargar la disponibilidad' }}</button>
             <DatePicker
               :key="doctor.uuid"
               class="profile-calendar"
@@ -176,7 +180,7 @@ watch(() => props.doctor.uuid, () => {
               :english="english"
               inline
               @change="selectedDate = $event"
-              @month-change="selectedDate = ''"
+              @month-change="selectedDate = ''; booking.load($event)"
             />
 
             <div class="availability-selection" :class="{ 'availability-selection--active': selectedDate }">

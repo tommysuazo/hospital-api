@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Staff;
 
 use App\Enums\AppointmentForEnum;
+use App\Services\DoctorAvailabilityService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -31,7 +32,8 @@ class StoreAppointmentRequest extends FormRequest
             'doctor_uuid' => ['required', 'uuid'],
             'medical_area_slug' => ['required', 'string', 'max:255'],
             'appointment_for' => ['required', Rule::enum(AppointmentForEnum::class)],
-            'appointment_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'appointment_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.DoctorAvailabilityService::now()->toDateString()],
+            'appointment_time' => ['nullable', 'date_format:H:i'],
             'reason' => ['nullable', 'string', 'max:1000'],
         ];
     }

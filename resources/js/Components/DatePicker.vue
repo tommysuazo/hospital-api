@@ -147,8 +147,11 @@ function selectDate(day) {
   if (props.disabled || !canSelectDate(day)) return
 
   if (props.editable) draft.value = displayDate(day.iso)
-  emit('change', day.iso)
+  const previousMonth = toIsoDate(displayedMonth.value).slice(0, 7)
   displayedMonth.value = monthFor(day.iso)
+  const nextMonth = day.iso.slice(0, 7)
+  if (nextMonth !== previousMonth) emit('month-change', nextMonth)
+  emit('change', day.iso)
   closeAndFocus()
 }
 
@@ -185,7 +188,7 @@ function selectMonth(index) {
   if (!isMonthInRange(month)) return
 
   displayedMonth.value = month
-  emit('month-change')
+  emit('month-change', toIsoDate(displayedMonth.value).slice(0, 7))
 }
 
 function selectYear(year) {
@@ -200,14 +203,14 @@ function selectYear(year) {
   } else {
     displayedMonth.value = month
   }
-  emit('month-change')
+  emit('month-change', toIsoDate(displayedMonth.value).slice(0, 7))
 }
 
 function changeMonth(offset) {
   if (!canChangeMonth(offset)) return
 
   displayedMonth.value = monthAtOffset(offset)
-  emit('month-change')
+  emit('month-change', toIsoDate(displayedMonth.value).slice(0, 7))
 }
 
 function closeAndFocus() {

@@ -40,7 +40,9 @@ const groups = computed(() => [
       ...(page.props.auth?.can_view_medical_results ? [
         { label: 'Resultados médicos', href: '/staff/medical-results', icon: FlaskConical },
       ] : []),
-      { label: 'Horarios', href: '/staff/schedules', icon: CalendarClock },
+      ...(page.props.auth?.can_view_schedules ? [
+        { label: 'Horarios', href: '/staff/schedules', icon: CalendarClock },
+      ] : []),
     ],
   },
   {

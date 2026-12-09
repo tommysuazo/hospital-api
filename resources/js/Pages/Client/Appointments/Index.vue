@@ -1,4 +1,5 @@
 <script setup>
+import { formatScheduleTime } from '../../../Utils/doctorSchedule'
 import { computed, reactive } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import { CalendarDays, CalendarPlus, CircleCheck, MapPin, Pencil, RotateCcw, Search, Stethoscope, UserRound } from '@lucide/vue'
@@ -96,7 +97,7 @@ function formatDate(date) {
 
     <div v-if="appointments.data.length" class="appointment-list">
       <article v-for="appointment in appointments.data" :key="appointment.uuid" class="appointment-card">
-        <div class="appointment-card__date"><CalendarDays :size="21" /><span>{{ formatDate(appointment.date) }}</span><small>Turno #{{ appointment.turnNumber }}</small></div>
+        <div class="appointment-card__date"><CalendarDays :size="21" /><span>{{ formatDate(appointment.date) }}</span><small>Turno #{{ appointment.turnNumber }}<template v-if="appointment.time"> · {{ formatScheduleTime(appointment.time) }}</template></small></div>
         <div class="appointment-card__doctor">
           <img v-if="appointment.doctor.photo" :src="appointment.doctor.photo" :alt="appointment.doctor.name" />
           <span v-else><UserRound :size="22" /></span>

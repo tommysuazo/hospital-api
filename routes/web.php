@@ -5,12 +5,14 @@ use App\Http\Controllers\Client\DashboardController;
 use App\Http\Controllers\Client\MedicalResultController as ClientMedicalResultController;
 use App\Http\Controllers\MedicalResultDocumentController;
 use App\Http\Controllers\Public\AuthController;
+use App\Http\Controllers\Public\DoctorAvailabilityController;
 use App\Http\Controllers\Public\DoctorController;
 use App\Http\Controllers\Public\MedicalServiceController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Staff\AppointmentController as StaffAppointmentController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\DoctorController as StaffDoctorController;
+use App\Http\Controllers\Staff\DoctorScheduleController as StaffDoctorScheduleController;
 use App\Http\Controllers\Staff\MedicalAreaController as StaffMedicalAreaController;
 use App\Http\Controllers\Staff\MedicalResultController as StaffMedicalResultController;
 use App\Http\Controllers\Staff\MedicalServiceController as StaffMedicalServiceController;
@@ -28,7 +30,9 @@ use Inertia\EncryptHistoryMiddleware;
 Route::name('public.')->group(function () {
     Route::get('/', [PageController::class, 'home'])->name('home');
     Route::get('/doctors', [DoctorController::class, 'index'])->name('doctors.index');
+    Route::get('/doctors/availability', [DoctorAvailabilityController::class, 'byDate'])->middleware('throttle:120,1')->name('doctors.availability.date');
     Route::get('/doctors/{doctor}', [DoctorController::class, 'show'])->name('doctors.show');
+    Route::get('/doctors/{doctor}/availability', [DoctorAvailabilityController::class, 'index'])->whereUuid('doctor')->middleware('throttle:120,1')->name('doctors.availability');
     Route::get('/services', [PageController::class, 'services'])->name('services.index');
     Route::get('/services/{medicalService}', [MedicalServiceController::class, 'show'])
         ->name('services.show');
@@ -64,6 +68,7 @@ Route::prefix('portal')->name('client.')->middleware(['auth:client', EnsureActiv
             ->middleware('throttle:10,1')
             ->name('store');
         Route::get('/{appointment:uuid}/edit', [AppointmentController::class, 'edit'])->name('edit');
+        Route::get('/{appointment:uuid}/availability', [AppointmentController::class, 'availability'])->name('availability');
         Route::put('/{appointment:uuid}', [AppointmentController::class, 'update'])
             ->middleware('throttle:10,1')
             ->name('update');
@@ -101,6 +106,7 @@ Route::prefix('staff')->name('staff.')->middleware(['auth:staff', EnsureActiveSt
         Route::post('/', [StaffAppointmentController::class, 'store'])->name('store');
         Route::get('/{appointment:uuid}', [StaffAppointmentController::class, 'show'])->name('show');
         Route::get('/{appointment:uuid}/edit', [StaffAppointmentController::class, 'edit'])->name('edit');
+        Route::get('/{appointment:uuid}/availability', [StaffAppointmentController::class, 'availability'])->name('availability');
         Route::put('/{appointment:uuid}', [StaffAppointmentController::class, 'update'])->name('update');
         Route::patch('/{appointment:uuid}/cancel', [StaffAppointmentController::class, 'cancel'])->name('cancel');
         Route::patch('/{appointment:uuid}/complete', [StaffAppointmentController::class, 'complete'])->name('complete');
@@ -146,8 +152,17 @@ Route::prefix('staff')->name('staff.')->middleware(['auth:staff', EnsureActiveSt
         Route::delete('/{medicalResult}', [StaffMedicalResultController::class, 'destroy'])->name('destroy');
         Route::get('/{medicalResult}/documents/{document}', MedicalResultDocumentController::class)->name('documents.show');
     });
-    Route::get('/schedules', [StaffModuleController::class, 'show'])
-        ->defaults('module', 'schedules')->name('schedules.index');
+    Route::prefix('schedules')->name('schedules.')->middleware([EncryptHistoryMiddleware::class, 'cache.headers:private;no_store'])->group(function () {
+        Route::get('/', [StaffDoctorScheduleController::class, 'index'])->name('index');
+        Route::get('/doctor/{doctor:uuid}/availability', [StaffDoctorScheduleController::class, 'doctorCalendar'])->name('doctor.availability');
+        Route::post('/weekly/{doctor:uuid}/preview', [StaffDoctorScheduleController::class, 'previewWeekly'])->name('weekly.preview');
+        Route::put('/weekly/{doctor:uuid}', [StaffDoctorScheduleController::class, 'updateWeekly'])->name('weekly.update');
+        Route::post('/absences/preview', [StaffDoctorScheduleController::class, 'previewAbsence'])->name('absences.preview');
+        Route::post('/absences', [StaffDoctorScheduleController::class, 'storeAbsence'])->name('absences.store');
+        Route::post('/absences/{absence}/preview', [StaffDoctorScheduleController::class, 'previewAbsence'])->name('absences.edit-preview');
+        Route::put('/absences/{absence}', [StaffDoctorScheduleController::class, 'updateAbsence'])->name('absences.update');
+        Route::delete('/absences/{absence}', [StaffDoctorScheduleController::class, 'destroyAbsence'])->name('absences.destroy');
+    });
     Route::prefix('medical-areas')->name('medical-areas.')->group(function () {
         Route::get('/', [StaffMedicalAreaController::class, 'index'])->name('index');
         Route::get('/create', [StaffMedicalAreaController::class, 'create'])->name('create');

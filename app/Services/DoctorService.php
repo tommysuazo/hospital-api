@@ -25,11 +25,12 @@ class DoctorService
         private readonly DoctorRepository $doctors,
         private readonly MedicalAreaRepository $medicalAreas,
         private readonly UserRepository $users,
+        private readonly AppointmentService $appointments,
     ) {}
 
     public function list(array $filters): LengthAwarePaginator
     {
-        return $this->doctors->paginateForStaff($filters);
+        return $this->doctors->paginateForStaff($filters, isset($filters['available_on']) ? $this->appointments->availableDoctors($filters['available_on']) : null);
     }
 
     public function details(Doctor $doctor): Doctor
@@ -39,7 +40,12 @@ class DoctorService
 
     public function schedule(Doctor $doctor): Doctor
     {
-        return $this->doctors->loadSchedule($doctor);
+        return $this->doctors->loadSchedule($doctor, DoctorAvailabilityService::now()->toDateString());
+    }
+
+    public function scheduleDoctorOptions(): Collection
+    {
+        return $this->doctors->scheduleDoctorOptions();
     }
 
     public function updateSchedule(Doctor $doctor, DayOfWeekEnum $day, array $ranges): void

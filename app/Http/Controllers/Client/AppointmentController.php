@@ -6,6 +6,7 @@ use App\Enums\AppointmentForEnum;
 use App\Exceptions\KnownException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CreateAppointmentRequest;
+use App\Http\Requests\FilterAppointmentAvailabilityRequest;
 use App\Http\Requests\FilterAppointmentsRequest;
 use App\Http\Requests\UpdateAppointmentRequest;
 use App\Http\Resources\AppointmentDoctorResource;
@@ -13,6 +14,8 @@ use App\Http\Resources\ClientAppointmentResource;
 use App\Models\Appointment;
 use App\Models\Client;
 use App\Services\AppointmentService;
+use App\Services\DoctorAvailabilityService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -78,7 +81,7 @@ class AppointmentController extends Controller
                 ],
                 AppointmentForEnum::cases()
             ),
-            'minimumDate' => now()->toDateString(),
+            'minimumDate' => DoctorAvailabilityService::now()->toDateString(),
             'selectedDoctorUuid' => $selectedDoctor,
             'status' => $request->session()->get('status'),
         ]);
@@ -117,6 +120,16 @@ class AppointmentController extends Controller
         }
     }
 
+    public function availability(FilterAppointmentAvailabilityRequest $request, Appointment $appointment): JsonResponse
+    {
+        Gate::authorize('update', $appointment);
+        $doctor = $this->appointmentService->getReschedulingDoctor($appointment);
+
+        return response()->json(['days' => $doctor
+            ? $this->appointmentService->availabilityCalendar($doctor->uuid, $request->validated('month'), $appointment)
+            : (object) []]);
+    }
+
     public function edit(Request $request, Appointment $appointment): Response
     {
         Gate::authorize('update', $appointment);
@@ -128,7 +141,7 @@ class AppointmentController extends Controller
                 $this->appointmentService->getClientAppointment($appointment)
             )->resolve($request),
             'reschedulingDoctor' => $doctor ? AppointmentDoctorResource::make($doctor)->resolve($request) : null,
-            'minimumDate' => now()->toDateString(),
+            'minimumDate' => DoctorAvailabilityService::now()->toDateString(),
         ]);
     }
 

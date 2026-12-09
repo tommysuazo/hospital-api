@@ -125,3 +125,14 @@
   .staff-appointment-filters { grid-template-columns: 1fr; }
   .staff-filter-search { grid-column: auto; }
 }
+
+.staff-appointments .appointment-availability-retry {
+  width: fit-content;
+  padding: .25rem 0;
+  border: 0;
+  background: transparent;
+  color: #274481;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}

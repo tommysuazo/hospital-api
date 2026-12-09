@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { resolveDoctorPhoto } from '../../Data/doctorPhotos'
 import { useLanguage } from '../../Composables/useLanguage'
 import { emptyFilters, matchesDoctor, nextDay, todayInCenter } from '../../Utils/directoryUtils'
@@ -23,6 +23,36 @@ const sort = ref('available')
 const view = ref('grid')
 const today = todayInCenter()
 const perPage = 12
+const availableDoctors = ref(null)
+const checkingDate = ref(false)
+const availabilityError = ref(false)
+let dateRequest
+
+async function loadDate(date) {
+  dateRequest?.abort()
+  availableDoctors.value = null
+  availabilityError.value = false
+  checkingDate.value = Boolean(date)
+  if (!date) return
+
+  dateRequest = new AbortController()
+  const { signal } = dateRequest
+  try {
+    const response = await fetch('/doctors/availability?date=' + encodeURIComponent(date), {
+      signal, headers: { Accept: 'application/json' },
+    })
+    if (!response.ok) throw new Error('Availability request failed')
+    const result = await response.json()
+    if (!signal.aborted) availableDoctors.value = new Set(result.doctors)
+  } catch {
+    if (!signal.aborted) availabilityError.value = true
+  } finally {
+    if (!signal.aborted) checkingDate.value = false
+  }
+}
+
+watch(() => appliedFilters.value.date, loadDate)
+onBeforeUnmount(() => dateRequest?.abort())
 const localizedMedicalAreas = computed(() => props.medicalAreas.map(
   (medicalArea) => medicalArea.names[language.value] || medicalArea.names.es || medicalArea.slug,
 ))
@@ -36,7 +66,8 @@ const localizedDoctors = computed(() => props.doctors.map((doctor, index) => ({
 })))
 
 const results = computed(() => [...localizedDoctors.value]
-  .filter((doctor) => matchesDoctor(doctor, appliedFilters.value, today))
+  .filter((doctor) => matchesDoctor(doctor, appliedFilters.value)
+    && (!appliedFilters.value.date || availableDoctors.value?.has(doctor.uuid)))
   .sort((doctorA, doctorB) => (sort.value === 'name'
     ? doctorA.name.localeCompare(doctorB.name, 'es')
     : nextDay(doctorA, today) - nextDay(doctorB, today))))
@@ -95,7 +126,12 @@ function updatePage(value) {
         @update-view="view = $event"
       />
 
-      <div v-if="results.length" class="directory-grid" :class="{ 'directory-grid--list': view === 'list' }">
+      <div v-if="checkingDate" class="directory-empty" role="status">{{ english ? 'Loading availability…' : 'Cargando disponibilidad…' }}</div>
+      <div v-else-if="availabilityError" class="directory-empty" role="alert">
+        <h2>{{ english ? 'Availability could not be loaded' : 'No se pudo cargar la disponibilidad' }}</h2>
+        <button type="button" @click="loadDate(appliedFilters.date)">{{ english ? 'Retry' : 'Reintentar' }}</button>
+      </div>
+      <div v-else-if="results.length" class="directory-grid" :class="{ 'directory-grid--list': view === 'list' }">
         <DoctorCard
           v-for="doctor in shownDoctors"
           :key="doctor.id"

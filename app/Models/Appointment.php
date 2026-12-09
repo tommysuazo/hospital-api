@@ -18,6 +18,7 @@ use Illuminate\Support\Str;
     'medical_area_id',
     'appointment_for',
     'appointment_date',
+    'appointment_time',
     'turn_number',
     'reason',
     'status',

@@ -19,6 +19,7 @@ class StaffAppointmentResource extends JsonResource
         return [
             'uuid' => $this->uuid,
             'date' => $this->appointment_date->toDateString(),
+            'time' => $this->appointment_time === null ? null : substr($this->appointment_time, 0, 5),
             'dateLabel' => ucfirst($this->appointment_date->locale('es')->isoFormat('dddd D [de] MMMM [de] YYYY')),
             'turnNumber' => $this->turn_number,
             'appointmentFor' => $this->appointment_for,

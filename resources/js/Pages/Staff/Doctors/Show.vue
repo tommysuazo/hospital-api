@@ -86,7 +86,7 @@ const languages = [{ code: 'es', name: 'Español' }, { code: 'en', name: 'Inglé
         </div>
       </StaffDetailCard>
 
-      <DoctorScheduleCalendar v-if="schedule" :key="doctor.uuid" :schedule="schedule" :can-manage="canManageSchedule" />
+      <DoctorScheduleCalendar v-if="schedule" :key="doctor.uuid" :doctor-uuid="doctor.uuid" :schedule="schedule" :can-manage="canManageSchedule" />
     </div>
   </section>
 </template>
