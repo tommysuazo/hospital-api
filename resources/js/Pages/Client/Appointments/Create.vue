@@ -71,11 +71,10 @@ const medicalAreas = computed(() => {
 const areaOptions = computed(() => medicalAreas.value.map((area) => ({ value: area.slug, label: areaName(area) })))
 
 const availableDoctors = computed(() => props.doctors.filter((doctor) => (
-  !form.medical_area_slug
-    || doctor.medicalAreas.some((area) => area.slug === form.medical_area_slug)
+  doctor.medicalAreas.some((area) => area.slug === form.medical_area_slug)
 )))
 
-const selectedDoctor = computed(() => props.doctors.find(
+const selectedDoctor = computed(() => availableDoctors.value.find(
   (doctor) => doctor.uuid === form.doctor_uuid
 ))
 
@@ -122,11 +121,6 @@ function areaName(area) {
 
 function selectDoctor(doctor) {
   form.doctor_uuid = doctor.uuid
-
-  if (!doctor.medicalAreas.some((area) => area.slug === form.medical_area_slug)) {
-    form.medical_area_slug = doctor.medicalAreas[0]?.slug || ''
-  }
-
   form.clearErrors('doctor_uuid', 'appointment_date', 'appointment')
 }
 
@@ -190,7 +184,8 @@ function submit() {
 
         <section class="appointment-step">
           <header class="appointment-step__header"><span>2</span><div><h2>Doctor</h2><p>Elige el doctor con quien deseas consultar.</p></div></header>
-          <div v-if="availableDoctors.length" class="appointment-doctors">
+          <p v-if="!form.medical_area_slug" class="appointment-step__empty">Selecciona un área médica para ver sus doctores.</p>
+          <div v-else-if="availableDoctors.length" class="appointment-doctors">
             <button
               v-for="doctor in availableDoctors"
               :key="doctor.uuid"
