@@ -94,6 +94,10 @@
 .staff-weekly-day__toggle input { accent-color: #2bae78; }
 .staff-weekly-day__ranges { display: grid; justify-items: start; gap: .5rem; min-width: 0; }
 .staff-weekly-day__range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: .5rem; width: 100%; }
+.staff-weekly-day__range--invalid { box-sizing: border-box; padding: .5rem; border: 1px solid #e9a6af; border-radius: .5rem; background: #fff1f3; }
+.staff-weekly-day__range--invalid .select-dropdown__trigger[aria-invalid='true'] { border-color: #b53f4d; }
+.staff-weekly-day__range .staff-weekly-day__range-error { grid-column: 1 / -1; margin: 0; color: #b53f4d; }
+.staff-weekly-day, .staff-weekly-day__range { scroll-margin-block: 5rem 1rem; }
 .staff-secondary-action.staff-schedule-icon-button { width: 2.6rem; padding-inline: .4rem; }
 .staff-appointment-filters.staff-schedule-filters--absences { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .staff-schedule-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .55rem; margin-bottom: .8rem; }

@@ -74,10 +74,16 @@ class StaffMonthlyScheduleTest extends TestCase
         $preview = route('staff.schedules.weekly.preview', $doctor->uuid);
         $days = array_map(fn (DayOfWeekEnum $day) => ['day' => $day->value, 'enabled' => false, 'ranges' => []], DayOfWeekEnum::cases());
         $days[0]['enabled'] = true;
-        $this->actingAs($manager, 'staff')->postJson($preview, ['days' => $days])->assertUnprocessable();
+        $this->actingAs($manager, 'staff')->postJson($preview, ['days' => $days])->assertUnprocessable()
+            ->assertJsonValidationErrors('days.0.ranges');
 
-        $days[0]['ranges'] = [['start_time' => '09:00', 'end_time' => '12:00'], ['start_time' => '11:00', 'end_time' => '15:00']];
-        $this->postJson($preview, ['days' => $days])->assertUnprocessable();
+        $days[0]['ranges'] = [['start_time' => '09:00', 'end_time' => '12:00'], ['start_time' => '08:00', 'end_time' => '10:00']];
+        $this->postJson($preview, ['days' => $days])->assertUnprocessable()
+            ->assertJsonValidationErrors('days.0.ranges.1.start_time')->assertJsonMissingValidationErrors('days.0.ranges.0.start_time');
+        $this->put($url, ['days' => $days])->assertSessionHasErrors('days.0.ranges.1.start_time');
+        $days[0]['ranges'][1]['end_time'] = '08:00';
+        $this->postJson($preview, ['days' => $days])->assertUnprocessable()->assertJsonValidationErrors('days.0.ranges.1.end_time');
+
         $days[0]['ranges'][1]['start_time'] = '14:00';
         $days[0]['ranges'][1]['end_time'] = '14:30';
         $data = ['days' => $days];

@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'overlap' => 'Each time range must end after it starts. Ranges on the same day cannot overlap.',
+    'range_end' => 'The end time must be after the start time.',
+    'range_overlap' => 'This time range overlaps another range on the same day.',
     'review_affected' => 'The affected appointments changed. Review the list before saving.',
     'weekly_saved' => 'Schedules saved.',
     'absence_saved' => 'Absence saved.',

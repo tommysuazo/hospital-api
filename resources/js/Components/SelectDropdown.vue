@@ -12,6 +12,7 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   required: { type: Boolean, default: false },
   error: { type: String, default: '' },
+  errorMessageId: { type: String, default: '' },
   placeholder: { type: String, default: 'Selecciona una opción' },
   triggerClass: { type: String, default: '' },
   filterOptions: { type: Function, default: null },
@@ -206,7 +207,7 @@ defineExpose({ focus: () => trigger.value?.focus() })
         :aria-expanded="open"
         :aria-required="(required && (!filterOptions || !open)) || undefined"
         :aria-invalid="error ? true : undefined"
-        :aria-describedby="error ? `${triggerId}-error` : undefined"
+        :aria-describedby="error ? errorMessageId || `${triggerId}-error` : undefined"
         :aria-controls="open ? `${triggerId}-options` : undefined"
         :aria-activedescendant="filterOptions ? undefined : activeOptionId"
         :disabled="disabled"
@@ -269,6 +270,6 @@ defineExpose({ focus: () => trigger.value?.focus() })
         </div>
       </Transition>
     </div>
-    <small v-if="error" :id="`${triggerId}-error`" class="select-field__error" role="alert">{{ error }}</small>
+    <small v-if="error && !errorMessageId" :id="`${triggerId}-error`" class="select-field__error" role="alert">{{ error }}</small>
   </div>
 </template>

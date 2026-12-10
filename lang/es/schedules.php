@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'overlap' => 'Cada franja debe terminar después de comenzar y las franjas de un día no pueden superponerse.',
+    'range_end' => 'La hora de fin debe ser posterior a la de inicio.',
+    'range_overlap' => 'Esta franja se superpone con otra del mismo día.',
     'review_affected' => 'Las citas afectadas cambiaron. Revisa la lista antes de guardar.',
     'weekly_saved' => 'Horarios guardados.',
     'absence_saved' => 'Ausencia guardada.',

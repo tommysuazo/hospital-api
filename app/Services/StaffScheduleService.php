@@ -13,6 +13,7 @@ use App\Repositories\DoctorUnavailabilityRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class StaffScheduleService
 {
@@ -191,22 +192,29 @@ class StaffScheduleService
     private function weeklyRanges(array $days): array
     {
         $rows = [];
-        foreach ($days as $day) {
+        foreach ($days as $dayIndex => $day) {
             if (! $day['enabled']) {
                 continue;
             }
             $ranges = $day['ranges'];
+            $field = 'days.'.$dayIndex.'.ranges';
             if ($ranges === []) {
-                throw new KnownException(__('schedules.overlap', [], 'es'));
+                throw ValidationException::withMessages([$field => __('schedules.validation.required_if', [], 'es')]);
             }
-            usort($ranges, fn (array $a, array $b) => $a['start_time'] <=> $b['start_time']);
+            uasort($ranges, fn (array $a, array $b) => $a['start_time'] <=> $b['start_time']);
             $lastEnd = '';
-            foreach ($ranges as $range) {
-                if ($range['start_time'] >= $range['end_time'] || $range['start_time'] < $lastEnd) {
-                    throw new KnownException(__('schedules.overlap', [], 'es'));
+            $lastIndex = 0;
+            foreach ($ranges as $rangeIndex => $range) {
+                if ($range['start_time'] >= $range['end_time']) {
+                    throw ValidationException::withMessages([$field.'.'.$rangeIndex.'.end_time' => __('schedules.range_end', [], 'es')]);
+                }
+                if ($range['start_time'] < $lastEnd) {
+                    $conflictIndex = max($rangeIndex, $lastIndex);
+                    throw ValidationException::withMessages([$field.'.'.$conflictIndex.'.start_time' => __('schedules.range_overlap', [], 'es')]);
                 }
                 $rows[] = ['day_of_week' => $day['day'], ...$range];
                 $lastEnd = $range['end_time'];
+                $lastIndex = $rangeIndex;
             }
         }
 
