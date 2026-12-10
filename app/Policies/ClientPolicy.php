@@ -7,6 +7,11 @@ use App\Models\User;
 
 class ClientPolicy
 {
+    public function manageOwnProfile(Client $actor, Client $client): bool
+    {
+        return $actor->is_active && $actor->is($client);
+    }
+
     public function viewAny(User $user): bool
     {
         return $this->allows($user, 'viewAny');

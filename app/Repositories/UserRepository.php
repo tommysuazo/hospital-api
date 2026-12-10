@@ -53,7 +53,7 @@ class UserRepository
 
     public function loadStaffDetails(User $user): User
     {
-        return $user->loadMissing('roles:id,name,guard_name');
+        return $user->loadMissing('roles:id,name,label,guard_name');
     }
 
     public function createWithRole(array $data, Role $role): User

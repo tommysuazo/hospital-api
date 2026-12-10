@@ -10,6 +10,11 @@ use Spatie\Permission\Models\Role;
 
 class UserPolicy
 {
+    public function manageOwnProfile(User $actor, User $user): bool
+    {
+        return $actor->is_active && $actor->is($user);
+    }
+
     public function viewAny(User $actor): bool
     {
         return $this->allows($actor, 'users.viewAny');

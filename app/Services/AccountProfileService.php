@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Services;
+
+use App\Exceptions\KnownException;
+use App\Models\Client;
+use App\Models\User;
+use App\Repositories\ClientRepository;
+use App\Repositories\UserRepository;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use SensitiveParameter;
+
+class AccountProfileService
+{
+    public function __construct(
+        private readonly ClientRepository $clients,
+        private readonly UserRepository $users,
+    ) {}
+
+    public function details(Client|User $account): Client|User
+    {
+        return $account instanceof User ? $this->users->loadStaffDetails($account) : $account;
+    }
+
+    public function updatePhone(Client|User $account, ?string $phone): void
+    {
+        $repository = $account instanceof Client ? $this->clients : $this->users;
+        $repository->updateProfile($account, ['phone' => $phone]);
+    }
+
+    public function changePassword(
+        Client|User $account,
+        #[SensitiveParameter] string $currentPassword,
+        #[SensitiveParameter] string $password,
+    ): Client|User {
+        return DB::transaction(function () use ($account, $currentPassword, $password): Client|User {
+            $locked = $account instanceof Client ? $this->clients->lockForUpdate($account) : $this->users->lockAccount($account->id);
+
+            if (! $locked?->is_active) {
+                throw new KnownException('Esta cuenta ya no está activa.');
+            }
+
+            if (! Hash::check($currentPassword, $locked->password)) {
+                throw new KnownException('La contraseña actual es incorrecta.');
+            }
+
+            if ($locked instanceof Client) {
+                $this->clients->updatePassword($locked, $password);
+                $this->clients->invalidateAccess($locked);
+            } else {
+                $this->users->updateStaffAccount($locked, ['password' => $password]);
+                $this->users->invalidateAccess($locked);
+            }
+
+            return $locked;
+        });
+    }
+}

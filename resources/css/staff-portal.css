@@ -84,8 +84,8 @@
 .staff-topbar__identity strong { overflow: hidden; font-size: 0.76rem; text-overflow: ellipsis; white-space: nowrap; }
 .staff-topbar__identity small { color: #7e899a; font-size: 0.64rem; text-transform: capitalize; }
 .staff-topbar__dropdown { position: absolute; top: calc(100% + 0.55rem); right: 0; z-index: 80; width: 238px; padding: 0.45rem; border: 1px solid #e2e8f0; border-radius: 13px; background: white; box-shadow: 0 18px 40px rgba(28, 51, 100, 0.16); }
-.staff-topbar__dropdown button { display: flex; align-items: center; gap: 0.65rem; width: 100%; padding: 0.68rem; border: 0; border-radius: 8px; color: #48566c; background: transparent; font-size: 0.75rem; text-align: left; cursor: pointer; }
-.staff-topbar__dropdown button:hover { background: #f3f6fa; }
+.staff-topbar__dropdown > :is(button, a) { display: flex; align-items: center; gap: 0.65rem; box-sizing: border-box; width: 100%; padding: 0.68rem; border: 0; border-radius: 8px; color: #48566c; background: transparent; font-size: 0.75rem; text-align: left; text-decoration: none; cursor: pointer; }
+.staff-topbar__dropdown > :is(button, a):hover { background: #f3f6fa; }
 .staff-topbar__dropdown hr { margin: 0.35rem 0; border: 0; border-top: 1px solid #edf0f5; }
 .staff-topbar__dropdown .staff-topbar__logout { color: #b83d4a; }
 .staff-topbar__role { display: flex; align-items: center; gap: 0.65rem; padding: 0.65rem; color: #2a7055; }

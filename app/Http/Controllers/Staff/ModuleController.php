@@ -12,7 +12,6 @@ class ModuleController extends Controller
     /** @var array<string, array{title: string, description: string}> */
     private const MODULES = [
         'appointments' => ['title' => 'Citas', 'description' => 'Gestión de citas, estados y agenda del centro médico.'],
-        'facilities' => ['title' => 'Instalaciones', 'description' => 'Sucursales, departamentos, pisos y consultorios.'],
         'audit' => ['title' => 'Auditoría', 'description' => 'Registro de acciones relevantes dentro del sistema.'],
         'settings' => ['title' => 'Configuración', 'description' => 'Preferencias generales y parámetros del centro médico.'],
     ];

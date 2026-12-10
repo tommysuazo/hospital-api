@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { router, usePage } from '@inertiajs/vue3'
+import { Link, router, usePage } from '@inertiajs/vue3'
 import { Bell, ChevronDown, LogOut, Menu, Settings, ShieldCheck, UserRound } from '@lucide/vue'
 
 const emit = defineEmits(['menu'])
@@ -32,7 +32,7 @@ function logout() {
         <div v-if="accountMenuOpen" class="staff-topbar__dropdown">
           <div class="staff-topbar__role"><ShieldCheck :size="17" /><span><small>Sesión activa como</small><strong>{{ primaryRole }}</strong></span></div>
           <hr />
-          <button type="button"><UserRound :size="17" /> Mi perfil</button>
+          <Link href="/staff/profile" @click="accountMenuOpen = false"><UserRound :size="17" /> Mi perfil</Link>
           <button type="button" @click="router.visit('/staff/settings')"><Settings :size="17" /> Configuración</button>
           <hr />
           <button type="button" class="staff-topbar__logout" @click="logout"><LogOut :size="17" /> Cerrar sesión</button>

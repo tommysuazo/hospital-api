@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import {
   Activity,
-  Building2,
   CalendarClock,
   CalendarDays,
   FlaskConical,
@@ -53,7 +52,6 @@ const groups = computed(() => [
       ...(page.props.auth?.can_view_medical_services ? [
         { label: 'Servicios médicos', href: '/staff/medical-services', icon: Activity },
       ] : []),
-      { label: 'Instalaciones', href: '/staff/facilities', icon: Building2 },
       ...(page.props.auth?.can_view_insurances ? [
         { label: 'Seguros', href: '/staff/insurance', icon: ShieldCheck },
       ] : []),

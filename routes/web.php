@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountProfileController;
 use App\Http\Controllers\Client\AppointmentController;
 use App\Http\Controllers\Client\DashboardController;
 use App\Http\Controllers\Client\MedicalResultController as ClientMedicalResultController;
@@ -62,6 +63,12 @@ Route::name('public.')->group(function () {
 Route::prefix('portal')->name('client.')->middleware(['auth:client', EnsureActiveClient::class])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
+    Route::prefix('profile')->name('profile.')->middleware([EncryptHistoryMiddleware::class, 'cache.headers:private;no_store'])->group(function () {
+        Route::get('/', [AccountProfileController::class, 'show'])->name('show');
+        Route::patch('/', [AccountProfileController::class, 'update'])->name('update');
+        Route::put('/password', [AccountProfileController::class, 'updatePassword'])->middleware('throttle:5,1,client-profile-password')->name('password.update');
+    });
+
     Route::prefix('appointments')->name('appointments.')->group(function () {
         Route::get('/', [AppointmentController::class, 'index'])->name('index');
         Route::get('/create', [AppointmentController::class, 'create'])->name('create');
@@ -100,6 +107,12 @@ Route::prefix('staff')->name('staff.')->middleware(['auth:staff', EnsureActiveSt
         EncryptHistoryMiddleware::class,
         'cache.headers:private;no_store',
     ])->name('dashboard');
+
+    Route::prefix('profile')->name('profile.')->middleware([EncryptHistoryMiddleware::class, 'cache.headers:private;no_store'])->group(function () {
+        Route::get('/', [AccountProfileController::class, 'show'])->name('show');
+        Route::patch('/', [AccountProfileController::class, 'update'])->name('update');
+        Route::put('/password', [AccountProfileController::class, 'updatePassword'])->middleware('throttle:5,1,staff-profile-password')->name('password.update');
+    });
 
     Route::prefix('appointments')->name('appointments.')->group(function () {
         Route::get('/', [StaffAppointmentController::class, 'index'])->name('index');
@@ -182,8 +195,6 @@ Route::prefix('staff')->name('staff.')->middleware(['auth:staff', EnsureActiveSt
         Route::put('/{medicalService}', [StaffMedicalServiceController::class, 'update'])->whereNumber('medicalService')->name('update');
         Route::patch('/{medicalService}/status', [StaffMedicalServiceController::class, 'updateStatus'])->whereNumber('medicalService')->name('status.update');
     });
-    Route::get('/facilities', [StaffModuleController::class, 'show'])
-        ->defaults('module', 'facilities')->name('facilities.index');
     Route::prefix('insurance')->name('insurance.')->group(function () {
         Route::get('/', [StaffInsuranceController::class, 'index'])->name('index');
         Route::get('/create', [StaffInsuranceController::class, 'create'])->name('create');

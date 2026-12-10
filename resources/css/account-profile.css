@@ -1,0 +1,20 @@
+.account-profile__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; max-width: 65rem; }
+.account-profile__card { display: grid; gap: 1rem; padding: 1.2rem; border: 1px solid var(--color-border, #e1e7ef); border-radius: .9rem; background: var(--color-white, #fff); }
+.account-profile__card h2 { display: flex; align-items: center; gap: .55rem; margin: 0; color: var(--color-primary-dark, #283750); font-size: 1rem; }
+.account-profile__card h2 svg { flex: none; color: var(--color-primary, #274481); }
+.account-profile__data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; }
+.account-profile__data dt, .account-profile__field > span { color: #59687d; font-size: .8rem; font-weight: 650; }
+.account-profile__data dd { margin: .2rem 0 0; color: #33445d; font-size: .9rem; overflow-wrap: anywhere; }
+.account-profile__form { display: grid; gap: .8rem; }
+.account-profile__form > button { justify-self: start; width: auto; }
+.account-profile__form > button:disabled { opacity: .6; cursor: default; }
+.account-profile__field { display: grid; min-width: 0; gap: .3rem; }
+.account-profile__field input { box-sizing: border-box; width: 100%; min-height: 2.65rem; padding: .6rem .75rem; border: 1px solid #dce3eb; border-radius: .5rem; background: white; color: #33445d; font: inherit; font-size: .875rem; }
+.account-profile__field input[aria-invalid='true'] { border-color: #b34752; }
+.account-profile__field input:focus-visible { outline: 2px solid #6485b9; outline-offset: 1px; }
+.account-profile__field small { color: #a62e3b; font-size: .8rem; }
+.account-profile__status { display: flex; align-items: center; gap: .5rem; max-width: 65rem; margin: 0 0 1rem; padding: .7rem .85rem; border: 1px solid #cce8db; border-radius: .5rem; background: #ecfaf3; color: #22694d; font-size: .875rem; }
+
+@media (max-width: 760px) {
+  .account-profile__grid { grid-template-columns: minmax(0, 1fr); }
+}

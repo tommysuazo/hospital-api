@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { router, usePage } from '@inertiajs/vue3'
+import { Link, router, usePage } from '@inertiajs/vue3'
 import { Bell, ChevronDown, LogOut, Menu, Settings, UserRound } from '@lucide/vue'
 import rdFlag from '../../Assets/images/flags/rd_flag.png'
 import usFlag from '../../Assets/images/flags/us_flag.png'
@@ -53,7 +53,7 @@ function logout() {
           <ChevronDown :size="16" />
         </button>
         <div v-if="accountMenuOpen" class="client-topbar__dropdown">
-          <button type="button" @click="emit('provisional'); accountMenuOpen = false"><UserRound :size="17" /> Mi perfil</button>
+          <Link href="/portal/profile" @click="accountMenuOpen = false"><UserRound :size="17" /> Mi perfil</Link>
           <button type="button" @click="emit('provisional'); accountMenuOpen = false"><Settings :size="17" /> Configuración</button>
           <hr />
           <button type="button" class="client-topbar__logout" @click="logout"><LogOut :size="17" /> Cerrar sesión</button>

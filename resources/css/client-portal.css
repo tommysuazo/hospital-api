@@ -138,8 +138,8 @@
 .client-topbar__identity strong { overflow: hidden; font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; }
 .client-topbar__identity small { color: var(--color-text-muted); font-size: 0.67rem; }
 .client-topbar__dropdown { position: absolute; top: calc(100% + 0.55rem); right: 0; z-index: 80; width: 220px; padding: 0.45rem; border: 1px solid #e3e8f0; border-radius: 12px; background: var(--color-white); box-shadow: 0 16px 36px rgba(28, 51, 100, 0.16); }
-.client-topbar__dropdown button { display: flex; align-items: center; gap: 0.65rem; width: 100%; padding: 0.7rem; border: 0; border-radius: 8px; color: #48566c; background: transparent; font-size: 0.8rem; text-align: left; cursor: pointer; }
-.client-topbar__dropdown button:hover { background: #f3f6fa; }
+.client-topbar__dropdown > :is(button, a) { display: flex; align-items: center; gap: 0.65rem; box-sizing: border-box; width: 100%; padding: 0.7rem; border: 0; border-radius: 8px; color: #48566c; background: transparent; font-size: 0.8rem; text-align: left; text-decoration: none; cursor: pointer; }
+.client-topbar__dropdown > :is(button, a):hover { background: #f3f6fa; }
 .client-topbar__dropdown hr { margin: 0.35rem 0; border: 0; border-top: 1px solid #edf0f5; }
 .client-topbar__dropdown .client-topbar__logout { color: #b93b49; }
 

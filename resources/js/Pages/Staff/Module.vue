@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import {
-  Activity, Building2, CalendarClock, CalendarDays,
+  Activity, CalendarClock, CalendarDays,
   KeyRound, ScrollText, Settings, ShieldCheck, Stethoscope,
 } from '@lucide/vue'
 import StaffDetailBack from '../../Components/staff/StaffDetailBack.vue'
@@ -12,7 +12,7 @@ defineOptions({ layout: StaffLayout })
 const props = defineProps({ module: { type: Object, required: true } })
 const icons = {
   appointments: CalendarDays, doctors: Stethoscope,
-  schedules: CalendarClock, facilities: Building2,
+  schedules: CalendarClock,
   roles: KeyRound, audit: ScrollText, settings: Settings,
 }
 const icon = computed(() => icons[props.module.key] || Activity)
