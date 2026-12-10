@@ -47,6 +47,7 @@ class MedicalResultController extends Controller
 
         return Inertia::render('Staff/MedicalResults/Form', [
             'selectedClientUuid' => $data['client_uuid'] ?? '',
+            'backUrl' => $this->accessiblePageUrl(),
             'canUploadDocuments' => Gate::allows('uploadDocuments', MedicalResult::class),
             'clients' => fn () => $this->service->activeClients()->map(fn (Client $client): array => [
                 'value' => $client->uuid,
@@ -96,6 +97,7 @@ class MedicalResultController extends Controller
 
         return Inertia::render('Staff/MedicalResults/Form', [
             'result' => MedicalResultResource::make($this->service->details($medicalResult, staff: true))->resolve($request),
+            'backUrl' => $this->accessiblePageUrl($medicalResult),
             'canUploadDocuments' => Gate::allows('uploadDocuments', MedicalResult::class),
             'appointments' => $this->appointmentOptions($this->service->appointmentsForResult($medicalResult)),
         ]);
@@ -170,12 +172,15 @@ class MedicalResultController extends Controller
 
     private function redirectToAccessiblePage(string $status, ?MedicalResult $result = null): RedirectResponse
     {
-        $redirect = match (true) {
-            $result !== null && Gate::allows('view', $result) => to_route('staff.medical-results.show', $result),
-            Gate::allows('viewAny', MedicalResult::class) => to_route('staff.medical-results.index'),
-            default => to_route('staff.dashboard'),
-        };
+        return redirect($this->accessiblePageUrl($result))->with('status', $status);
+    }
 
-        return $redirect->with('status', $status);
+    private function accessiblePageUrl(?MedicalResult $result = null): string
+    {
+        return match (true) {
+            $result !== null && Gate::allows('view', $result) => route('staff.medical-results.show', $result),
+            Gate::allows('viewAny', MedicalResult::class) => route('staff.medical-results.index'),
+            default => route('staff.dashboard'),
+        };
     }
 }

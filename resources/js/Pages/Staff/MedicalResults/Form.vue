@@ -1,8 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
-import { ArrowLeft, Save, Trash2, Upload } from '@lucide/vue'
+import { Save, Trash2, Upload } from '@lucide/vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
+import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/medical-results.css'
 import '../../../../css/staff-appointments.css'
@@ -14,6 +15,7 @@ const props = defineProps({
   appointments: { type: Array, default: () => [] },
   selectedClientUuid: { type: String, default: '' },
   canUploadDocuments: Boolean,
+  backUrl: { type: String, required: true },
 })
 
 const base = '/staff/medical-results'
@@ -91,11 +93,9 @@ function submit() {
 <template>
   <Head :title="editing ? 'Editar resultado médico' : 'Nuevo resultado médico'" />
   <section class="medical-results">
+    <StaffDetailBack :fallback="backUrl" />
     <header class="medical-results__heading">
-      <div>
-        <Link :href="editing ? `${base}/${result.uuid}` : base" class="staff-secondary-action staff-secondary-action--back"><ArrowLeft :size="16" aria-hidden="true" /> {{ editing ? 'Ver resultado' : 'Resultados médicos' }}</Link>
-        <h1>{{ editing ? 'Editar resultado médico' : 'Nuevo resultado médico' }}</h1>
-      </div>
+      <h1>{{ editing ? 'Editar resultado médico' : 'Nuevo resultado médico' }}</h1>
     </header>
 
     <p v-if="form.errors.medical_result" class="medical-results__notice medical-results__notice--error" role="alert">{{ form.errors.medical_result }}</p>

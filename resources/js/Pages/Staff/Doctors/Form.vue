@@ -1,7 +1,8 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3'
-import { ArrowLeft, Save } from '@lucide/vue'
+import { Save } from '@lucide/vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
+import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffDoctorProfessionalFields from '../../../Components/staff/StaffDoctorProfessionalFields.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
@@ -58,11 +59,9 @@ function save() {
 <template>
   <Head title="Editar doctor" />
   <section class="staff-doctors">
+    <StaffDetailBack :fallback="back" />
     <header class="staff-page-heading">
-      <div>
-        <Link :href="back" class="staff-secondary-action staff-secondary-action--back"><ArrowLeft :size="16" aria-hidden="true" /> {{ canList ? 'Médicos' : 'Dashboard' }}</Link>
-        <h1>Editar doctor<template v-if="doctor.name"> · {{ doctor.name }}</template></h1>
-      </div>
+      <h1>Editar doctor<template v-if="doctor.name"> · {{ doctor.name }}</template></h1>
     </header>
 
     <p v-if="form.errors.doctor" class="staff-feedback staff-feedback--error" role="alert">{{ form.errors.doctor }}</p>

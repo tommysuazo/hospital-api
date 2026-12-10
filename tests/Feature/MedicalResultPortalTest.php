@@ -112,6 +112,7 @@ class MedicalResultPortalTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Staff/MedicalResults/Form')->has('appointments', 1)
                 ->where('canUploadDocuments', true)
+                ->where('backUrl', route('staff.medical-results.index'))
                 ->where('appointments.0.value', $appointment->uuid));
 
         $this->post(route('staff.medical-results.store'), [
@@ -326,7 +327,9 @@ class MedicalResultPortalTest extends TestCase
         $client = Client::factory()->create();
         $dashboard = route('staff.dashboard');
 
-        $this->actingAs($staff, 'staff')->post(route('staff.medical-results.store'), [
+        $this->actingAs($staff, 'staff')->get(route('staff.medical-results.create'))->assertInertia(fn (Assert $page) => $page
+            ->where('backUrl', $dashboard));
+        $this->post(route('staff.medical-results.store'), [
             'client_uuid' => $client->uuid,
             'title' => 'Informe',
             'files' => [$this->pdf()],
@@ -337,6 +340,8 @@ class MedicalResultPortalTest extends TestCase
             ->component('Staff/Dashboard')->where('status', 'Borrador guardado.'));
         $this->get(route('staff.medical-results.index'))->assertForbidden();
         $this->get(route('staff.medical-results.show', $result))->assertForbidden();
+        $this->get(route('staff.medical-results.edit', $result))->assertInertia(fn (Assert $page) => $page
+            ->where('backUrl', $dashboard));
 
         $this->put(route('staff.medical-results.update', $result), ['title' => 'Informe actualizado'])
             ->assertRedirect($dashboard)->assertSessionHas('status', 'Cambios guardados.');

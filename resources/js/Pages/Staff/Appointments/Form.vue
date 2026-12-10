@@ -6,6 +6,7 @@ import DatePicker from '../../../Components/DatePicker.vue'
 import DoctorDropdown from '../../../Components/DoctorDropdown.vue'
 import PatientAutocomplete from '../../../Components/PatientAutocomplete.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
+import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import { useDoctorBookingCalendar } from '../../../Composables/useDoctorBookingCalendar'
 import '../../../../css/staff-appointments.css'
@@ -91,6 +92,7 @@ function submit() {
 <template>
   <Head :title="editing ? 'Reprogramar cita' : 'Nueva cita'" />
   <section class="staff-appointments">
+    <StaffDetailBack :fallback="editing ? '/staff/appointments/' + appointment.uuid : '/staff/appointments'" />
     <header class="staff-page-heading">
       <h1>{{ editing ? 'Reprogramar cita' : 'Registrar nueva cita' }}</h1>
     </header>

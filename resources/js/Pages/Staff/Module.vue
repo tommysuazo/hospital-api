@@ -1,10 +1,11 @@
 <script setup>
 import { computed } from 'vue'
-import { Head, Link } from '@inertiajs/vue3'
+import { Head } from '@inertiajs/vue3'
 import {
-  Activity, ArrowRight, Building2, CalendarClock, CalendarDays,
+  Activity, Building2, CalendarClock, CalendarDays,
   KeyRound, ScrollText, Settings, ShieldCheck, Stethoscope,
 } from '@lucide/vue'
+import StaffDetailBack from '../../Components/staff/StaffDetailBack.vue'
 import StaffLayout from '../../Layouts/StaffLayout.vue'
 
 defineOptions({ layout: StaffLayout })
@@ -20,6 +21,7 @@ const icon = computed(() => icons[props.module.key] || Activity)
 <template>
   <Head :title="module.title" />
   <section class="staff-module-page">
+    <StaffDetailBack fallback="/staff" />
     <header class="staff-page-heading">
       <h1>{{ module.title }}</h1>
     </header>
@@ -29,7 +31,6 @@ const icon = computed(() => icons[props.module.key] || Activity)
       <h2>{{ module.title }}</h2>
       <p>La estructura visual y la ruta ya están preparadas. Las operaciones, formularios y tablas se incorporarán en la siguiente etapa del módulo.</p>
       <div><ShieldCheck :size="18" /><span><strong>Preparado para permisos</strong><small>La navegación se restringirá por rol cuando se habiliten los demás usuarios.</small></span></div>
-      <Link href="/staff">Volver al dashboard <ArrowRight :size="16" /></Link>
     </article>
   </section>
 </template>

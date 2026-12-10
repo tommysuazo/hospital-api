@@ -8,8 +8,6 @@
 .staff-primary-action { color: white; background: #2bae78; box-shadow: 0 8px 18px rgba(43, 174, 120, .2); }
 .staff-secondary-action { border: 1px solid #dce3ed; color: #274481; background: white; }
 .staff-secondary-action--compact { min-height: 36px; padding: .43rem .65rem; }
-.staff-secondary-action.staff-secondary-action--back { width: fit-content; min-height: 36px; margin-bottom: .55rem; padding: .45rem 0; border: 0; background: transparent; }
-.staff-secondary-action--back:hover { text-decoration: underline; }
 .data-table td > .staff-secondary-action--compact { color: inherit; }
 
 .staff-appointment-filters { display: grid; grid-template-columns: minmax(240px, 1.5fr) repeat(3, minmax(145px, .8fr)) repeat(2, minmax(135px, .65fr)); gap: .75rem; margin-bottom: 1rem; padding: 1rem; border: 1px solid #e1e7ef; border-radius: 15px; background: white; box-shadow: 0 4px 16px rgba(28, 51, 100, .03); }

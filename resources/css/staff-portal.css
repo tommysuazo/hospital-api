@@ -203,7 +203,6 @@
 .staff-module-state > div > span { display: flex; flex-direction: column; }
 .staff-module-state > div strong { font-size: 0.7rem; }
 .staff-module-state > div small { margin-top: 0.12rem; color: #709083; font-size: 0.61rem; }
-.staff-module-state > a { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1.25rem; padding: 0.7rem 1rem; border-radius: 9px; color: white; background: #2bae78; font-size: 0.7rem; font-weight: 750; text-decoration: none; box-shadow: 0 7px 16px rgba(43, 174, 120, 0.2); }
 
 @media (max-width: 1408px) {
   .staff-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

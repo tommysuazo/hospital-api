@@ -1,8 +1,9 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3'
-import { ArrowLeft, Save } from '@lucide/vue'
+import { Save } from '@lucide/vue'
 import { computed } from 'vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
+import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffDoctorProfessionalFields from '../../../Components/staff/StaffDoctorProfessionalFields.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
@@ -82,11 +83,9 @@ function save() {
 <template>
   <Head :title="title" />
   <section class="staff-users">
+    <StaffDetailBack :fallback="backUrl" />
     <header class="staff-page-heading">
-      <div>
-        <Link :href="backUrl" class="staff-secondary-action staff-secondary-action--back"><ArrowLeft :size="16" aria-hidden="true" /> Volver</Link>
-        <h1>{{ title }}<template v-if="editing"> · {{ user.name }}</template></h1>
-      </div>
+      <h1>{{ title }}<template v-if="editing"> · {{ user.name }}</template></h1>
     </header>
 
     <p v-if="form.errors.account" class="staff-feedback staff-feedback--error" role="alert">{{ form.errors.account }}</p>
