@@ -65,15 +65,12 @@ function subtitle(doctor) {
     </div>
   </form>
 
-  <div class="staff-monthly-schedule" :aria-busy="loading">
-    <section class="staff-panel">
+  <div class="staff-monthly-schedule">
+    <section class="staff-panel" :aria-busy="loading">
       <header class="staff-panel__header staff-schedule-header">
         <div class="staff-schedule-header__title">
           <span class="staff-schedule-header__icon"><CalendarDays :size="20" aria-hidden="true" /></span>
-          <div>
-            <h2>{{ dateLabel(calendar.month + '-01', locale, { month: 'long', year: 'numeric' }) }}</h2>
-            <small v-if="loading" role="status">{{ copy.loading }}</small>
-          </div>
+          <h2>{{ dateLabel(calendar.month + '-01', locale, { month: 'long', year: 'numeric' }) }}</h2>
         </div>
         <div class="staff-schedule-nav">
           <button type="button" :aria-label="copy.previous" :disabled="loading" @click="changeMonth(-1)"><ChevronLeft :size="19" aria-hidden="true" /></button>
@@ -110,41 +107,44 @@ function subtitle(doctor) {
     </section>
 
     <aside class="staff-panel staff-schedule-side">
-      <header class="staff-panel__header staff-schedule-side__header" aria-live="polite">
-        <div><h2>{{ weekday }}</h2><span>{{ fullDate }}</span></div>
-        <div class="staff-schedule-counts">
-          <span class="staff-schedule-tag staff-schedule-tag--consulting">{{ selectedCounts.consulting }} {{ copy.consulting }}</span>
-          <span class="staff-schedule-tag staff-schedule-tag--absence">{{ selectedCounts.absent }} {{ copy.absent }}</span>
-        </div>
-      </header>
-      <div :key="calendar.selected" class="staff-schedule-side__list" tabindex="0" :aria-label="fullDate">
-        <section>
-          <h3>{{ copy.consultingDoctors }}</h3>
-          <p v-if="!calendar.consulting.length">{{ copy.emptyConsulting }}</p>
-          <article v-for="item in calendar.consulting" :key="item.id" class="staff-schedule-person">
-            <StaffDoctorCell :doctor="profiles.get(item.id)" :subtitle="subtitle(profiles.get(item.id))" :href="'/staff/doctors/' + item.id + '#doctor-schedule'" />
-            <div class="staff-schedule-person__times">
-              <span v-for="range in item.ranges" :key="range.start" class="staff-schedule-tag staff-schedule-tag--consulting"><Clock :size="13" aria-hidden="true" /> {{ rangeLabel(range) }}</span>
-            </div>
-          </article>
-        </section>
-        <section>
-          <h3>{{ copy.absentDoctors }}</h3>
-          <p v-if="!calendar.absent.length">{{ copy.emptyAbsences }}</p>
-          <article v-for="item in calendar.absent" :key="item.id" class="staff-schedule-person">
-            <StaffDoctorCell :doctor="profiles.get(item.id)" :subtitle="subtitle(profiles.get(item.id))" :href="'/staff/doctors/' + item.id + '#doctor-schedule'" />
-            <span class="staff-schedule-tag staff-schedule-tag--absence">{{ item.total ? copy.total : copy.partialLabel }}</span>
-            <div v-for="(period, index) in item.periods" :key="index" class="staff-schedule-person__period">
-              <strong>{{ copy.affectedHours }}</strong>
+      <p v-if="loading" class="staff-schedule-loading staff-schedule-side__loading" role="status">{{ copy.loading }}</p>
+      <template v-else>
+        <header class="staff-panel__header staff-schedule-side__header" aria-live="polite">
+          <div><h2>{{ weekday }}</h2><span>{{ fullDate }}</span></div>
+          <div class="staff-schedule-counts">
+            <span class="staff-schedule-tag staff-schedule-tag--consulting">{{ selectedCounts.consulting }} {{ copy.consulting }}</span>
+            <span class="staff-schedule-tag staff-schedule-tag--absence">{{ selectedCounts.absent }} {{ copy.absent }}</span>
+          </div>
+        </header>
+        <div :key="calendar.selected" class="staff-schedule-side__list" tabindex="0" :aria-label="fullDate">
+          <section>
+            <h3>{{ copy.consultingDoctors }}</h3>
+            <p v-if="!calendar.consulting.length">{{ copy.emptyConsulting }}</p>
+            <article v-for="item in calendar.consulting" :key="item.id" class="staff-schedule-person">
+              <StaffDoctorCell :doctor="profiles.get(item.id)" :subtitle="subtitle(profiles.get(item.id))" :href="'/staff/doctors/' + item.id + '#doctor-schedule'" />
               <div class="staff-schedule-person__times">
-                <span v-for="range in period.ranges" :key="range.start" class="staff-schedule-tag staff-schedule-tag--absence">{{ rangeLabel(range) }}</span>
+                <span v-for="range in item.ranges" :key="range.start" class="staff-schedule-tag staff-schedule-tag--consulting"><Clock :size="13" aria-hidden="true" /> {{ rangeLabel(range) }}</span>
               </div>
-              <span v-if="period.time">{{ copy.absenceHours }} · {{ rangeLabel(period.time) }}</span>
-              <span v-if="period.reason">{{ copy.reason }} · {{ period.reason }}</span>
-            </div>
-          </article>
-        </section>
-      </div>
+            </article>
+          </section>
+          <section>
+            <h3>{{ copy.absentDoctors }}</h3>
+            <p v-if="!calendar.absent.length">{{ copy.emptyAbsences }}</p>
+            <article v-for="item in calendar.absent" :key="item.id" class="staff-schedule-person">
+              <StaffDoctorCell :doctor="profiles.get(item.id)" :subtitle="subtitle(profiles.get(item.id))" :href="'/staff/doctors/' + item.id + '#doctor-schedule'" />
+              <span class="staff-schedule-tag staff-schedule-tag--absence">{{ item.total ? copy.total : copy.partialLabel }}</span>
+              <div v-for="(period, index) in item.periods" :key="index" class="staff-schedule-person__period">
+                <strong>{{ copy.affectedHours }}</strong>
+                <div class="staff-schedule-person__times">
+                  <span v-for="range in period.ranges" :key="range.start" class="staff-schedule-tag staff-schedule-tag--absence">{{ rangeLabel(range) }}</span>
+                </div>
+                <span v-if="period.time">{{ copy.absenceHours }} · {{ rangeLabel(period.time) }}</span>
+                <span v-if="period.reason">{{ copy.reason }} · {{ period.reason }}</span>
+              </div>
+            </article>
+          </section>
+        </div>
+      </template>
     </aside>
   </div>
 </template>

@@ -103,6 +103,7 @@
 .staff-schedule-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .55rem; margin-bottom: .8rem; }
 .staff-schedule-section-heading h2 { margin: 0; color: #33445d; font-size: 1rem; }
 .staff-schedule-loading { margin: .7rem 1rem; color: #657287; font-size: .8rem; }
+.staff-schedule-side__loading { display: grid; min-height: 8rem; place-items: center; }
 .staff-absence-detail, .staff-absence-form { margin-bottom: 1rem; }
 .staff-absence-form h2, .staff-absence-detail > button { margin-block: .6rem; }
 .staff-schedule-form__actions { margin-top: .65rem; }
