@@ -63,8 +63,10 @@ function remove() {
 <template>
   <dialog ref="dialog" class="staff-confirmation staff-calendar-absence-dialog" :aria-labelledby="titleId" @cancel.prevent="close" @click.self="close">
     <div class="staff-confirmation__card">
-      <span class="staff-confirmation__icon"><CalendarX :size="23" aria-hidden="true" /></span>
-      <h2 :id="titleId">{{ title }}</h2>
+      <header class="staff-confirmation__heading">
+        <span class="staff-confirmation__icon"><CalendarX :size="23" aria-hidden="true" /></span>
+        <h2 :id="titleId">{{ title }}</h2>
+      </header>
       <p v-if="error" class="staff-feedback staff-feedback--error" role="alert">{{ error }}</p>
       <template v-if="absenceId && !absence">
         <p>{{ doctor.name }}</p>

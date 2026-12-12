@@ -50,8 +50,10 @@ function submit() {
     @click.self="dismiss"
   >
     <form class="staff-confirmation__card" :aria-busy="processing" @submit.prevent="submit">
-      <span class="staff-confirmation__icon"><component :is="icon" :size="23" aria-hidden="true" /></span>
-      <h2 :id="id + '-title'">{{ title }}</h2>
+      <header class="staff-confirmation__heading">
+        <span class="staff-confirmation__icon"><component :is="icon" :size="23" aria-hidden="true" /></span>
+        <h2 :id="id + '-title'">{{ title }}</h2>
+      </header>
       <p v-if="message" :id="id + '-message'">{{ message }}</p>
       <slot />
       <div class="staff-confirmation__actions">

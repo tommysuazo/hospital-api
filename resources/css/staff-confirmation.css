@@ -16,16 +16,18 @@
 .staff-confirmation--positive { --confirmation-accent: #237253; --confirmation-tint: #eaf8f1; }
 .staff-confirmation--danger { --confirmation-accent: #ae414c; --confirmation-tint: #fff0f2; }
 .staff-confirmation__card { padding: 1.4rem; }
+.staff-confirmation__heading { display: flex; align-items: center; gap: .75rem; }
 .staff-confirmation__icon {
   display: grid;
   place-items: center;
+  flex: none;
   width: 48px;
   height: 48px;
   border-radius: 13px;
   color: var(--confirmation-accent);
   background: var(--confirmation-tint);
 }
-.staff-confirmation h2 { margin: .8rem 0 0; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
+.staff-confirmation__heading h2 { min-width: 0; margin: 0; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
 .staff-confirmation p { margin: .35rem 0 0; color: #657287; font-size: .8rem; line-height: 1.6; overflow-wrap: anywhere; }
 .staff-confirmation .staff-field { margin-top: 1rem; }
 .staff-confirmation__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
