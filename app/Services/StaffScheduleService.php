@@ -107,6 +107,11 @@ class StaffScheduleService
         return $this->absences->paginate($filters, DoctorAvailabilityService::now()->toDateString());
     }
 
+    public function absenceDetails(DoctorUnavailability $absence): DoctorUnavailability
+    {
+        return $this->absences->loadStaffDetails($absence);
+    }
+
     public function absenceDoctor(DoctorUnavailability $absence): ?Doctor
     {
         return $this->absences->doctor($absence);

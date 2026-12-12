@@ -41,6 +41,8 @@ return [
         'doctor_uuid' => 'doctor',
         'medical_area' => 'área médica',
         'status' => 'estado',
+        'sort' => 'columna de ordenamiento',
+        'direction' => 'sentido del ordenamiento',
         'date_from' => 'fecha de inicio',
         'date_to' => 'fecha de finalización',
         'days' => 'días de la semana',

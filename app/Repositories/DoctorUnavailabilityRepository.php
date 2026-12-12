@@ -11,8 +11,9 @@ class DoctorUnavailabilityRepository
 {
     public function paginate(array $filters, string $today): LengthAwarePaginator
     {
-        return DoctorUnavailability::query()
-            ->with(['doctor' => fn ($query) => $query->withTrashed()->with('user')])
+        $query = DoctorUnavailability::query()
+            ->select('doctor_unavailabilities.*')
+            ->with(['doctor' => fn ($query) => $query->withTrashed()->with('user:id,first_name,last_name,email')])
             ->when(isset($filters['doctor']), fn (Builder $query) => $query->whereHas('doctor', fn (Builder $doctor) => $doctor
                 ->withTrashed()->where('uuid', $filters['doctor'])))
             ->when(isset($filters['date_from']), fn (Builder $query) => $query->where('ends_on', '>=', $filters['date_from']))
@@ -21,8 +22,28 @@ class DoctorUnavailabilityRepository
                 'scheduled' => $query->where('starts_on', '>', $today),
                 'ongoing' => $query->where('starts_on', '<=', $today)->where('ends_on', '>=', $today),
                 'finished' => $query->where('ends_on', '<', $today),
-            })
-            ->orderByDesc('starts_on')->orderByDesc('id')->paginate(12)->withQueryString();
+            });
+
+        $direction = ($filters['direction'] ?? null) === 'desc' ? 'desc' : 'asc';
+        match ($filters['sort'] ?? null) {
+            'doctor' => $query->leftJoin('doctors', 'doctors.id', '=', 'doctor_unavailabilities.doctor_id')
+                ->leftJoin('users', fn ($join) => $join->on('users.id', '=', 'doctors.user_id')->whereNull('users.deleted_at'))
+                ->orderBy('users.first_name', $direction)->orderBy('users.last_name', $direction),
+            'type' => $query->orderByRaw('CASE WHEN start_time IS NOT NULL THEN 1 WHEN starts_on = ends_on THEN 2 ELSE 3 END '.$direction),
+            'startsOn' => $query->orderBy('starts_on', $direction),
+            'endsOn' => $query->orderBy('ends_on', $direction),
+            'time' => $query->orderByRaw('CASE WHEN start_time IS NULL THEN 1 ELSE 0 END')
+                ->orderBy('start_time', $direction)->orderBy('end_time', $direction),
+            'status' => $query->orderByRaw('CASE WHEN starts_on > ? THEN 3 WHEN ends_on < ? THEN 2 ELSE 1 END '.$direction, [$today, $today]),
+            default => $query->orderByDesc('starts_on'),
+        };
+
+        return $query->orderByDesc('doctor_unavailabilities.id')->paginate(12)->withQueryString();
+    }
+
+    public function loadStaffDetails(DoctorUnavailability $absence): DoctorUnavailability
+    {
+        return $absence->load(['doctor' => fn ($query) => $query->withTrashed()->with('user:id,first_name,last_name,email')]);
     }
 
     public function create(Doctor $doctor, array $data): DoctorUnavailability

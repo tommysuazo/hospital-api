@@ -22,6 +22,7 @@ use App\Services\StaffScheduleService;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -82,7 +83,7 @@ class DoctorScheduleController extends Controller
     {
         return $this->write(
             fn () => $this->schedules->saveWeekly($doctor, $request->validated()),
-            ['tab' => 'weekly', 'doctor' => $doctor->uuid],
+            route('staff.schedules.index', ['tab' => 'weekly', 'doctor' => $doctor->uuid]),
             'weekly_saved',
         );
     }
@@ -94,19 +95,42 @@ class DoctorScheduleController extends Controller
 
     public function storeAbsence(SaveDoctorAbsenceRequest $request): RedirectResponse
     {
-        return $this->write(fn () => $this->schedules->saveAbsence($this->absenceDoctor($request), $request->validated()), ['tab' => 'absences'], 'absence_saved');
+        return $this->write(
+            fn () => $this->schedules->saveAbsence($this->absenceDoctor($request), $request->validated()),
+            route('staff.schedules.index', ['tab' => 'absences']),
+            'absence_saved',
+        );
+    }
+
+    public function showAbsence(Request $request, DoctorUnavailability $absence): Response
+    {
+        Gate::authorize('viewAbsences', Doctor::class);
+
+        return Inertia::render('Staff/Schedules/AbsenceShow', [
+            'absence' => StaffDoctorAbsenceResource::make($this->schedules->absenceDetails($absence))->resolve($request),
+            'canManage' => Gate::allows('manageAbsences', Doctor::class),
+            'status' => $request->session()->get('status'),
+        ]);
     }
 
     public function updateAbsence(SaveDoctorAbsenceRequest $request, DoctorUnavailability $absence): RedirectResponse
     {
-        return $this->write(fn () => $this->schedules->saveAbsence($this->absenceDoctor($request, $absence), $request->validated(), $absence), ['tab' => 'absences'], 'absence_saved');
+        return $this->write(
+            fn () => $this->schedules->saveAbsence($this->absenceDoctor($request, $absence), $request->validated(), $absence),
+            route('staff.schedules.absences.show', $absence),
+            'absence_saved',
+        );
     }
 
     public function destroyAbsence(DoctorUnavailability $absence): RedirectResponse
     {
         Gate::authorize('manageAbsences', Doctor::class);
 
-        return $this->write(fn () => $this->schedules->cancelAbsence($absence), ['tab' => 'absences'], 'absence_cancelled');
+        return $this->write(
+            fn () => $this->schedules->cancelAbsence($absence),
+            route('staff.schedules.index', ['tab' => 'absences']),
+            'absence_cancelled',
+        );
     }
 
     private function absenceDoctor(SaveDoctorAbsenceRequest $request, ?DoctorUnavailability $absence = null): Doctor
@@ -134,7 +158,7 @@ class DoctorScheduleController extends Controller
         ]);
     }
 
-    private function write(Closure $operation, array $destination, string $message): RedirectResponse
+    private function write(Closure $operation, string $destination, string $message): RedirectResponse
     {
         try {
             $operation();
@@ -142,6 +166,6 @@ class DoctorScheduleController extends Controller
             return back()->withErrors(['schedule' => $exception->getMessage()]);
         }
 
-        return to_route('staff.schedules.index', $destination)->with('status', __('schedules.'.$message, [], 'es'));
+        return redirect($destination)->with('status', __('schedules.'.$message, [], 'es'));
     }
 }

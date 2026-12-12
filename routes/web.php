@@ -173,6 +173,7 @@ Route::prefix('staff')->name('staff.')->middleware(['auth:staff', EnsureActiveSt
         Route::put('/weekly/{doctor:uuid}', [StaffDoctorScheduleController::class, 'updateWeekly'])->name('weekly.update');
         Route::post('/absences/preview', [StaffDoctorScheduleController::class, 'previewAbsence'])->name('absences.preview');
         Route::post('/absences', [StaffDoctorScheduleController::class, 'storeAbsence'])->name('absences.store');
+        Route::get('/absences/{absence}', [StaffDoctorScheduleController::class, 'showAbsence'])->whereNumber('absence')->name('absences.show');
         Route::post('/absences/{absence}/preview', [StaffDoctorScheduleController::class, 'previewAbsence'])->name('absences.edit-preview');
         Route::put('/absences/{absence}', [StaffDoctorScheduleController::class, 'updateAbsence'])->name('absences.update');
         Route::delete('/absences/{absence}', [StaffDoctorScheduleController::class, 'destroyAbsence'])->name('absences.destroy');

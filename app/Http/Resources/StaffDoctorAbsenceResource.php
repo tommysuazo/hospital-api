@@ -17,18 +17,22 @@ class StaffDoctorAbsenceResource extends JsonResource
         $user = $doctor?->user;
         $start = $this->starts_on->toDateString();
         $end = $this->ends_on->toDateString();
+        $detail = $request->routeIs('staff.schedules.absences.show');
 
         return [
             'id' => $this->id,
-            'doctor' => $user ? trim("{$user->first_name} {$user->last_name}") : null,
-            'doctorUuid' => $doctor?->uuid,
-            'room' => $doctor?->consulting_room,
+            'doctor' => [
+                'name' => $user ? trim("{$user->first_name} {$user->last_name}") : null,
+                'photo' => $doctor?->picture,
+                'email' => $user?->email,
+            ],
+            'room' => $this->when($detail, $doctor?->consulting_room),
             'type' => $this->start_time !== null ? 'partial' : ($start === $end ? 'day' : 'period'),
             'startsOn' => $start,
             'endsOn' => $end,
             'startTime' => $this->start_time === null ? null : substr($this->start_time, 0, 5),
             'endTime' => $this->end_time === null ? null : substr($this->end_time, 0, 5),
-            'reason' => $this->reason,
+            'reason' => $this->when($detail, fn () => $this->reason),
             'status' => $start > $today ? 'scheduled' : ($end < $today ? 'finished' : 'ongoing'),
         ];
     }

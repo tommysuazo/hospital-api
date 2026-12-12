@@ -108,7 +108,12 @@ class StaffMonthlyScheduleTest extends TestCase
         $this->post(route('staff.schedules.absences.store'), [...$data, 'confirmation' => $preview->json('confirmation')])->assertSessionHasNoErrors();
         $absence = DoctorUnavailability::query()->sole();
         $this->get(route('staff.schedules.index', ['tab' => 'absences', 'status' => 'ongoing', 'doctor' => $doctor->uuid]))
-            ->assertInertia(fn (Assert $page) => $page->where('absences.data.0.type', 'partial')->where('absences.data.0.reason', 'Reunión'));
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('absences.data.0.type', 'partial')->where('absences.data.0.doctor.email', $doctor->user->email)
+                ->missing('absences.data.0.reason')->missing('absences.data.0.room'));
+        $this->get(route('staff.schedules.absences.show', $absence))->assertInertia(fn (Assert $page) => $page
+            ->component('Staff/Schedules/AbsenceShow')->where('absence.reason', 'Reunión')
+            ->where('absence.room', $doctor->consulting_room)->where('canManage', true));
 
         $availability = route('public.doctors.availability', ['doctor' => $doctor->uuid, 'month' => '2026-12']);
         $this->assertSame(['confirmed'], $existing->fresh()->pluck('status')->unique()->values()->all());
@@ -162,13 +167,42 @@ class StaffMonthlyScheduleTest extends TestCase
 
         $data = ['type' => 'period', 'starts_on' => '2026-12-14', 'ends_on' => '2026-12-21', 'reason' => 'Vacaciones'];
         $this->postJson(route('staff.schedules.absences.edit-preview', $absence), $data)->assertOk()->assertJsonCount(0, 'appointments');
-        $this->put(route('staff.schedules.absences.update', $absence), $data)->assertSessionHasNoErrors();
+        $detail = route('staff.schedules.absences.show', $absence);
+        $this->put(route('staff.schedules.absences.update', $absence), $data)->assertSessionHasNoErrors()->assertRedirect($detail);
         $this->getJson(route('public.doctors.availability.date', ['date' => '2026-12-21']))->assertExactJson(['doctors' => []]);
         $this->getJson(route('public.doctors.availability.date', ['date' => '2026-12-28']))->assertExactJson(['doctors' => [$doctor->uuid]]);
 
         $this->travelTo(Carbon::parse('2026-12-22', 'America/Santo_Domingo'));
         $this->get(route('staff.schedules.index', ['tab' => 'absences', 'status' => 'finished', 'date_from' => '2026-12-20', 'date_to' => '2026-12-22']))
             ->assertInertia(fn (Assert $page) => $page->where('absences.meta.total', 1)->where('absences.data.0.type', 'period'));
+
+        $this->actingAs($reader, 'staff')->get($detail)->assertInertia(fn (Assert $page) => $page->where('canManage', false));
+        $this->actingAs(User::factory()->create(), 'staff')->get($detail)->assertForbidden();
+    }
+
+    public function test_absence_sorting_uses_visible_values_across_pages_and_keeps_applied_filters(): void
+    {
+        $staff = User::factory()->create()->assignRole('viewer');
+        $alice = Doctor::factory()->for(User::factory()->state(['first_name' => 'Ana']))->create();
+        $zoe = Doctor::factory()->for(User::factory()->state(['first_name' => 'Zoe']))->create();
+        DoctorUnavailability::factory()->count(12)->for($zoe)->create(['starts_on' => '2026-12-10', 'ends_on' => '2026-12-11']);
+        $first = DoctorUnavailability::factory()->for($alice)->create(['starts_on' => '2026-12-05', 'ends_on' => '2026-12-05']);
+        $partial = DoctorUnavailability::factory()->for($zoe)->create([
+            'starts_on' => '2026-12-07', 'ends_on' => '2026-12-07', 'start_time' => '09:00', 'end_time' => '10:00',
+        ]);
+        $this->actingAs($staff, 'staff');
+
+        foreach (['doctor' => $first, 'startsOn' => $first, 'endsOn' => $first, 'type' => $partial, 'time' => $partial, 'status' => $partial] as $column => $expected) {
+            $this->get(route('staff.schedules.index', ['tab' => 'absences', 'sort' => $column, 'direction' => 'asc']))
+                ->assertInertia(fn (Assert $page) => $page
+                    ->where('filters.sort', $column)->where('filters.direction', 'asc')
+                    ->where('absences.meta.total', 14)->where('absences.data.0.id', $expected->id));
+        }
+
+        $this->get(route('staff.schedules.index', ['tab' => 'absences', 'sort' => 'doctor', 'direction' => 'desc', 'page' => 2]))
+            ->assertInertia(fn (Assert $page) => $page->where('absences.data.1.id', $first->id));
+        $this->get(route('staff.schedules.index', ['tab' => 'absences', 'sort' => 'doctor', 'direction' => 'asc', 'status' => 'scheduled']))
+            ->assertInertia(fn (Assert $page) => $page->where('absences.meta.total', 12)->where('absences.data.0.doctor.email', $zoe->user->email));
     }
 
     public function test_schedule_uses_spanish_even_when_the_application_uses_english(): void

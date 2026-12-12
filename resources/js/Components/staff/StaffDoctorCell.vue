@@ -19,6 +19,7 @@ defineProps({
         <template v-else>{{ doctor.name || 'Sin cuenta vinculada' }}</template>
       </strong>
       <small v-if="subtitle">{{ subtitle }}</small>
+      <slot />
     </div>
   </div>
 </template>
