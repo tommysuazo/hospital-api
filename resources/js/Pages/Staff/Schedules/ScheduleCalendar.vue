@@ -1,7 +1,7 @@
 <script setup>
 import { router } from '@inertiajs/vue3'
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, RotateCcw, Search, UserRoundCheck, UserRoundX } from '@lucide/vue'
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, useId, watch } from 'vue'
 import DoctorAutocomplete from '../../../Components/DoctorAutocomplete.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import StaffDoctorCell from '../../../Components/staff/StaffDoctorCell.vue'
@@ -15,6 +15,9 @@ const props = defineProps({
 const form = reactive({ doctor: props.filters.doctor ?? '', medical_area: props.filters.medical_area ?? '' })
 const loading = ref(false)
 const absenceAction = ref(null)
+const sideTabs = ['consulting', 'absent']
+const activeSideTab = ref(sideTabs[0])
+const sideId = useId()
 const areaOptions = computed(() => [{ label: props.copy.allAreas, value: '' }, ...props.areas.map(area => ({ label: area.name, value: area.slug }))])
 const profiles = computed(() => new Map(props.calendar.doctors.map(doctor => [doctor.uuid, doctor])))
 const selectedCounts = computed(() => props.calendar.days[props.calendar.selected])
@@ -26,6 +29,30 @@ const calendarContext = computed(() => ({
   doctor: props.filters.doctor || undefined,
   medical_area: props.filters.medical_area || undefined,
 }))
+
+watch(() => props.calendar.selected, () => { activeSideTab.value = sideTabs[0] })
+
+function moveSideTab(event) {
+  let index
+  switch (event.key) {
+    case 'Home':
+      index = 0
+      break
+    case 'End':
+      index = sideTabs.length - 1
+      break
+    case 'ArrowLeft':
+    case 'ArrowRight':
+      index = 1 - sideTabs.indexOf(activeSideTab.value)
+      break
+    default:
+      return
+  }
+
+  event.preventDefault()
+  activeSideTab.value = sideTabs[index]
+  event.currentTarget.querySelectorAll('[role="tab"]')[index]?.focus()
+}
 
 function visit(parameters) {
   router.get('/staff/schedules', Object.fromEntries(Object.entries(parameters).filter(([, value]) => value)), {
@@ -125,16 +152,23 @@ function openAbsence(doctorId, absenceId) {
     <aside class="staff-panel staff-schedule-side">
       <p v-if="loading" class="staff-schedule-loading staff-schedule-side__loading" role="status">{{ copy.loading }}</p>
       <template v-else>
-        <header class="staff-panel__header staff-schedule-side__header" aria-live="polite">
-          <div><h2>{{ weekday }}</h2><span>{{ fullDate }}</span></div>
-          <div class="staff-schedule-counts">
-            <span class="staff-schedule-tag staff-schedule-tag--consulting" :title="copy.consulting"><UserRoundCheck :size="15" aria-hidden="true" /> {{ selectedCounts.consulting }}<span class="sr-only"> {{ copy.consulting }}</span></span>
-            <span class="staff-schedule-tag staff-schedule-tag--absence" :title="copy.absent"><UserRoundX :size="15" aria-hidden="true" /> {{ selectedCounts.absent }}<span class="sr-only"> {{ copy.absent }}</span></span>
+        <header class="staff-panel__header staff-schedule-side__header">
+          <div class="staff-schedule-side__date" aria-live="polite"><h2>{{ weekday }}</h2><span>{{ fullDate }}</span></div>
+          <div class="staff-schedule-side__tabs" role="tablist" :aria-label="fullDate" @keydown="moveSideTab">
+            <button v-for="tab in sideTabs" :id="`${sideId}-tab-${tab}`" :key="tab" type="button"
+              class="staff-schedule-side__tab" :class="`staff-schedule-side__tab--${tab}`" role="tab"
+              :aria-selected="activeSideTab === tab" :aria-controls="`${sideId}-panel-${tab}`"
+              :tabindex="activeSideTab === tab ? 0 : -1" @click="activeSideTab = tab">
+              {{ copy[tab] }}
+              <span class="staff-schedule-tag" :class="tab === 'consulting' ? 'staff-schedule-tag--consulting' : 'staff-schedule-tag--absence'">
+                {{ selectedCounts[tab] }}
+              </span>
+            </button>
           </div>
         </header>
-        <div :key="calendar.selected" class="staff-schedule-side__list" tabindex="0" :aria-label="fullDate">
-          <section>
-            <h3>{{ copy.consultingDoctors }}</h3>
+        <div :key="calendar.selected">
+          <section v-show="activeSideTab === 'consulting'" :id="`${sideId}-panel-consulting`" class="staff-schedule-side__list"
+            role="tabpanel" tabindex="0" :aria-labelledby="`${sideId}-tab-consulting`">
             <p v-if="!calendar.consulting.length">{{ copy.emptyConsulting }}</p>
             <article v-for="item in calendar.consulting" :key="item.id" class="staff-schedule-person">
               <StaffDoctorCell :doctor="profiles.get(item.id)" :subtitle="subtitle(profiles.get(item.id))"
@@ -146,8 +180,8 @@ function openAbsence(doctorId, absenceId) {
                 :aria-label="copy.newAbsence + ' · ' + profiles.get(item.id).name" @click="openAbsence(item.id)" />
             </article>
           </section>
-          <section>
-            <h3>{{ copy.absentDoctors }}</h3>
+          <section v-show="activeSideTab === 'absent'" :id="`${sideId}-panel-absent`" class="staff-schedule-side__list"
+            role="tabpanel" tabindex="0" :aria-labelledby="`${sideId}-tab-absent`">
             <p v-if="!calendar.absent.length">{{ copy.emptyAbsences }}</p>
             <template v-for="item in calendar.absent" :key="item.id">
               <article v-for="(period, index) in item.periods" :key="period.id ?? index" class="staff-schedule-person">
