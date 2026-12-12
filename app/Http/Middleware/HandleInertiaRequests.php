@@ -62,7 +62,8 @@ class HandleInertiaRequests extends Middleware
                         ->all();
                     $sharedAccount['can_view_medical_results'] = Gate::forUser($account)->allows('viewAny', MedicalResult::class);
                     $sharedAccount['can_view_doctors'] = Gate::forUser($account)->allows('viewAny', Doctor::class);
-                    $sharedAccount['can_view_schedules'] = Gate::forUser($account)->allows('viewScheduleModule', Doctor::class);
+                    $sharedAccount['can_view_schedules'] = Gate::forUser($account)->allows('viewSchedules', Doctor::class);
+                    $sharedAccount['can_view_absences'] = Gate::forUser($account)->allows('viewAbsences', Doctor::class);
                     $sharedAccount['can_view_patients'] = Gate::forUser($account)->allows('viewAny', Client::class);
                     $sharedAccount['can_view_medical_areas'] = Gate::forUser($account)->allows('viewAny', MedicalArea::class);
                     $sharedAccount['can_view_medical_services'] = Gate::forUser($account)->allows('viewAny', MedicalService::class);

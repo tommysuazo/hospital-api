@@ -1,6 +1,6 @@
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
 
-export function useScheduleSave(form, message) {
+export function useScheduleSave(form, message, { requireConfirmation = false } = {}) {
   const checking = ref(false)
   const open = ref(false)
   const impact = shallowRef(null)
@@ -33,7 +33,7 @@ export function useScheduleSave(form, message) {
         preserveScroll: true,
         onSuccess,
       })
-      if (result.appointments.length) {
+      if (requireConfirmation || result.appointments.length) {
         impact.value = result.appointments
         open.value = true
       } else {

@@ -48,11 +48,6 @@ class DoctorPolicy
         return $this->view($user, $doctor) && $user->checkPermissionTo('doctor-schedules.manage', 'web');
     }
 
-    public function viewScheduleModule(User $user): bool
-    {
-        return $this->viewSchedules($user) || $this->viewAbsences($user);
-    }
-
     public function viewAbsences(User $user): bool
     {
         return $this->allows($user, 'view') && ($user->checkPermissionTo('doctor-unavailabilities.view', 'web') || $this->manageAbsences($user));

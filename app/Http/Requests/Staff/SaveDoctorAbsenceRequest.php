@@ -2,21 +2,15 @@
 
 namespace App\Http\Requests\Staff;
 
-use App\Models\Doctor;
 use App\Services\DoctorAvailabilityService;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
-class SaveDoctorAbsenceRequest extends ScheduleRequest
+class SaveDoctorAbsenceRequest extends ManageDoctorAbsenceRequest
 {
-    public function authorize(): bool
-    {
-        return Gate::allows('manageAbsences', Doctor::class);
-    }
-
     public function rules(): array
     {
         return [
+            ...parent::rules(),
             'doctor_uuid' => [$this->route('absence') ? 'missing' : 'required', 'uuid'],
             'type' => ['required', Rule::in(['day', 'period', 'partial'])],
             'starts_on' => ['required', 'date_format:Y-m-d', Rule::when(! $this->route('absence'), ['after_or_equal:'.DoctorAvailabilityService::now()->toDateString()])],

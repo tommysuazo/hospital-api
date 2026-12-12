@@ -47,7 +47,7 @@ class StaffMonthlyScheduleTest extends TestCase
         $this->get(route('staff.schedules.index'))->assertRedirect(route('public.login'));
         $this->actingAs(User::factory()->create()->givePermissionTo('doctors.view'), 'staff')->get(route('staff.schedules.index'))->assertForbidden();
         $this->actingAs($staff, 'staff')->get(route('staff.schedules.index'))->assertInertia(fn (Assert $page) => $page
-            ->component('Staff/Schedules/Index')->where('tab', 'calendar')->where('calendar.selected', '2026-12-07')
+            ->component('Staff/Schedules/Index')->missing('tab')->missing('absences')->where('calendar.selected', '2026-12-07')
             ->where('doctorOptions', fn ($options) => $options->firstWhere('uuid', $doctor->uuid)['email'] === $doctor->user->email
                 && $options->firstWhere('uuid', $inactive->uuid) === null)
             ->missing('doctorOptions.0.document')->missing('calendar.doctors.0.email')
@@ -72,6 +72,13 @@ class StaffMonthlyScheduleTest extends TestCase
         $appointment = Appointment::factory()->for($doctor)->create(['appointment_date' => '2026-12-14']);
         $url = route('staff.schedules.weekly.update', $doctor->uuid);
         $preview = route('staff.schedules.weekly.preview', $doctor->uuid);
+        $edit = route('staff.doctors.schedule.edit', $doctor->uuid);
+        $detail = route('staff.doctors.show', $doctor->uuid).'#doctor-schedule';
+        $this->actingAs(User::factory()->create()->assignRole('viewer'), 'staff')->get($edit)->assertForbidden();
+        $this->actingAs($manager, 'staff')->get($edit)->assertInertia(fn (Assert $page) => $page
+            ->component('Staff/Schedules/WeeklySchedule')->where('doctor.uuid', $doctor->uuid)
+            ->where('doctor.schedule.0.startTime', '08:00')->where('backUrl', $detail));
+
         $days = array_map(fn (DayOfWeekEnum $day) => ['day' => $day->value, 'enabled' => false, 'ranges' => []], DayOfWeekEnum::cases());
         $days[0]['enabled'] = true;
         $this->actingAs($manager, 'staff')->postJson($preview, ['days' => $days])->assertUnprocessable()
@@ -89,7 +96,7 @@ class StaffMonthlyScheduleTest extends TestCase
         $data = ['days' => $days];
         $result = $this->postJson($preview, $data)->assertOk()->assertJsonPath('appointments.0.uuid', $appointment->uuid);
         $this->put($url, $data)->assertSessionHasErrors('schedule');
-        $this->put($url, [...$data, 'confirmation' => $result->json('confirmation')])->assertSessionHasNoErrors()->assertRedirect();
+        $this->put($url, [...$data, 'confirmation' => $result->json('confirmation')])->assertSessionHasNoErrors()->assertRedirect($detail);
         $this->assertSame(2, $doctor->schedules()->where('is_active', true)->count());
         $this->assertSame('confirmed', $appointment->refresh()->status);
     }
@@ -107,7 +114,7 @@ class StaffMonthlyScheduleTest extends TestCase
             ->assertJsonPath('appointments.0.uuid', $existing->first()->uuid)->assertJsonMissingPath('appointments.0.time');
         $this->post(route('staff.schedules.absences.store'), [...$data, 'confirmation' => $preview->json('confirmation')])->assertSessionHasNoErrors();
         $absence = DoctorUnavailability::query()->sole();
-        $this->get(route('staff.schedules.index', ['tab' => 'absences', 'status' => 'ongoing', 'doctor' => $doctor->uuid]))
+        $this->get(route('staff.schedules.absences.index', ['status' => 'ongoing', 'doctor' => $doctor->uuid]))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('absences.data.0.type', 'partial')->where('absences.data.0.doctor.email', $doctor->user->email)
                 ->missing('absences.data.0.reason')->missing('absences.data.0.room'));
@@ -173,7 +180,7 @@ class StaffMonthlyScheduleTest extends TestCase
         $this->getJson(route('public.doctors.availability.date', ['date' => '2026-12-28']))->assertExactJson(['doctors' => [$doctor->uuid]]);
 
         $this->travelTo(Carbon::parse('2026-12-22', 'America/Santo_Domingo'));
-        $this->get(route('staff.schedules.index', ['tab' => 'absences', 'status' => 'finished', 'date_from' => '2026-12-20', 'date_to' => '2026-12-22']))
+        $this->get(route('staff.schedules.absences.index', ['status' => 'finished', 'date_from' => '2026-12-20', 'date_to' => '2026-12-22']))
             ->assertInertia(fn (Assert $page) => $page->where('absences.meta.total', 1)->where('absences.data.0.type', 'period'));
 
         $this->actingAs($reader, 'staff')->get($detail)->assertInertia(fn (Assert $page) => $page->where('canManage', false));
@@ -193,15 +200,15 @@ class StaffMonthlyScheduleTest extends TestCase
         $this->actingAs($staff, 'staff');
 
         foreach (['doctor' => $first, 'startsOn' => $first, 'endsOn' => $first, 'type' => $partial, 'time' => $partial, 'status' => $partial] as $column => $expected) {
-            $this->get(route('staff.schedules.index', ['tab' => 'absences', 'sort' => $column, 'direction' => 'asc']))
+            $this->get(route('staff.schedules.absences.index', ['sort' => $column, 'direction' => 'asc']))
                 ->assertInertia(fn (Assert $page) => $page
                     ->where('filters.sort', $column)->where('filters.direction', 'asc')
                     ->where('absences.meta.total', 14)->where('absences.data.0.id', $expected->id));
         }
 
-        $this->get(route('staff.schedules.index', ['tab' => 'absences', 'sort' => 'doctor', 'direction' => 'desc', 'page' => 2]))
+        $this->get(route('staff.schedules.absences.index', ['sort' => 'doctor', 'direction' => 'desc', 'page' => 2]))
             ->assertInertia(fn (Assert $page) => $page->where('absences.data.1.id', $first->id));
-        $this->get(route('staff.schedules.index', ['tab' => 'absences', 'sort' => 'doctor', 'direction' => 'asc', 'status' => 'scheduled']))
+        $this->get(route('staff.schedules.absences.index', ['sort' => 'doctor', 'direction' => 'asc', 'status' => 'scheduled']))
             ->assertInertia(fn (Assert $page) => $page->where('absences.meta.total', 12)->where('absences.data.0.doctor.email', $zoe->user->email));
     }
 
@@ -221,5 +228,66 @@ class StaffMonthlyScheduleTest extends TestCase
             ->assertUnprocessable()->assertJsonPath('errors.reason.0', 'Completa el campo motivo.');
         $this->post(route('staff.schedules.absences.store'), [...$data, 'reason' => 'Vacaciones'])
             ->assertRedirect()->assertSessionHas('status', 'Ausencia guardada.');
+    }
+
+    public function test_absence_pages_and_calendar_edits_keep_the_doctor_and_return_to_the_expected_view(): void
+    {
+        $manager = User::factory()->create()->assignRole('administrator');
+        [$doctor, $area] = $this->doctor();
+        [$other] = $this->doctor();
+        $absenceList = route('staff.schedules.absences.index');
+        $create = route('staff.schedules.absences.create');
+        $context = ['month' => '2026-12', 'date' => '2026-12-14', 'doctor' => $doctor->uuid, 'medical_area' => $area->slug];
+        $calendar = route('staff.schedules.index', $context);
+
+        $this->actingAs($manager, 'staff')->get($create)->assertInertia(fn (Assert $page) => $page
+            ->component('Staff/Schedules/AbsenceEdit')->where('backUrl', $absenceList)->missing('absence'));
+        $this->post(route('staff.schedules.absences.store'), [
+            'doctor_uuid' => $doctor->uuid, 'type' => 'day', 'starts_on' => '2026-12-14', 'reason' => 'Reunión',
+            'calendar' => $context,
+        ])->assertSessionHasNoErrors()->assertRedirect($calendar);
+
+        $absence = DoctorUnavailability::query()->sole();
+        $detail = route('staff.schedules.absences.show', $absence);
+        $edit = route('staff.schedules.absences.edit', $absence);
+        $this->get($calendar)->assertInertia(fn (Assert $page) => $page
+            ->where('calendar.absent.0.periods.0.id', $absence->id)->where('canManageAbsences', true));
+        $this->get($edit)->assertInertia(fn (Assert $page) => $page
+            ->component('Staff/Schedules/AbsenceEdit')->where('absence.id', $absence->id)
+            ->where('absence.reason', 'Reunión')->where('backUrl', $detail)->missing('doctorOptions'));
+        $this->getJson($edit)->assertOk()->assertJsonPath('absence.reason', 'Reunión');
+
+        $update = route('staff.schedules.absences.update', $absence);
+        $data = ['type' => 'day', 'starts_on' => '2026-12-14', 'reason' => 'Motivo corregido', 'calendar' => $context];
+        $this->put($update, [...$data, 'doctor_uuid' => $other->uuid])->assertSessionHasErrors('doctor_uuid');
+        $this->put($update, $data)->assertSessionHasNoErrors()->assertRedirect($calendar);
+        $this->assertEquals($doctor->id, $absence->refresh()->doctor_id);
+        $this->assertSame('Motivo corregido', $absence->reason);
+
+        $this->delete(route('staff.schedules.absences.destroy', $absence), ['calendar' => $context])->assertRedirect($calendar);
+        $this->assertSoftDeleted($absence);
+    }
+
+    public function test_calendar_and_absence_permissions_are_independent(): void
+    {
+        $calendarReader = User::factory()->create()->givePermissionTo('doctors.view', 'doctor-schedules.view');
+        $absenceReader = User::factory()->create()->givePermissionTo('doctors.view', 'doctor-unavailabilities.view');
+        [$doctor] = $this->doctor();
+        $absence = DoctorUnavailability::factory()->for($doctor)->create(['starts_on' => '2026-12-07', 'ends_on' => '2026-12-07']);
+        $calendar = route('staff.schedules.index');
+        $list = route('staff.schedules.absences.index');
+
+        $this->actingAs($calendarReader, 'staff')->get($calendar)->assertInertia(fn (Assert $page) => $page
+            ->where('auth.can_view_schedules', true)->where('auth.can_view_absences', false)
+            ->where('canManageAbsences', false)->where('calendar.days.2026-12-07.absent', 1)
+            ->missing('calendar.absent.0.periods.0.id')->missing('calendar.absent.0.periods.0.reason'));
+        $this->get($list)->assertForbidden();
+
+        $this->actingAs($absenceReader, 'staff')->get($list)->assertInertia(fn (Assert $page) => $page
+            ->component('Staff/Schedules/ScheduleAbsences')->where('auth.can_view_schedules', false)
+            ->where('auth.can_view_absences', true)->where('canManage', false));
+        $this->get($calendar)->assertForbidden();
+        $this->get(route('staff.schedules.absences.create'))->assertForbidden();
+        $this->getJson(route('staff.schedules.absences.edit', $absence))->assertForbidden();
     }
 }

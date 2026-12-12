@@ -149,6 +149,7 @@ Route::prefix('staff')->name('staff.')->middleware(['auth:staff', EnsureActiveSt
         Route::get('/{doctor:uuid}/edit', [StaffDoctorController::class, 'edit'])->name('edit');
         Route::put('/{doctor:uuid}', [StaffDoctorController::class, 'update'])->name('update');
         Route::patch('/{doctor:uuid}/status', [StaffDoctorController::class, 'updateStatus'])->name('status.update');
+        Route::get('/{doctor:uuid}/schedule/edit', [StaffDoctorScheduleController::class, 'editWeekly'])->name('schedule.edit');
         Route::put('/{doctor:uuid}/schedule', [StaffDoctorController::class, 'updateSchedule'])->name('schedule.update');
     });
     Route::prefix('medical-results')->name('medical-results.')->middleware([
@@ -171,9 +172,12 @@ Route::prefix('staff')->name('staff.')->middleware(['auth:staff', EnsureActiveSt
         Route::get('/doctor/{doctor:uuid}/availability', [StaffDoctorScheduleController::class, 'doctorCalendar'])->name('doctor.availability');
         Route::post('/weekly/{doctor:uuid}/preview', [StaffDoctorScheduleController::class, 'previewWeekly'])->name('weekly.preview');
         Route::put('/weekly/{doctor:uuid}', [StaffDoctorScheduleController::class, 'updateWeekly'])->name('weekly.update');
+        Route::get('/absences', [StaffDoctorScheduleController::class, 'listAbsences'])->name('absences.index');
+        Route::get('/absences/create', [StaffDoctorScheduleController::class, 'createAbsence'])->name('absences.create');
         Route::post('/absences/preview', [StaffDoctorScheduleController::class, 'previewAbsence'])->name('absences.preview');
         Route::post('/absences', [StaffDoctorScheduleController::class, 'storeAbsence'])->name('absences.store');
         Route::get('/absences/{absence}', [StaffDoctorScheduleController::class, 'showAbsence'])->whereNumber('absence')->name('absences.show');
+        Route::get('/absences/{absence}/edit', [StaffDoctorScheduleController::class, 'editAbsence'])->whereNumber('absence')->name('absences.edit');
         Route::post('/absences/{absence}/preview', [StaffDoctorScheduleController::class, 'previewAbsence'])->name('absences.edit-preview');
         Route::put('/absences/{absence}', [StaffDoctorScheduleController::class, 'updateAbsence'])->name('absences.update');
         Route::delete('/absences/{absence}', [StaffDoctorScheduleController::class, 'destroyAbsence'])->name('absences.destroy');

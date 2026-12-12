@@ -3,8 +3,8 @@ import { computed } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import {
   Activity,
-  CalendarClock,
   CalendarDays,
+  CalendarX,
   FlaskConical,
   KeyRound,
   LayoutDashboard,
@@ -39,7 +39,10 @@ const groups = computed(() => [
         { label: 'Resultados médicos', href: '/staff/medical-results', icon: FlaskConical },
       ] : []),
       ...(page.props.auth?.can_view_schedules ? [
-        { label: 'Horarios', href: '/staff/schedules', icon: CalendarClock },
+        { label: 'Calendario', href: '/staff/schedules', icon: CalendarDays },
+      ] : []),
+      ...(page.props.auth?.can_view_absences ? [
+        { label: 'Ausencias', href: '/staff/schedules/absences', icon: CalendarX },
       ] : []),
     ],
   },
@@ -73,6 +76,10 @@ const groups = computed(() => [
 ])
 
 function isActive(href) {
+  if (href === '/staff/schedules') {
+    return page.url.split('?')[0] === href
+  }
+
   if (href === '/staff/roles' || href === '/staff/permissions') {
     return /^\/staff\/(roles|permissions)(?:[/?]|$)/.test(page.url)
   }

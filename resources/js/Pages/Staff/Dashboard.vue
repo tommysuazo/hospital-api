@@ -52,7 +52,7 @@ const cards = computed(() => [
   { label: 'Clientes activos', value: props.stats.activeClients, icon: Users, tone: 'green', href: page.props.auth?.can_view_patients ? '/staff/clients?status=active' : '' },
   { label: 'Médicos activos', value: props.stats.activeDoctors, icon: Stethoscope, tone: 'violet', href: page.props.auth?.can_view_doctors ? '/staff/doctors?status=active' : '' },
   { label: 'Resultados borrador', value: props.stats.draftResults, icon: FlaskConical, tone: 'amber', detail: 'Pendientes', href: '/staff/medical-results?status=draft' },
-  { label: 'Ausencias vigentes', value: props.stats.currentAlerts, icon: AlertTriangle, tone: 'rose', detail: 'Alertas', href: '/staff/schedules' },
+  { label: 'Ausencias vigentes', value: props.stats.currentAlerts, icon: AlertTriangle, tone: 'rose', detail: 'Alertas', href: page.props.auth?.can_view_absences ? '/staff/schedules/absences?status=ongoing' : '' },
 ].filter((card) => card.value !== null))
 
 const statusLabels = { confirmed: 'Confirmada', completed: 'Completada', cancelled: 'Cancelada', no_show: 'No asistió' }
@@ -119,7 +119,7 @@ const resultLabels = { draft: 'Borrador', published: 'Publicado', withdrawn: 'Re
 
     <div class="staff-quick-access">
       <Link v-if="page.props.auth?.can_view_patients" href="/staff/clients"><CircleUserRound :size="20" /><span><strong>Clientes</strong><small>Consultar expedientes</small></span><ChevronRight :size="17" /></Link>
-      <Link href="/staff/schedules"><Clock3 :size="20" /><span><strong>Horarios</strong><small>Revisar disponibilidad</small></span><ChevronRight :size="17" /></Link>
+      <Link v-if="page.props.auth?.can_view_schedules" href="/staff/schedules"><Clock3 :size="20" /><span><strong>Calendario</strong><small>Revisar disponibilidad</small></span><ChevronRight :size="17" /></Link>
       <Link v-if="canViewMedicalResults" href="/staff/medical-results"><FlaskConical :size="20" /><span><strong>Resultados</strong><small>Gestionar publicaciones</small></span><ChevronRight :size="17" /></Link>
     </div>
   </section>

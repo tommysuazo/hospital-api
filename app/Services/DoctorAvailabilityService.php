@@ -65,6 +65,7 @@ class DoctorAvailabilityService
 
             if ($affectedRanges !== []) {
                 $affected[] = [
+                    'id' => $absence['id'] ?? null,
                     'ranges' => $this->formatRanges($affectedRanges),
                     'time' => $absence['start_time'] ? $this->formatRanges([[$from, $to]])[0] : null,
                     'reason' => $absence['reason'],

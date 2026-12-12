@@ -7,6 +7,8 @@ defineProps({
   appointments: Array,
   copy: { type: Object, required: true },
   locale: { type: String, required: true },
+  confirmationTitle: String,
+  confirmationMessage: String,
 })
 const open = defineModel({ type: Boolean, required: true })
 const emit = defineEmits(['confirm'])
@@ -14,15 +16,15 @@ const emit = defineEmits(['confirm'])
 
 <template>
   <StaffConfirmationDialog
-    v-if="appointments?.length"
+    v-if="appointments?.length || confirmationTitle"
     v-model:open="open"
-    :title="copy.affectedTitle + ' (' + appointments.length + ')'"
-    :message="copy.affectedMessage"
+    :title="appointments?.length ? copy.affectedTitle + ' (' + appointments.length + ')' : confirmationTitle"
+    :message="appointments?.length ? copy.affectedMessage : confirmationMessage"
     :confirm-label="copy.confirm"
     :cancel-label="copy.cancel"
     @confirm="emit('confirm')"
   >
-    <ul class="staff-schedule-impact">
+    <ul v-if="appointments?.length" class="staff-schedule-impact">
       <li v-for="appointment in appointments" :key="appointment.uuid">
         <span>{{ dateLabel(appointment.date, locale, { dateStyle: 'medium' }) }}</span>
         <Link v-if="appointment.url" :href="appointment.url">{{ copy.turn }} #{{ appointment.turn }}</Link>

@@ -17,7 +17,7 @@ class StaffDoctorAbsenceResource extends JsonResource
         $user = $doctor?->user;
         $start = $this->starts_on->toDateString();
         $end = $this->ends_on->toDateString();
-        $detail = $request->routeIs('staff.schedules.absences.show');
+        $detail = $request->routeIs('staff.schedules.absences.show', 'staff.schedules.absences.edit');
 
         return [
             'id' => $this->id,

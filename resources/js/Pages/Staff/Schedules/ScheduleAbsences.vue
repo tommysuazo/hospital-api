@@ -1,6 +1,6 @@
 <script setup>
-import { Link, router, usePage } from '@inertiajs/vue3'
-import { CalendarX, Eye, Plus, RotateCcw, Search } from '@lucide/vue'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import { CalendarX, CircleCheck, Eye, Plus, RotateCcw, Search } from '@lucide/vue'
 import { computed, reactive, ref } from 'vue'
 import DataTable from '../../../Components/DataTable.vue'
 import DatePicker from '../../../Components/DatePicker.vue'
@@ -10,37 +10,40 @@ import TablePagination from '../../../Components/TablePagination.vue'
 import StaffDoctorCell from '../../../Components/staff/StaffDoctorCell.vue'
 import { useTableSort } from '../../../Composables/useTableSort'
 import { absenceStatusClass, formatAbsenceTime } from '../../../Utils/doctorSchedule'
-import { dateLabel } from '../../../Utils/scheduleCopy'
-import AbsenceForm from './AbsenceForm.vue'
+import StaffLayout from '../../../Layouts/StaffLayout.vue'
+import { dateLabel, scheduleCopy } from '../../../Utils/scheduleCopy'
+import '../../../../css/staff-appointments.css'
 import '../../../../css/staff-doctors.css'
+import '../../../../css/staff-schedules.css'
 
-const props = defineProps({ absences: Object, today: String, filters: Object, doctors: Array, canManage: Boolean, copy: Object, locale: String })
+defineOptions({ layout: StaffLayout })
+
+const props = defineProps({ absences: Object, filters: Object, doctorOptions: Array, canManage: Boolean, status: String })
+const copy = scheduleCopy.es
+const locale = 'es-DO'
 const page = usePage()
 const blankFilters = { doctor: '', status: '', date_from: '', date_to: '' }
 const draft = reactive({ ...blankFilters, ...props.filters })
-const showForm = ref(false)
 const loading = ref(false)
 const { sort, changeSort } = useTableSort(() => props.filters, visit)
-const stateOptions = computed(() => [{ label: props.copy.allStates, value: '' }, ...['scheduled', 'ongoing', 'finished'].map(value => ({ label: props.copy[value], value }))])
-const columns = computed(() => [
-  { key: 'doctor', label: props.copy.doctor, sortable: true },
-  { key: 'type', label: props.copy.type, sortable: true },
-  { key: 'startsOn', label: props.copy.dateFrom, sortable: true },
-  { key: 'endsOn', label: props.copy.dateTo, sortable: true },
-  { key: 'time', label: props.copy.absenceHours, sortable: true },
-  { key: 'status', label: props.copy.state, sortable: true },
-  { key: 'actions', label: props.copy.actions, class: 'staff-doctor-table__actions' },
-])
+const stateOptions = [{ label: copy.allStates, value: '' }, ...['scheduled', 'ongoing', 'finished'].map(value => ({ label: copy[value], value }))]
+const columns = [
+  { key: 'doctor', label: copy.doctor, sortable: true },
+  { key: 'type', label: copy.type, sortable: true },
+  { key: 'startsOn', label: copy.dateFrom, sortable: true },
+  { key: 'endsOn', label: copy.dateTo, sortable: true },
+  { key: 'time', label: copy.absenceHours, sortable: true },
+  { key: 'status', label: copy.state, sortable: true },
+  { key: 'actions', label: copy.actions, class: 'staff-doctor-table__actions' },
+]
 
 function dateText(date) {
-  return dateLabel(date, props.locale, { day: '2-digit', month: '2-digit', year: 'numeric' })
+  return dateLabel(date, locale, { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
 function visit(data, options = {}) {
-  router.get('/staff/schedules', {
-    tab: 'absences', ...Object.fromEntries(Object.entries(data).filter(([, value]) => value !== '' && value != null)),
-  }, {
-    preserveState: true, preserveScroll: true, replace: true, only: ['filters', 'absences'],
+  router.get('/staff/schedules/absences', Object.fromEntries(Object.entries(data).filter(([, value]) => value !== '' && value != null)), {
+    preserveState: true, preserveScroll: true, replace: true, only: ['filters', 'absences', 'status'],
     onStart: () => { loading.value = true },
     onFinish: () => {
       loading.value = false
@@ -59,19 +62,17 @@ function reset() {
   Object.assign(draft, blankFilters)
   filter()
 }
-
-function afterSave() {
-  showForm.value = false
-  Object.assign(draft, blankFilters)
-}
 </script>
 
 <template>
-  <div v-if="canManage" class="staff-schedule-section-heading">
-    <button type="button" class="staff-primary-action" @click="showForm = true"><Plus :size="17" aria-hidden="true" /> {{ copy.newAbsence }}</button>
-  </div>
+  <Head :title="copy.listTitle" />
+  <header class="staff-page-heading staff-page-heading--list">
+    <h1>{{ copy.listTitle }}</h1>
+    <Link v-if="canManage" href="/staff/schedules/absences/create" class="staff-primary-action"><Plus :size="17" aria-hidden="true" /> {{ copy.newAbsence }}</Link>
+  </header>
+  <p v-if="status" class="staff-feedback staff-feedback--success" role="status"><CircleCheck :size="18" aria-hidden="true" /> {{ status }}</p>
   <form class="staff-appointment-filters staff-schedule-filters staff-schedule-filters--absences" @submit.prevent="filter">
-    <DoctorAutocomplete v-model="draft.doctor" class="staff-field" input-id="absence-filter-doctor" :doctors="doctors" />
+    <DoctorAutocomplete v-model="draft.doctor" class="staff-field" input-id="absence-filter-doctor" :doctors="doctorOptions" />
     <SelectDropdown v-model="draft.status" class="staff-field" trigger-id="absence-filter-state" :label="copy.state" :options="stateOptions" />
     <div v-for="[key, label] in [['date_from', copy.dateFrom], ['date_to', copy.dateTo]]" :key="key" class="staff-field">
       <label :for="'absence-filter-' + key">{{ label }}</label>
@@ -83,8 +84,6 @@ function afterSave() {
       <button type="button" :disabled="loading" @click="reset"><RotateCcw :size="15" aria-hidden="true" /> {{ copy.clear }}</button>
     </div>
   </form>
-
-  <AbsenceForm v-if="showForm && canManage" :today="today" :doctors="doctors" :copy="copy" :locale="locale" @cancel="showForm = false" @saved="afterSave" />
 
   <article class="staff-panel" :aria-busy="loading">
     <header class="staff-panel__header">

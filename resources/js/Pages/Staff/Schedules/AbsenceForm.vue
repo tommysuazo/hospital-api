@@ -1,30 +1,32 @@
 <script setup>
 import { useForm } from '@inertiajs/vue3'
 import { Save } from '@lucide/vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, watch } from 'vue'
 import DatePicker from '../../../Components/DatePicker.vue'
 import DoctorAutocomplete from '../../../Components/DoctorAutocomplete.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import ScheduleImpactDialog from '../../../Components/staff/ScheduleImpactDialog.vue'
 import { useScheduleSave } from '../../../Composables/useScheduleSave'
 
-const props = defineProps({ absence: Object, today: String, doctors: Array, copy: Object, locale: String })
-const emit = defineEmits(['cancel', 'saved'])
-const element = ref(null)
+const props = defineProps({
+  absence: Object, doctor: Object, initialDate: String, calendarContext: Object,
+  today: String, doctors: Array, copy: Object, locale: String,
+})
+const emit = defineEmits(['cancel', 'saved', 'busy'])
 const form = useForm({
-  doctor_uuid: '',
+  doctor_uuid: props.doctor?.uuid ?? '',
   type: props.absence?.type ?? 'day',
-  starts_on: props.absence?.startsOn ?? '',
+  starts_on: props.absence?.startsOn ?? props.initialDate ?? '',
   ends_on: props.absence?.endsOn ?? '',
   start_time: props.absence?.startTime ?? '',
   end_time: props.absence?.endTime ?? '',
   reason: props.absence?.reason ?? '',
 })
-const { checking, open, impact, review, confirm } = useScheduleSave(form, props.copy.networkError)
+const { checking, open, impact, review, confirm } = useScheduleSave(form, props.copy.networkError, { requireConfirmation: true })
 const busy = computed(() => form.processing || checking.value)
 const typeOptions = computed(() => ['day', 'period', 'partial'].map(value => ({ label: props.copy[value], value })))
 
-onMounted(() => element.value?.scrollIntoView({ block: 'start' }))
+watch(busy, value => emit('busy', value))
 
 function save() {
   const { doctor_uuid, type, starts_on, ends_on, start_time, end_time, reason } = form
@@ -33,6 +35,7 @@ function save() {
     ...(props.absence ? {} : { doctor_uuid }),
     ...(type === 'period' ? { ends_on } : {}),
     ...(type === 'partial' ? { start_time, end_time } : {}),
+    ...(props.calendarContext ? { calendar: props.calendarContext } : {}),
   }
   const url = '/staff/schedules/absences' + (props.absence ? '/' + props.absence.id : '')
   review(url, props.absence ? 'put' : 'post', payload, () => emit('saved'))
@@ -40,12 +43,11 @@ function save() {
 </script>
 
 <template>
-  <form ref="element" class="staff-form-section staff-absence-form" @submit.prevent="save">
-    <h2>{{ absence ? copy.editAbsence : copy.newAbsence }}</h2>
+  <form class="staff-form-section staff-absence-form" :aria-busy="busy" @submit.prevent="save">
     <p v-for="(error, field) in form.errors" :key="field" class="staff-feedback staff-feedback--error" role="alert">{{ error }}</p>
     <div class="staff-form-grid">
-      <DoctorAutocomplete v-if="!absence" v-model="form.doctor_uuid" class="staff-field" input-id="absence-doctor" :doctors="doctors" :disabled="busy" required />
-      <label v-else class="staff-field"><span>{{ copy.doctor }}</span><input :value="absence.doctor.name" readonly /></label>
+      <DoctorAutocomplete v-if="!absence && !doctor" v-model="form.doctor_uuid" class="staff-field" input-id="absence-doctor" :doctors="doctors" :disabled="busy" required />
+      <label v-else class="staff-field"><span>{{ copy.doctor }}</span><input :value="(absence?.doctor ?? doctor).name || copy.noLinkedAccount" readonly /></label>
       <SelectDropdown v-model="form.type" class="staff-field" trigger-id="absence-type" :label="copy.type" :options="typeOptions" :disabled="busy" />
       <div class="staff-field">
         <label for="absence-start-date">{{ form.type === 'period' ? copy.dateFrom : copy.date }}</label>
@@ -66,5 +68,7 @@ function save() {
       <button type="button" class="staff-secondary-action" :disabled="busy" @click="emit('cancel')">{{ copy.cancel }}</button>
     </div>
   </form>
-  <ScheduleImpactDialog v-model="open" :appointments="impact" :copy="copy" :locale="locale" @confirm="confirm" />
+  <ScheduleImpactDialog v-model="open" :appointments="impact" :copy="copy" :locale="locale"
+    :confirmation-title="absence ? copy.confirmEditTitle : copy.confirmRegisterTitle"
+    :confirmation-message="absence ? copy.confirmEditMessage : copy.confirmRegisterMessage" @confirm="confirm" />
 </template>

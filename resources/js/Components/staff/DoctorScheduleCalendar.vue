@@ -68,7 +68,7 @@ const weeklySchedule = computed(() => weekdays.map(day => ({
           </div>
         </dl>
         <p v-else>Sin horarios habituales registrados.</p>
-        <Link v-if="canManage" :href="'/staff/schedules?tab=weekly&doctor=' + doctorUuid" class="staff-secondary-action staff-doctor-schedule__edit">
+        <Link v-if="canManage" :href="'/staff/doctors/' + doctorUuid + '/schedule/edit'" class="staff-secondary-action staff-doctor-schedule__edit">
           <Pencil :size="16" aria-hidden="true" /> Editar horario
         </Link>
       </div>

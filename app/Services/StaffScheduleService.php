@@ -57,7 +57,7 @@ class StaffScheduleService
                             'total' => $availability['consultations'] === [],
                             'periods' => array_map(function (array $item) use ($showReasons): array {
                                 if (! $showReasons) {
-                                    unset($item['reason']);
+                                    unset($item['id'], $item['reason']);
                                 }
 
                                 return $item;
