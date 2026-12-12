@@ -27,7 +27,7 @@ const props = defineProps({
 })
 
 const columns = [
-  { key: 'date', label: 'Fecha y turno', sortable: true, class: 'staff-appointments-table__date' },
+  { key: 'date', label: 'Fecha', sortable: true, class: 'staff-appointments-table__date' },
   { key: 'client', label: 'Paciente', sortable: true, class: 'staff-appointments-table__client' },
   { key: 'doctor', label: 'Doctor', sortable: true, class: 'staff-appointments-table__doctor' },
   { key: 'medicalArea', label: 'Área', sortable: true },
