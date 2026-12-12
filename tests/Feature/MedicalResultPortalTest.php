@@ -229,7 +229,7 @@ class MedicalResultPortalTest extends TestCase
         $this->actingAs($publisher, 'staff')->patch(route('staff.medical-results.publish', $result))->assertForbidden();
     }
 
-    public function test_only_doctors_and_laboratory_staff_can_upload_and_only_the_uploader_can_publish(): void
+    public function test_staff_without_an_upload_role_cannot_attach_files_and_only_the_uploader_can_publish(): void
     {
         $recordsManager = User::factory()->create()->assignRole('records-manager');
         $recordsManager->givePermissionTo(Permission::findByName('medical-results.publish', 'web'));
@@ -240,14 +240,12 @@ class MedicalResultPortalTest extends TestCase
         $data = ['client_uuid' => $client->uuid, 'title' => 'Informe'];
         $store = route('staff.medical-results.store');
 
-        foreach ([$recordsManager, $admin] as $staff) {
-            $this->actingAs($staff, 'staff')->get(route('staff.medical-results.create'))->assertInertia(
-                fn (Assert $page) => $page->where('canUploadDocuments', false)
-            );
-            $this->post($store, [...$data, 'files' => [$this->pdf()]])->assertForbidden();
-        }
+        $this->actingAs($recordsManager, 'staff')->get(route('staff.medical-results.create'))->assertInertia(
+            fn (Assert $page) => $page->where('canUploadDocuments', false)
+        );
+        $this->post($store, [...$data, 'files' => [$this->pdf()]])->assertForbidden();
 
-        $this->actingAs($recordsManager, 'staff')->post($store, [...$data, 'uploaded_by' => $doctor->id])
+        $this->post($store, [...$data, 'uploaded_by' => $doctor->id])
             ->assertSessionHasNoErrors()->assertRedirect();
         $result = MedicalResult::query()->sole();
         $this->assertSame($recordsManager->id, $result->created_by);
@@ -257,11 +255,9 @@ class MedicalResultPortalTest extends TestCase
         $update = route('staff.medical-results.update', $result);
         $publish = route('staff.medical-results.publish', $result);
 
-        foreach ([$recordsManager, $admin] as $staff) {
-            $this->actingAs($staff, 'staff')->post($update, [
-                '_method' => 'put', 'title' => 'Informe', 'files' => [$this->pdf()],
-            ])->assertForbidden();
-        }
+        $this->post($update, [
+            '_method' => 'put', 'title' => 'Informe', 'files' => [$this->pdf()],
+        ])->assertForbidden();
         $this->assertSame([], Storage::disk('local')->allFiles());
 
         $this->actingAs($doctor, 'staff')->post($update, [
@@ -281,6 +277,45 @@ class MedicalResultPortalTest extends TestCase
 
         $this->actingAs($doctor, 'staff')->patch($publish)->assertRedirect($show);
         $this->assertSame($doctor->id, $result->refresh()->published_by);
+    }
+
+    public function test_super_admin_can_create_and_edit_results_with_attachments_and_publish_their_own_upload(): void
+    {
+        $admin = User::factory()->create()->assignRole('super-admin');
+        $client = Client::factory()->create();
+
+        $this->actingAs($admin, 'staff')->get(route('staff.medical-results.create'))
+            ->assertInertia(fn (Assert $page) => $page->where('canUploadDocuments', true));
+
+        $this->post(route('staff.medical-results.store'), [
+            'client_uuid' => $client->uuid,
+            'title' => 'Informe inicial',
+            'files' => [$this->pdf()],
+        ])->assertSessionHasNoErrors();
+
+        $result = MedicalResult::query()->sole();
+        $show = route('staff.medical-results.show', $result);
+        $this->assertSame($admin->id, $result->uploaded_by);
+        $this->assertCount(1, $result->documents);
+        Storage::disk('local')->assertExists($result->documents->sole()->file_path);
+
+        $this->get(route('staff.medical-results.edit', $result))
+            ->assertInertia(fn (Assert $page) => $page->where('canUploadDocuments', true));
+        $this->post(route('staff.medical-results.update', $result), [
+            '_method' => 'put',
+            'title' => 'Informe corregido',
+            'remove_documents' => [$result->documents->sole()->uuid],
+            'files' => [$this->pdf()],
+        ])->assertSessionHasNoErrors()->assertRedirect($show);
+
+        $this->get($show)->assertInertia(fn (Assert $page) => $page
+            ->where('result.title', 'Informe corregido')
+            ->has('result.documents', 1)
+            ->where('canPublish', true));
+
+        $this->patch(route('staff.medical-results.publish', $result))
+            ->assertSessionHasNoErrors()->assertRedirect($show);
+        $this->assertSame($admin->id, $result->refresh()->published_by);
     }
 
     public function test_a_different_uploader_must_replace_all_existing_attachments_to_publish(): void

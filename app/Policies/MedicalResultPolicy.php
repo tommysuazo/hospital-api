@@ -39,6 +39,10 @@ class MedicalResultPolicy
 
     public function uploadDocuments(User $user): bool
     {
+        if ($user->hasRole('super-admin', 'web')) {
+            return $user->is_active;
+        }
+
         return $user->hasAnyRole(['doctor', 'laboratory']) && $this->allows($user, 'publish');
     }
 
