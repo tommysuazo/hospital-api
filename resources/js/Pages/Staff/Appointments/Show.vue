@@ -46,7 +46,7 @@ async function transition(action) {
 <template>
   <Head :title="`Cita · ${appointment.client.name}`" />
   <section class="staff-appointments">
-    <StaffDetailBack fallback="/staff/appointments" />
+    <StaffDetailBack href="/staff/appointments" />
     <header class="staff-page-heading staff-page-heading--actions">
       <h1>Detalle de la cita</h1>
       <Link v-if="appointment.canManage" :href="`/staff/appointments/${appointment.uuid}/edit`" class="staff-secondary-action"><Pencil :size="17" /> Reprogramar</Link>

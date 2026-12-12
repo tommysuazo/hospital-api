@@ -92,7 +92,7 @@ function submit() {
 <template>
   <Head :title="editing ? 'Reprogramar cita' : 'Nueva cita'" />
   <section class="staff-appointments">
-    <StaffDetailBack :fallback="editing ? '/staff/appointments/' + appointment.uuid : '/staff/appointments'" />
+    <StaffDetailBack :href="editing ? '/staff/appointments/' + appointment.uuid : '/staff/appointments'" />
     <header class="staff-page-heading">
       <h1>{{ editing ? 'Reprogramar cita' : 'Registrar nueva cita' }}</h1>
     </header>

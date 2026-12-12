@@ -50,7 +50,7 @@ async function changeStatus() {
   <section class="staff-patients">
     <header class="staff-page-heading staff-page-heading--actions">
       <div>
-        <StaffDetailBack :fallback="canList ? base : '/staff'" />
+        <StaffDetailBack :href="canList ? base : '/staff'" />
         <h1>Detalle del cliente</h1>
       </div>
       <Link v-if="canEdit" :href="base + '/' + patient.uuid + '/edit'" class="staff-secondary-action"><Pencil :size="16" aria-hidden="true" /> Editar</Link>

@@ -23,7 +23,7 @@ const inheritedIds = props.permissionSources.inherited.map(permission => permiss
 <template>
   <Head title="Editar permisos directos" />
   <section>
-    <StaffDetailBack :fallback="backUrl" />
+    <StaffDetailBack :href="backUrl" />
     <header class="staff-page-heading">
       <h1>Editar permisos directos · {{ user.name }}</h1>
     </header>

@@ -21,7 +21,7 @@ const icon = computed(() => icons[props.module.key] || Activity)
 <template>
   <Head :title="module.title" />
   <section class="staff-module-page">
-    <StaffDetailBack fallback="/staff" />
+    <StaffDetailBack href="/staff" />
     <header class="staff-page-heading">
       <h1>{{ module.title }}</h1>
     </header>

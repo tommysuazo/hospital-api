@@ -59,7 +59,7 @@ function save() {
 <template>
   <Head title="Editar doctor" />
   <section class="staff-doctors">
-    <StaffDetailBack :fallback="back" />
+    <StaffDetailBack :href="back" />
     <header class="staff-page-heading">
       <h1>Editar doctor<template v-if="doctor.name"> · {{ doctor.name }}</template></h1>
     </header>

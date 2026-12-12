@@ -44,7 +44,7 @@ async function changeStatus() {
   <section class="staff-medical-areas">
     <header class="staff-page-heading staff-page-heading--actions">
       <div>
-        <StaffDetailBack :fallback="backUrl" />
+        <StaffDetailBack :href="backUrl" />
         <h1>Detalle del área médica</h1>
       </div>
       <Link v-if="canEdit" :href="url + '/edit'" class="staff-secondary-action"><Pencil :size="16" aria-hidden="true" /> Editar</Link>

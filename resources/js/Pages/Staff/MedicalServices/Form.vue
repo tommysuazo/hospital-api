@@ -44,7 +44,7 @@ function save() {
 <template>
   <Head :title="title" />
   <section class="staff-medical-services">
-    <StaffDetailBack :fallback="backUrl" />
+    <StaffDetailBack :href="backUrl" />
     <header class="staff-page-heading">
       <h1>{{ title }}</h1>
     </header>

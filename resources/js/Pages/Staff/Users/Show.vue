@@ -51,7 +51,7 @@ async function changeStatus() {
 <template>
   <Head :title="user.name" />
   <section class="staff-profile-detail">
-    <StaffDetailBack :fallback="backUrl" />
+    <StaffDetailBack :href="backUrl" />
     <header class="staff-page-heading staff-page-heading--actions">
       <h1>Detalle del usuario</h1>
       <Link v-if="canEdit" :href="url + '/edit'" class="staff-secondary-action"><Pencil :size="16" aria-hidden="true" /> Editar</Link>

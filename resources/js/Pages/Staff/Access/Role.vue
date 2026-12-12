@@ -39,7 +39,7 @@ async function removeRole() {
 <template>
   <Head :title="role.label" />
   <section>
-    <StaffDetailBack fallback="/staff/roles" />
+    <StaffDetailBack href="/staff/roles" />
     <header class="staff-page-heading staff-page-heading--actions">
       <h1>Detalle del rol</h1>
       <Link v-if="canEdit" :href="url + '/edit'" class="staff-secondary-action"><Pencil :size="16" aria-hidden="true" /> Editar</Link>

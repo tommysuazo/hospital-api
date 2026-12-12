@@ -93,7 +93,7 @@ function submit() {
 <template>
   <Head :title="editing ? 'Editar resultado médico' : 'Nuevo resultado médico'" />
   <section class="medical-results">
-    <StaffDetailBack :fallback="backUrl" />
+    <StaffDetailBack :href="backUrl" />
     <header class="medical-results__heading">
       <h1>{{ editing ? 'Editar resultado médico' : 'Nuevo resultado médico' }}</h1>
     </header>

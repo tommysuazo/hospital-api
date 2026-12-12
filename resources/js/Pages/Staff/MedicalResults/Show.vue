@@ -67,7 +67,7 @@ async function deleteDraft() {
   <section class="medical-results medical-results--staff">
     <header class="staff-page-heading staff-page-heading--actions">
       <div>
-        <StaffDetailBack :fallback="page.props.auth?.can_view_medical_results ? base : '/staff'" />
+        <StaffDetailBack :href="page.props.auth?.can_view_medical_results ? base : '/staff'" />
         <h1>Detalle del resultado médico</h1>
       </div>
       <Link v-if="canEdit" :href="`${base}/${result.uuid}/edit`" class="staff-secondary-action"><Pencil :size="16" aria-hidden="true" /> Editar</Link>

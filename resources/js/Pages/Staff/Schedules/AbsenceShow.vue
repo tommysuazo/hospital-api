@@ -42,7 +42,7 @@ async function cancelAbsence() {
 <template>
   <Head :title="copy.detail" />
   <section class="staff-schedules">
-    <StaffDetailBack fallback="/staff/schedules?tab=absences" />
+    <StaffDetailBack href="/staff/schedules?tab=absences" />
     <header class="staff-page-heading staff-page-heading--actions">
       <h1>{{ copy.detail }}</h1>
       <button v-if="canManage && !editing" type="button" class="staff-secondary-action" :disabled="cancelling" @click="editing = true">

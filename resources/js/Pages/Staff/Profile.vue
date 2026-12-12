@@ -13,7 +13,7 @@ defineProps({ profile: { type: Object, required: true }, status: String })
 <template>
   <Head title="Mi perfil" />
   <section>
-    <StaffDetailBack fallback="/staff" />
+    <StaffDetailBack href="/staff" />
     <header class="staff-page-heading"><h1>Mi perfil</h1></header>
     <AccountProfile :profile="profile" :status="status" base-url="/staff/profile" staff />
   </section>

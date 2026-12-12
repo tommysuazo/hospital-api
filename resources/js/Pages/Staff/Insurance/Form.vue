@@ -50,7 +50,7 @@ function save() {
   <Head :title="title" />
   <section>
     <header class="staff-page-heading">
-      <div><StaffDetailBack :fallback="backUrl" /><h1>{{ title }}</h1></div>
+      <div><StaffDetailBack :href="backUrl" /><h1>{{ title }}</h1></div>
     </header>
 
     <p v-if="form.errors.insurance" class="staff-feedback staff-feedback--error" role="alert">{{ form.errors.insurance }}</p>

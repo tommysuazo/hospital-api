@@ -42,7 +42,7 @@ async function changeStatus() {
   <Head :title="insurance.name" />
   <section>
     <header class="staff-page-heading staff-page-heading--actions">
-      <div><StaffDetailBack :fallback="backUrl" /><h1>Detalle del seguro</h1></div>
+      <div><StaffDetailBack :href="backUrl" /><h1>Detalle del seguro</h1></div>
       <Link v-if="canEdit" :href="url + '/edit'" class="staff-secondary-action"><Pencil :size="16" aria-hidden="true" /> Editar</Link>
     </header>
 

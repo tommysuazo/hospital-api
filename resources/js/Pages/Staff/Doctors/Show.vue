@@ -30,7 +30,7 @@ const languages = [{ code: 'es', name: 'Español' }, { code: 'en', name: 'Inglé
   <section class="staff-doctors staff-profile-detail">
     <header class="staff-page-heading staff-page-heading--actions">
       <div>
-        <StaffDetailBack :fallback="canList ? base : '/staff'" />
+        <StaffDetailBack :href="canList ? base : '/staff'" />
         <h1>Detalle del doctor</h1>
       </div>
       <Link v-if="canEdit" :href="base + '/' + doctor.uuid + '/edit'" class="staff-secondary-action"><Pencil :size="16" aria-hidden="true" /> Editar</Link>

@@ -15,7 +15,7 @@ const form = useForm({ label: '', key: '', module: '', description: '' })
 <template>
   <Head title="Nuevo permiso" />
   <section>
-    <StaffDetailBack :fallback="backUrl" />
+    <StaffDetailBack :href="backUrl" />
     <header class="staff-page-heading">
       <h1>Nuevo permiso</h1>
     </header>
