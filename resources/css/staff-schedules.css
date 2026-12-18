@@ -120,7 +120,7 @@
 .staff-weekly-day__range .staff-weekly-day__range-error { grid-column: 1 / -1; margin: 0; color: #b53f4d; }
 .staff-weekly-day, .staff-weekly-day__range { scroll-margin-block: 5rem 1rem; }
 .staff-secondary-action.staff-schedule-icon-button { width: 2.6rem; padding-inline: .4rem; }
-.staff-appointment-filters.staff-schedule-filters--absences { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.staff-appointment-filters.staff-schedule-filters--absences { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .staff-schedule-loading { margin: .7rem 1rem; color: #657287; font-size: .8rem; }
 .staff-schedule-side__loading { display: grid; min-height: 8rem; place-items: center; }
 .staff-absence-form { margin-bottom: 1rem; }
@@ -143,6 +143,7 @@
 @media (max-width: 1120px) {
   .staff-month-grid button { min-height: 4.8rem; }
   .staff-month-grid .staff-schedule-tag { padding-inline: .25rem; }
+  .staff-appointment-filters.staff-schedule-filters--absences { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 780px) {

@@ -8,6 +8,8 @@ const props = defineProps({
   rows: { type: Array, required: true },
   rowKey: { type: String, default: 'id' },
   sort: { type: Object, default: () => ({}) },
+  loading: Boolean,
+  loadingLabel: { type: String, default: 'Cargando…' },
 })
 
 const emit = defineEmits(['sort-change'])
@@ -33,23 +35,30 @@ function changeSort(column) {
             :key="column.key"
             scope="col"
             :class="column.class"
+            :title="column.label"
             :aria-sort="column.sortable && column.key === sort.column ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined"
           >
             <button v-if="column.sortable" type="button" class="data-table__sort" @click="changeSort(column.key)">
-              {{ column.label }}
+              <span class="data-table__label">{{ column.label }}</span>
               <span class="data-table__indicator" aria-hidden="true">
                 <component v-if="column.key === sort.column" :is="sort.direction === 'asc' ? ChevronUp : ChevronDown" :size="15" />
               </span>
             </button>
-            <slot v-else :name="'header-' + column.key">{{ column.label }}</slot>
+            <span v-else class="data-table__label"><slot :name="'header-' + column.key">{{ column.label }}</slot></span>
           </th>
         </tr>
       </thead>
-      <tbody>
+      <tbody :class="{ 'data-table__body--loading': loading }" :aria-busy="loading">
         <tr v-for="row in rows" :key="row[rowKey]">
           <td v-for="column in columns" :key="column.key" :class="column.class">
             <slot :name="'cell-' + column.key" :row="row" :value="row[column.key]">{{ row[column.key] ?? '—' }}</slot>
           </td>
+        </tr>
+        <tr v-if="!rows.length && ($slots.empty || loading)">
+          <td :colspan="columns.length" class="data-table__empty"><slot name="empty" /></td>
+        </tr>
+        <tr v-if="loading" class="data-table__loading">
+          <td :colspan="columns.length"><span role="status">{{ loadingLabel }}</span></td>
         </tr>
       </tbody>
     </table>

@@ -210,6 +210,23 @@ class StaffMonthlyScheduleTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('absences.data.1.id', $first->id));
         $this->get(route('staff.schedules.absences.index', ['sort' => 'doctor', 'direction' => 'asc', 'status' => 'scheduled']))
             ->assertInertia(fn (Assert $page) => $page->where('absences.meta.total', 12)->where('absences.data.0.doctor.email', $zoe->user->email));
+
+        foreach (['day' => $first, 'partial' => $partial] as $type => $expected) {
+            $this->get(route('staff.schedules.absences.index', ['type' => $type]))
+                ->assertInertia(fn (Assert $page) => $page
+                    ->where('filters.type', $type)
+                    ->where('absences.meta.total', 1)->where('absences.data.0.id', $expected->id));
+        }
+
+        DoctorUnavailability::factory()->for($zoe)->create(['starts_on' => '2026-12-12', 'ends_on' => '2026-12-13']);
+        $this->get(route('staff.schedules.absences.index', [
+            'type' => 'period', 'doctor' => $zoe->uuid, 'status' => 'scheduled', 'sort' => 'doctor', 'direction' => 'asc', 'page' => 2,
+        ]))->assertInertia(fn (Assert $page) => $page
+            ->where('filters.type', 'period')->where('filters.sort', 'doctor')
+            ->where('absences.meta.total', 13)->where('absences.meta.current_page', 2)
+            ->has('absences.data', 1)->where('absences.data.0.type', 'period'));
+
+        $this->getJson(route('staff.schedules.absences.index', ['type' => 'unknown']))->assertJsonValidationErrors('type');
     }
 
     public function test_schedule_uses_spanish_even_when_the_application_uses_english(): void

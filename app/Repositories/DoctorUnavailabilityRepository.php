@@ -16,6 +16,11 @@ class DoctorUnavailabilityRepository
             ->with(['doctor' => fn ($query) => $query->withTrashed()->with('user:id,first_name,last_name,email')])
             ->when(isset($filters['doctor']), fn (Builder $query) => $query->whereHas('doctor', fn (Builder $doctor) => $doctor
                 ->withTrashed()->where('uuid', $filters['doctor'])))
+            ->when(isset($filters['type']), fn (Builder $query) => match ($filters['type']) {
+                'day' => $query->whereNull('start_time')->whereColumn('starts_on', 'ends_on'),
+                'period' => $query->whereNull('start_time')->whereColumn('starts_on', '<>', 'ends_on'),
+                'partial' => $query->whereNotNull('start_time'),
+            })
             ->when(isset($filters['date_from']), fn (Builder $query) => $query->where('ends_on', '>=', $filters['date_from']))
             ->when(isset($filters['date_to']), fn (Builder $query) => $query->where('starts_on', '<=', $filters['date_to']))
             ->when(isset($filters['status']), fn (Builder $query) => match ($filters['status']) {

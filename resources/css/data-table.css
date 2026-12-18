@@ -1,5 +1,6 @@
 .data-table-wrap {
   overflow-x: auto;
+  container-type: inline-size;
 }
 
 .data-table {
@@ -30,9 +31,12 @@
 }
 
 .data-table__sort {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15px;
   align-items: center;
   gap: .25rem;
+  width: 100%;
+  min-width: 0;
   min-height: 2rem;
   padding: 0;
   border: 0;
@@ -40,8 +44,17 @@
   color: inherit;
   background: transparent;
   font: inherit;
+  text-align: inherit;
   text-transform: inherit;
   cursor: pointer;
+}
+
+.data-table__label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .data-table__sort:hover,
@@ -68,7 +81,6 @@
 .data-table__indicator {
   display: grid;
   place-items: center;
-  flex: none;
   width: 15px;
   height: 15px;
 }
@@ -80,4 +92,37 @@
 
 .data-table th[aria-sort] {
   background: #edf3fb;
+}
+
+.data-table__body--loading {
+  position: relative;
+}
+
+.data-table__body--loading > tr:not(.data-table__loading) {
+  visibility: hidden;
+}
+
+.data-table .data-table__empty {
+  padding: 0;
+  height: 8rem;
+}
+
+.data-table__loading {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.data-table__loading td {
+  position: sticky;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: min(100%, 100cqw);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  color: #657287;
+  font-size: .8rem;
 }
