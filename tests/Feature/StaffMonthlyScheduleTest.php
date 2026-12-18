@@ -273,6 +273,12 @@ class StaffMonthlyScheduleTest extends TestCase
             ->component('Staff/Schedules/AbsenceEdit')->where('absence.id', $absence->id)
             ->where('absence.reason', 'Reunión')->where('backUrl', $detail)->missing('doctorOptions'));
         $this->getJson($edit)->assertOk()->assertJsonPath('absence.reason', 'Reunión');
+        $this->getJson($detail)->assertOk()
+            ->assertJsonPath('absence.id', $absence->id)
+            ->assertJsonPath('absence.doctor.email', $doctor->user->email)
+            ->assertJsonPath('absence.type', 'day')
+            ->assertJsonPath('absence.startsOn', '2026-12-14')
+            ->assertJsonPath('absence.reason', 'Reunión');
 
         $update = route('staff.schedules.absences.update', $absence);
         $data = ['type' => 'day', 'starts_on' => '2026-12-14', 'reason' => 'Motivo corregido', 'calendar' => $context];
@@ -299,11 +305,14 @@ class StaffMonthlyScheduleTest extends TestCase
             ->where('canManageAbsences', false)->where('calendar.days.2026-12-07.absent', 1)
             ->missing('calendar.absent.0.periods.0.id')->missing('calendar.absent.0.periods.0.reason'));
         $this->get($list)->assertForbidden();
+        $this->getJson(route('staff.schedules.absences.show', $absence))->assertForbidden();
 
         $this->actingAs($absenceReader, 'staff')->get($list)->assertInertia(fn (Assert $page) => $page
             ->component('Staff/Schedules/ScheduleAbsences')->where('auth.can_view_schedules', false)
             ->where('auth.can_view_absences', true)->where('canManage', false));
         $this->get($calendar)->assertForbidden();
+        $this->getJson(route('staff.schedules.absences.show', $absence))->assertOk()
+            ->assertJsonPath('absence.id', $absence->id);
         $this->get(route('staff.schedules.absences.create'))->assertForbidden();
         $this->getJson(route('staff.schedules.absences.edit', $absence))->assertForbidden();
     }

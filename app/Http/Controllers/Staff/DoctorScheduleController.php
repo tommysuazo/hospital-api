@@ -124,12 +124,17 @@ class DoctorScheduleController extends Controller
         );
     }
 
-    public function showAbsence(Request $request, DoctorUnavailability $absence): Response
+    public function showAbsence(Request $request, DoctorUnavailability $absence): JsonResponse|Response
     {
         Gate::authorize('viewAbsences', Doctor::class);
+        $result = StaffDoctorAbsenceResource::make($this->schedules->absenceDetails($absence))->resolve($request);
+
+        if ($request->expectsJson()) {
+            return response()->json(['absence' => $result]);
+        }
 
         return Inertia::render('Staff/Schedules/AbsenceShow', [
-            'absence' => StaffDoctorAbsenceResource::make($this->schedules->absenceDetails($absence))->resolve($request),
+            'absence' => $result,
             'canManage' => Gate::allows('manageAbsences', Doctor::class),
             'status' => $request->session()->get('status'),
         ]);

@@ -91,8 +91,8 @@ function subtitle(doctor) {
   return [...doctor.medicalAreas, doctor.room ? props.copy.room + ' ' + doctor.room : ''].filter(Boolean).join(' · ')
 }
 
-function openAbsence(doctorId, absenceId) {
-  absenceAction.value = { doctor: profiles.value.get(doctorId), absenceId }
+function openAbsence(doctorId, periods = []) {
+  absenceAction.value = { doctor: profiles.value.get(doctorId), periods }
 }
 </script>
 
@@ -183,29 +183,17 @@ function openAbsence(doctorId, absenceId) {
           <section v-show="activeSideTab === 'absent'" :id="`${sideId}-panel-absent`" class="staff-schedule-side__list"
             role="tabpanel" tabindex="0" :aria-labelledby="`${sideId}-tab-absent`">
             <p v-if="!calendar.absent.length">{{ copy.emptyAbsences }}</p>
-            <template v-for="item in calendar.absent" :key="item.id">
-              <article v-for="(period, index) in item.periods" :key="period.id ?? index" class="staff-schedule-person">
-                <StaffDoctorCell :doctor="profiles.get(item.id)" :subtitle="subtitle(profiles.get(item.id))"
-                  :href="canManageAbsences && period.id ? '' : '/staff/doctors/' + item.id + '#doctor-schedule'" />
-                <span class="staff-schedule-tag staff-schedule-tag--absence">{{ period.time ? copy.partialLabel : copy.total }}</span>
-                <div class="staff-schedule-person__period">
-                  <strong>{{ copy.affectedHours }}</strong>
-                  <div class="staff-schedule-person__times">
-                    <span v-for="range in period.ranges" :key="range.start" class="staff-schedule-tag staff-schedule-tag--absence">{{ rangeLabel(range) }}</span>
-                  </div>
-                  <span v-if="period.time">{{ copy.absenceHours }} · {{ rangeLabel(period.time) }}</span>
-                  <span v-if="period.reason">{{ copy.reason }} · {{ period.reason }}</span>
-                </div>
-                <button v-if="canManageAbsences && period.id" type="button" class="staff-schedule-person__action" aria-haspopup="dialog"
-                  :aria-label="copy.editAbsence + ' · ' + profiles.get(item.id).name + (period.time ? ' · ' + rangeLabel(period.time) : '')"
-                  @click="openAbsence(item.id, period.id)" />
-              </article>
-            </template>
+            <article v-for="item in calendar.absent" :key="item.id" class="staff-schedule-person">
+              <StaffDoctorCell :doctor="profiles.get(item.id)" :subtitle="subtitle(profiles.get(item.id))"
+                :href="item.periods[0]?.id ? '' : '/staff/doctors/' + item.id + '#doctor-schedule'" />
+              <button v-if="item.periods[0]?.id" type="button" class="staff-schedule-person__action" aria-haspopup="dialog"
+                :aria-label="copy.detail + ' · ' + profiles.get(item.id).name" @click="openAbsence(item.id, item.periods)" />
+            </article>
           </section>
         </div>
       </template>
     </aside>
   </div>
   <CalendarAbsenceDialog v-if="absenceAction" v-bind="absenceAction" :calendar-context="calendarContext" :today="calendar.today"
-    :copy="copy" :locale="locale" @close="absenceAction = null" />
+    :can-manage="canManageAbsences" :copy="copy" :locale="locale" @close="absenceAction = null" />
 </template>
