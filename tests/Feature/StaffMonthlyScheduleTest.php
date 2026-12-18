@@ -52,17 +52,65 @@ class StaffMonthlyScheduleTest extends TestCase
                 && $options->firstWhere('uuid', $inactive->uuid) === null)
             ->missing('doctorOptions.0.document')->missing('calendar.doctors.0.email')
             ->where('calendar.days.2026-12-07.consulting', 1)->where('calendar.days.2026-12-07.absent', 2)
+            ->where('calendar.days.2026-12-07.hasPartialAbsence', true)
             ->where('calendar.days.2026-12-14.consulting', 2)->where('calendar.days.2026-12-14.absent', 0)
+            ->where('calendar.days.2026-12-14.hasPartialAbsence', false)
             ->where('calendar.consulting.0.id', $doctor->uuid)
+            ->where('calendar.consulting.0.hasPartialAbsence', true)
             ->where('calendar.consulting.0.ranges.1', ['start' => '11:30', 'end' => '12:00'])
             ->has('calendar.consulting.0.ranges', 3));
 
         $this->get(route('staff.schedules.index', ['month' => '2027-01', 'date' => '2027-01-04', 'doctor' => $doctor->uuid, 'medical_area' => $area->slug]))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('calendar.month', '2027-01')->where('calendar.selected', '2027-01-04')
-                ->where('calendar.days.2027-01-04.consulting', 1)->has('calendar.doctors', 1));
+                ->where('calendar.days.2027-01-04.consulting', 1)
+                ->where('calendar.days.2027-01-04.hasPartialAbsence', false)->has('calendar.doctors', 1));
         $this->get(route('staff.schedules.index', ['doctor' => $doctor->uuid, 'medical_area' => $otherArea->slug]))
             ->assertInertia(fn (Assert $page) => $page->has('calendar.doctors', 0));
+    }
+
+    public function test_calendar_prioritizes_doctors_with_partially_reduced_consultation_hours(): void
+    {
+        $staff = User::factory()->create()->assignRole('administrator');
+        [$regular] = $this->doctor();
+        [$partial] = $this->doctor();
+        [$fullyAbsent] = $this->doctor();
+        $date = '2026-12-07';
+
+        $absence = DoctorUnavailability::factory()->for($partial)->create([
+            'starts_on' => $date, 'ends_on' => $date, 'start_time' => '08:00:00', 'end_time' => '10:00:00',
+        ]);
+        DoctorUnavailability::factory()->for($fullyAbsent)->create([
+            'starts_on' => $date, 'ends_on' => $date, 'start_time' => '08:00:00', 'end_time' => '12:00:00',
+        ]);
+        DoctorUnavailability::factory()->for($regular)->create([
+            'starts_on' => $date, 'ends_on' => $date, 'start_time' => '13:00:00', 'end_time' => '14:00:00',
+        ]);
+
+        $this->actingAs($staff, 'staff')->get(route('staff.schedules.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where("calendar.days.{$date}.hasPartialAbsence", true)
+                ->where("calendar.days.{$date}.consulting", 2)
+                ->where("calendar.days.{$date}.absent", 2)
+                ->has('calendar.consulting', 2)
+                ->where('calendar.consulting.0.id', $partial->uuid)
+                ->where('calendar.consulting.0.hasPartialAbsence', true)
+                ->where('calendar.consulting.0.ranges', [['start' => '10:00', 'end' => '12:00']])
+                ->where('calendar.consulting.1.id', $regular->uuid)
+                ->where('calendar.consulting.1.hasPartialAbsence', false));
+
+        $this->get(route('staff.schedules.index', ['doctor' => $fullyAbsent->uuid]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where("calendar.days.{$date}.hasPartialAbsence", false)
+                ->has('calendar.consulting', 0)->where('calendar.absent.0.total', true));
+
+        $this->delete(route('staff.schedules.absences.destroy', $absence))->assertRedirect();
+        $this->get(route('staff.schedules.index'))->assertInertia(fn (Assert $page) => $page
+            ->where("calendar.days.{$date}.hasPartialAbsence", false)
+            ->where("calendar.days.{$date}.consulting", 2)
+            ->where("calendar.days.{$date}.absent", 1)
+            ->where('calendar.consulting.0.hasPartialAbsence', false)
+            ->where('calendar.consulting.1.hasPartialAbsence', false));
     }
 
     public function test_weekly_configuration_validates_ranges_and_reviews_affected_bookings(): void

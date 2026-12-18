@@ -40,13 +40,19 @@ class StaffScheduleService
         $days = [];
 
         foreach ($calendar['dates'] as $date) {
-            $days[$date] = ['consulting' => 0, 'absent' => 0];
+            $days[$date] = ['consulting' => 0, 'absent' => 0, 'hasPartialAbsence' => false];
             foreach ($doctors as $doctor) {
                 $availability = $this->availability->forDate($date, $doctor->schedules, $doctor->unavailabilities);
                 if ($availability['consultations'] !== []) {
+                    $hasPartialAbsence = $availability['absences'] !== [];
                     $days[$date]['consulting']++;
+                    $days[$date]['hasPartialAbsence'] = $days[$date]['hasPartialAbsence'] || $hasPartialAbsence;
                     if ($date === $selected) {
-                        $consulting[] = ['id' => $doctor->uuid, 'ranges' => $availability['consultations']];
+                        $consulting[] = [
+                            'id' => $doctor->uuid,
+                            'ranges' => $availability['consultations'],
+                            'hasPartialAbsence' => $hasPartialAbsence,
+                        ];
                     }
                 }
                 if ($availability['absences'] !== []) {
@@ -68,7 +74,8 @@ class StaffScheduleService
             }
         }
 
-        usort($consulting, fn (array $a, array $b) => $a['ranges'][0]['start'] <=> $b['ranges'][0]['start']);
+        usort($consulting, fn (array $a, array $b) => ($b['hasPartialAbsence'] <=> $a['hasPartialAbsence'])
+            ?: ($a['ranges'][0]['start'] <=> $b['ranges'][0]['start']));
 
         return [
             'month' => $month,

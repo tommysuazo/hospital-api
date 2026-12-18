@@ -130,19 +130,21 @@ function openAbsence(doctorId, periods = []) {
             'staff-month-grid__selected': date === calendar.selected,
             'staff-month-grid__empty': !counts.consulting && !counts.absent,
           }"
-          :aria-label="dateLabel(date, locale, { dateStyle: 'full' }) + ', ' + counts.consulting + ' ' + copy.consulting + ', ' + counts.absent + ' ' + copy.absent"
+          :aria-label="dateLabel(date, locale, { dateStyle: 'full' }) + ', ' + counts.consulting + ' ' + copy.consulting + ', ' + counts.absent + ' ' + copy.absent + (counts.hasPartialAbsence ? ', ' + copy.partial : '')"
           :aria-current="date === calendar.today ? 'date' : undefined" :aria-pressed="date === calendar.selected"
           :disabled="loading" @click="selectDate(date)"
         >
           <strong>{{ Number(date.slice(-2)) }}</strong>
           <span v-if="counts.consulting || counts.absent" class="staff-schedule-counts" aria-hidden="true">
-            <span v-if="counts.consulting" class="staff-schedule-tag staff-schedule-tag--consulting"><UserRoundCheck :size="13" /> {{ counts.consulting }}</span>
+            <span v-if="counts.consulting" class="staff-schedule-tag staff-schedule-tag--consulting"
+              :class="{ 'staff-schedule-tag--partial': counts.hasPartialAbsence }"><UserRoundCheck :size="13" /> {{ counts.consulting }}</span>
             <span v-if="counts.absent" class="staff-schedule-tag staff-schedule-tag--absence"><UserRoundX :size="13" /> {{ counts.absent }}</span>
           </span>
         </button>
       </div>
       <ul class="staff-schedule-legend" :aria-label="copy.calendar">
         <li class="staff-schedule-tag staff-schedule-tag--consulting"><UserRoundCheck :size="13" aria-hidden="true" /> {{ copy.consulting }}</li>
+        <li class="staff-schedule-tag staff-schedule-tag--consulting staff-schedule-tag--partial">{{ copy.partial }}</li>
         <li class="staff-schedule-tag staff-schedule-tag--absence"><UserRoundX :size="13" aria-hidden="true" /> {{ copy.absent }}</li>
         <li class="staff-schedule-tag">{{ copy.noConsulting }}</li>
         <li class="staff-schedule-tag staff-schedule-tag--selected">{{ copy.selected }}</li>
@@ -158,9 +160,13 @@ function openAbsence(doctorId, periods = []) {
             <button v-for="tab in sideTabs" :id="`${sideId}-tab-${tab}`" :key="tab" type="button"
               class="staff-schedule-side__tab" :class="`staff-schedule-side__tab--${tab}`" role="tab"
               :aria-selected="activeSideTab === tab" :aria-controls="`${sideId}-panel-${tab}`"
+              :aria-label="copy[tab] + ' ' + selectedCounts[tab] + (tab === 'consulting' && selectedCounts.hasPartialAbsence ? ', ' + copy.partial : '')"
               :tabindex="activeSideTab === tab ? 0 : -1" @click="activeSideTab = tab">
               {{ copy[tab] }}
-              <span class="staff-schedule-tag" :class="tab === 'consulting' ? 'staff-schedule-tag--consulting' : 'staff-schedule-tag--absence'">
+              <span class="staff-schedule-tag" :class="[
+                tab === 'consulting' ? 'staff-schedule-tag--consulting' : 'staff-schedule-tag--absence',
+                { 'staff-schedule-tag--partial': tab === 'consulting' && selectedCounts.hasPartialAbsence },
+              ]">
                 {{ selectedCounts[tab] }}
               </span>
             </button>
@@ -170,7 +176,9 @@ function openAbsence(doctorId, periods = []) {
           <section v-show="activeSideTab === 'consulting'" :id="`${sideId}-panel-consulting`" class="staff-schedule-side__list"
             role="tabpanel" tabindex="0" :aria-labelledby="`${sideId}-tab-consulting`">
             <p v-if="!calendar.consulting.length">{{ copy.emptyConsulting }}</p>
-            <article v-for="item in calendar.consulting" :key="item.id" class="staff-schedule-person">
+            <article v-for="item in calendar.consulting" :key="item.id" class="staff-schedule-person"
+              :class="{ 'staff-schedule-person--partial': item.hasPartialAbsence }"
+              :aria-label="item.hasPartialAbsence ? profiles.get(item.id).name + ' · ' + copy.partial : undefined">
               <StaffDoctorCell :doctor="profiles.get(item.id)" :subtitle="subtitle(profiles.get(item.id))"
                 :href="canManageAbsences ? '' : '/staff/doctors/' + item.id + '#doctor-schedule'" />
               <div class="staff-schedule-person__times">

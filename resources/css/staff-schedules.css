@@ -68,6 +68,21 @@
 .staff-schedule-tag--consulting { color: #206247; background: #e8f7ef; }
 .staff-schedule-tag--absence { color: #913541; background: #ffe8ee; }
 .staff-schedule-tag--selected { color: #274481; background: #e1ecff; }
+.staff-schedule-tag--partial { position: relative; }
+.staff-schedule-tag--partial::after,
+.staff-schedule-person--partial::after {
+  position: absolute;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: #eab308;
+  box-shadow: 0 0 0 1px #fff;
+  pointer-events: none;
+  content: "";
+}
+.staff-schedule-tag--partial::after { inset-block-start: -.12rem; inset-inline-end: -.12rem; }
+.staff-schedule-person--partial::after { inset-block-start: .6rem; inset-inline-end: .6rem; }
+.staff-schedule-person--partial .staff-schedule-person__times .staff-schedule-tag--consulting { color: #805b0a; background: #fff4cf; }
 .staff-schedule-legend { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: .8rem 1rem; list-style: none; }
 .staff-panel__header.staff-schedule-side__header { flex-direction: column; align-items: stretch; gap: .65rem; padding-bottom: 0; }
 .staff-schedule-side__header h2 { margin: 0 0 .2rem; font-size: 1rem; }
