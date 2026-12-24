@@ -32,7 +32,8 @@ class AccountProfileTest extends TestCase
         $this->assertTrue($clientPage->headers->hasCacheControlDirective('no-store'));
         $staffPage = $this->get(route('staff.profile.show'))->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('Staff/Profile')->where('profile.name', 'David Santos')->where('profile.email', $staff->email)
-            ->where('profile.roles', ['Operaciones'])->missing('profile.password')->missing('profile.documentNumber'));
+            ->where('profile.roles', ['Operaciones'])->where('profile.isActive', true)
+            ->missing('profile.password')->missing('profile.documentNumber'));
         $this->assertTrue($staffPage->inertiaPage()['encryptHistory']);
         $this->assertTrue($staffPage->headers->hasCacheControlDirective('no-store'));
     }

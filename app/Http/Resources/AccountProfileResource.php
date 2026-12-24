@@ -25,6 +25,7 @@ class AccountProfileResource extends JsonResource
                 'birthDate' => $account->birth_date?->format('d/m/Y'),
             ] : [
                 'roles' => $account->roles->map(StaffAccess::roleLabel(...))->values()->all(),
+                'isActive' => $account->is_active,
             ]),
         ];
     }

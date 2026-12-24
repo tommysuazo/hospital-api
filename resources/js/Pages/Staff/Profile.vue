@@ -12,9 +12,14 @@ defineProps({ profile: { type: Object, required: true }, status: String })
 
 <template>
   <Head title="Mi perfil" />
-  <section>
+  <section class="staff-account-profile">
     <StaffDetailBack href="/staff" />
-    <header class="staff-page-heading"><h1>Mi perfil</h1></header>
+    <header class="staff-page-heading">
+      <div>
+        <h1>Mi perfil</h1>
+        <p>Consulta tu información institucional, actualiza tu teléfono de contacto y gestiona la seguridad de tu cuenta.</p>
+      </div>
+    </header>
     <AccountProfile :profile="profile" :status="status" base-url="/staff/profile" staff />
   </section>
 </template>
