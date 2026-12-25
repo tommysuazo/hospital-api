@@ -6,10 +6,10 @@
   container: portal-content / inline-size;
 }
 
-@supports (zoom: 0.8) {
+@supports (zoom: 0.9) {
   .staff-portal,
   .client-portal {
-    --portal-scale: 0.8;
+    --portal-scale: 0.9;
     --portal-viewport-width: calc(100vw / var(--portal-scale));
     --portal-viewport-height: calc(100vh / var(--portal-scale));
     zoom: var(--portal-scale);
