@@ -72,7 +72,7 @@
 .staff-info-card .staff-detail-prose > div { display: grid; justify-content: stretch; gap: .3rem; }
 .staff-info-card .staff-detail-prose dd { display: block; text-align: start; white-space: pre-wrap; }
 
-.staff-detail-sidebar { position: sticky; top: 88px; }
+.staff-detail-sidebar { position: sticky; top: calc(var(--portal-topbar-height, 4.375rem) + 1.125rem); }
 .staff-detail-actions { display: grid; gap: .5rem; margin-top: .8rem; }
 .staff-detail-actions .staff-secondary-action { justify-content: flex-start; padding: .65rem .75rem; color: #58667b; }
 .staff-detail-actions .staff-secondary-action:enabled { cursor: pointer; }

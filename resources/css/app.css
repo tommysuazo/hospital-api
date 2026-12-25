@@ -11,19 +11,19 @@
   container: portal-content / inline-size;
 }
 
-@supports (zoom: 0.9) {
+@media (width < 2001px) {
   .staff-portal,
   .client-portal {
-    --portal-scale: 0.9;
-    --portal-viewport-width: calc(100vw / var(--portal-scale));
-    --portal-viewport-height: calc(100vh / var(--portal-scale));
-    zoom: var(--portal-scale);
-  }
-
-  @media (min-width: 2001px) {
-    .staff-portal,
-    .client-portal {
-      --portal-scale: 1;
-    }
+    --portal-main-padding: 1.75rem clamp(1rem, 2.6vw, 2rem) 2.5rem;
+    --portal-topbar-height: 4rem;
+    --portal-brand-height: 6.25rem;
+    --portal-section-gap: .9rem;
+    --portal-form-section-padding: 1.1rem;
+    --portal-filter-padding: .875rem;
+    --portal-filter-gap: .65rem;
+    --portal-field-height: 2.5rem;
+    --portal-control-padding-block: .55rem;
+    --portal-table-padding-inline: .875rem;
+    --portal-table-padding-block: .7rem;
   }
 }

@@ -1,5 +1,5 @@
-.account-profile__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; max-width: 65rem; }
-.account-profile__card { display: grid; gap: 1rem; padding: 1.2rem; border: 1px solid var(--color-border, #e1e7ef); border-radius: .9rem; background: var(--color-white, #fff); }
+.account-profile__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--portal-section-gap, 1rem); max-width: 65rem; }
+.account-profile__card { display: grid; gap: var(--portal-section-gap, 1rem); padding: var(--portal-form-section-padding, 1.2rem); border: 1px solid var(--color-border, #e1e7ef); border-radius: .9rem; background: var(--color-white, #fff); }
 .account-profile__card h2 { display: flex; align-items: center; gap: .55rem; margin: 0; color: var(--color-primary-dark, #283750); font-size: 1rem; }
 .account-profile__card h2 svg { flex: none; color: var(--color-primary, #274481); }
 .account-profile__data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; }
@@ -43,14 +43,14 @@
 .account-profile__grid--staff {
   max-width: none;
   align-items: stretch;
-  gap: 1.25rem;
+  gap: var(--portal-section-gap, 1.25rem);
 }
 .account-profile__grid--staff .account-profile__card {
   display: flex;
   flex-direction: column;
   min-width: 0;
   gap: 1.1rem;
-  padding: 1.25rem;
+  padding: var(--portal-form-section-padding, 1.25rem);
   border-color: #e2e7ee;
   box-shadow: 0 5px 18px rgba(28, 51, 100, .035);
 }

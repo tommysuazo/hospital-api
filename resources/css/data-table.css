@@ -10,7 +10,7 @@
 }
 
 .data-table th {
-  padding: .7rem 1rem;
+  padding: .7rem var(--portal-table-padding-inline, 1rem);
   color: #7e8999;
   background: #f8fafc;
   font-weight: 750;
@@ -20,7 +20,7 @@
 }
 
 .data-table td {
-  padding: .8rem 1rem;
+  padding: var(--portal-table-padding-block, .8rem) var(--portal-table-padding-inline, 1rem);
   border-top: 1px solid #eef1f5;
   color: #5b687d;
   white-space: nowrap;

@@ -1,24 +1,26 @@
 .client-portal {
-  min-height: var(--portal-viewport-height, 100vh);
+  --client-sidebar-width: 16.5rem;
+  min-height: 100vh;
+  min-height: 100dvh;
   color: var(--color-text);
   background: #f4f7fb;
 }
 
 .client-portal__workspace {
   min-height: inherit;
-  margin-left: 264px;
+  margin-inline-start: var(--client-sidebar-width);
 }
 
 .client-portal__main {
-  padding: 2rem clamp(1.25rem, 3vw, 2.5rem) 3rem;
+  padding: var(--portal-main-padding, 2rem clamp(1.25rem, 3vw, 2.5rem) 3rem);
 }
 
 .client-portal__notice {
   position: fixed;
-  top: 5.25rem;
+  top: calc(var(--portal-topbar-height, 4.5rem) + .75rem);
   right: 1.5rem;
   z-index: 80;
-  max-width: min(390px, calc(var(--portal-viewport-width, 100vw) - 3rem));
+  max-width: min(390px, calc(100vw - 3rem));
   padding: 0.85rem 1rem;
   border: 1px solid rgba(43, 174, 120, 0.28);
   border-radius: 12px;
@@ -40,7 +42,7 @@
   z-index: 100;
   display: flex;
   flex-direction: column;
-  width: 264px;
+  width: var(--client-sidebar-width);
   color: var(--color-white);
   background: linear-gradient(180deg, #1f417e 0%, var(--color-primary-dark) 62%, #152a53 100%);
   box-shadow: 9px 0 28px rgba(17, 43, 99, 0.08);
@@ -51,7 +53,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 112px;
+  min-height: var(--portal-brand-height, 7rem);
   padding: 1.1rem 1.4rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -113,7 +115,7 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  height: 72px;
+  height: var(--portal-topbar-height, 4.5rem);
   padding: 0 2rem;
   border-bottom: 1px solid #e4e9f1;
   background: rgba(255, 255, 255, 0.93);
@@ -156,7 +158,7 @@
 .client-dashboard__preview svg { flex: 0 0 auto; margin-top: 0.12rem; }
 .client-dashboard__preview p { margin: 0; font-size: .85rem; line-height: 1.55; }
 
-.client-dashboard__grid { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+.client-dashboard__grid { display: grid; gap: var(--portal-section-gap, 1.25rem); margin-top: var(--portal-section-gap, 1.25rem); }
 .client-dashboard__grid--primary { grid-template-columns: minmax(0, 2fr) minmax(310px, 1fr); }
 .client-dashboard__grid--secondary { grid-template-columns: minmax(0, 1fr); }
 .portal-panel { overflow: hidden; border: 1px solid #e3e8f0; border-radius: 18px; background: white; box-shadow: 0 5px 18px rgba(28, 51, 100, 0.04); }
@@ -169,7 +171,7 @@
 .portal-empty-state > span { display: grid; place-items: center; width: 62px; height: 62px; margin-bottom: 1rem; border-radius: 18px; color: var(--color-primary); background: #edf3fb; }
 .portal-empty-state h3 { margin: 0; color: #33425a; font-size: 1rem; }
 .portal-empty-state p { max-width: 440px; margin: 0.55rem 0 1.25rem; color: #7e899a; font-size: .85rem; line-height: 1.6; }
-.portal-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 41px; padding: 0.65rem 1rem; border-radius: 9px; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.portal-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: var(--portal-field-height, 41px); padding: var(--portal-control-padding-block, .65rem) 1rem; border-radius: 9px; font-size: .85rem; font-weight: 700; cursor: pointer; }
 .portal-button--primary { border: 0; color: white; background: var(--color-accent); box-shadow: 0 7px 16px rgba(43, 174, 120, 0.2); text-decoration: none; }
 
 .portal-compact-empty { display: flex; align-items: center; gap: 0.9rem; min-height: 130px; padding: 1.35rem; }
@@ -186,8 +188,15 @@
 .portal-activity__future { opacity: 0.65; }
 .portal-activity .portal-activity__future > span { background: #aab3c0; box-shadow: 0 0 0 4px #f0f2f5; }
 
+@media (width < 2001px) {
+  .client-portal { --client-sidebar-width: 15rem; }
+  .client-sidebar__logo { width: 10.75rem; height: 2.75rem; }
+  .client-sidebar__item { min-height: 2.625rem; padding-block: .625rem; }
+  .client-topbar { padding-inline: 1.75rem; }
+}
+
 @media (max-width: 1126px) {
-  .client-portal__workspace { margin-left: 0; }
+  .client-portal__workspace { margin-inline-start: 0; }
   .client-sidebar { transform: translateX(-105%); transition: transform 0.25s ease; }
   .client-sidebar--open { transform: translateX(0); }
   .client-sidebar__close { position: absolute; top: 1rem; right: 0.9rem; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; color: white; background: rgba(255, 255, 255, 0.1); }
@@ -208,7 +217,6 @@
 
 @media (max-width: 660px) {
   .client-portal__main { padding: 1.25rem 1rem 2.5rem; }
-  .client-topbar { height: 64px; }
   .client-topbar__actions { gap: 0.35rem; }
   .client-topbar .language-selector__option { min-width: 34px; width: 34px; padding: 0; }
   .client-topbar .language-selector__option span { display: none; }

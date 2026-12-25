@@ -1,14 +1,17 @@
 .staff-portal {
-  min-height: var(--portal-viewport-height, 100vh);
+  --staff-sidebar-width: 17rem;
+  --staff-main-width: 81.25rem;
+  min-height: 100vh;
+  min-height: 100dvh;
   color: #25344b;
   background: #f4f7fb;
 }
 
-.staff-portal__workspace { min-height: inherit; margin-left: 272px; }
+.staff-portal__workspace { min-height: inherit; margin-inline-start: var(--staff-sidebar-width); }
 .staff-portal__main {
-  max-width: 1300px;
+  max-width: var(--staff-main-width);
   margin-inline: auto;
-  padding: 2rem clamp(1.25rem, 3vw, 2.5rem) 3rem;
+  padding: var(--portal-main-padding, 2rem clamp(1.25rem, 3vw, 2.5rem) 3rem);
 }
 .staff-portal__main--doctor-detail { max-width: none; }
 
@@ -18,7 +21,7 @@
   z-index: 100;
   display: flex;
   flex-direction: column;
-  width: 272px;
+  width: var(--staff-sidebar-width);
   color: white;
   background: linear-gradient(180deg, #203f7a 0%, #1c3364 58%, #14284f 100%);
   box-shadow: 10px 0 30px rgba(17, 43, 99, 0.1);
@@ -30,7 +33,7 @@
   align-items: center;
   flex-direction: column;
   justify-content: center;
-  min-height: 112px;
+  min-height: var(--portal-brand-height, 7rem);
   padding: 1.1rem 1.25rem 0.85rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -59,7 +62,7 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  height: 70px;
+  height: var(--portal-topbar-height, 4.375rem);
   padding: 0 2rem;
   border-bottom: 1px solid #e4e9f1;
   background: rgba(255, 255, 255, 0.92);
@@ -123,7 +126,7 @@
 .staff-stat-card > strong { display: block; margin-top: 0.95rem; color: #24344c; font-family: var(--font-heading); font-size: 1.75rem; line-height: 1; }
 .staff-stat-card > span { display: block; margin-top: 0.4rem; overflow: hidden; color: #6f7b8e; font-size: .85rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 
-.staff-dashboard__grid { display: grid; gap: 1rem; margin-top: 1rem; }
+.staff-dashboard__grid { display: grid; gap: var(--portal-section-gap, 1rem); margin-top: var(--portal-section-gap, 1rem); }
 .staff-dashboard__grid--charts { grid-template-columns: minmax(0, 1.65fr) minmax(290px, 0.85fr); }
 .staff-dashboard__grid--content { grid-template-columns: minmax(0, 1.65fr) minmax(320px, 0.85fr); }
 .staff-panel { min-width: 0; overflow: hidden; border: 1px solid #e2e7ee; border-radius: 17px; background: white; box-shadow: 0 5px 18px rgba(28, 51, 100, 0.035); }
@@ -157,8 +160,8 @@
 
 .staff-table-wrap { overflow-x: auto; }
 .staff-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
-.staff-table th { padding: 0.7rem 1rem; color: #7e8999; background: #f8fafc; font-size: .85rem; font-weight: 750; text-align: left; text-transform: uppercase; white-space: nowrap; }
-.staff-table td { padding: 0.8rem 1rem; border-top: 1px solid #eef1f5; color: #5b687d; white-space: nowrap; }
+.staff-table th { padding: .7rem var(--portal-table-padding-inline, 1rem); color: #7e8999; background: #f8fafc; font-size: .85rem; font-weight: 750; text-align: left; text-transform: uppercase; white-space: nowrap; }
+.staff-table td { padding: var(--portal-table-padding-block, .8rem) var(--portal-table-padding-inline, 1rem); border-top: 1px solid #eef1f5; color: #5b687d; white-space: nowrap; }
 .staff-table tbody tr:hover { background: #fafbfd; }
 .staff-table td strong,
 .staff-table td small { display: block; }
@@ -204,12 +207,19 @@
 .staff-module-state > div strong { font-size: .8rem; }
 .staff-module-state > div small { margin-top: 0.12rem; color: #709083; font-size: .75rem; }
 
+@media (width < 2001px) {
+  .staff-portal { --staff-sidebar-width: 15.25rem; --staff-main-width: 75rem; }
+  .staff-sidebar__logo { width: 10.75rem; height: 2.5rem; }
+  .staff-sidebar__item { min-height: 2.5rem; padding-block: .55rem; }
+  .staff-topbar { padding-inline: 1.75rem; }
+}
+
 @media (max-width: 1408px) {
   .staff-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 1155px) {
-  .staff-portal__workspace { margin-left: 0; }
+  .staff-portal__workspace { margin-inline-start: 0; }
   .staff-sidebar { transform: translateX(-105%); transition: transform 0.25s ease; }
   .staff-sidebar--open { transform: translateX(0); }
   .staff-sidebar__close { position: absolute; top: 0.8rem; right: 0.8rem; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; color: white; background: rgba(255, 255, 255, 0.1); }
@@ -227,7 +237,6 @@
 
 @media (max-width: 682px) {
   .staff-portal__main { padding: 1.25rem 1rem 2.5rem; }
-  .staff-topbar { height: 64px; }
   .staff-topbar__context { display: none; }
   .staff-topbar__identity,
   .staff-topbar__account-button > svg { display: none; }
