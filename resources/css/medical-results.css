@@ -105,8 +105,9 @@
   .medical-results__detail { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 770px) {
+@container portal-content (width < 34rem) {
   .staff-appointment-filters.medical-results__staff-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .medical-results__staff-filters .staff-filter-search { grid-column: 1 / -1; }
 }
 
 @media (max-width: 682px) {
@@ -115,6 +116,6 @@
   .medical-results__form-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 572px) {
+@container portal-content (width < 27rem) {
   .staff-appointment-filters.medical-results__staff-filters { grid-template-columns: 1fr; }
 }

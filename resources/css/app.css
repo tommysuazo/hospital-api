@@ -1,12 +1,24 @@
 @import './variables.css';
 @import './global.css';
 
-@supports (zoom: 1.1) {
+.staff-portal__main,
+.client-portal__main {
+  container: portal-content / inline-size;
+}
+
+@supports (zoom: 0.8) {
   .staff-portal,
   .client-portal {
-    --portal-scale: 1.1;
+    --portal-scale: 0.8;
     --portal-viewport-width: calc(100vw / var(--portal-scale));
     --portal-viewport-height: calc(100vh / var(--portal-scale));
     zoom: var(--portal-scale);
+  }
+
+  @media (min-width: 2001px) {
+    .staff-portal,
+    .client-portal {
+      --portal-scale: 1;
+    }
   }
 }

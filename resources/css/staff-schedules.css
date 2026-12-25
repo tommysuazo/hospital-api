@@ -165,20 +165,29 @@
 .staff-schedule-impact { max-height: 14rem; padding: 0; overflow: auto; list-style: none; }
 .staff-schedule-impact li { display: flex; justify-content: space-between; gap: .5rem; padding: .4rem 0; border-bottom: 1px solid #edf0f4; font-size: .82rem; }
 
+@container portal-content (width < 48rem) {
+  .staff-appointment-filters.staff-schedule-filters--absences { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container portal-content (width < 38rem) {
+  .staff-appointment-filters.staff-schedule-filters--absences { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container portal-content (width < 27rem) {
+  .staff-appointment-filters.staff-schedule-filters { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 1120px) {
   .staff-month-grid button { min-height: 4.8rem; }
   .staff-month-grid .staff-schedule-tag { padding-inline: .25rem; }
-  .staff-appointment-filters.staff-schedule-filters--absences { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 780px) {
   .staff-monthly-schedule { grid-template-columns: 1fr; }
   .staff-schedule-side__list { max-height: none; }
-  .staff-appointment-filters.staff-schedule-filters--absences { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 572px) {
-  .staff-appointment-filters.staff-schedule-filters { grid-template-columns: 1fr; }
   .staff-month-grid button { min-height: 4.1rem; padding-inline: .16rem; }
   .staff-month-grid .staff-schedule-tag { gap: .16rem; padding-inline: .18rem; }
   .staff-weekly-day { grid-template-columns: 1fr; }

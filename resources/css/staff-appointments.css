@@ -99,10 +99,25 @@
 .staff-timeline small { margin-top: .15rem; color: #929ba8; font-size: .75rem; }
 .staff-closed-notice { display: flex; align-items: center; gap: .4rem; margin-top: .55rem; padding: .65rem; border-radius: 8px; color: #617087; background: #f2f5f8; font-size: .75rem; }
 
-@media (max-width: 1540px) {
+@container portal-content (width < 65rem) {
   .staff-appointment-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .staff-filter-search { grid-column: span 2; }
-  .staff-date-filter--end { --date-picker-panel-inset: 0 auto; }
+}
+
+@container portal-content (width < 38rem) {
+  .staff-appointment-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .staff-filter-search { grid-column: 1 / -1; }
+  .staff-appointments .staff-date-filter--end { --date-picker-panel-inset: 0 auto; }
+}
+
+@container portal-content (width < 27rem) {
+  .staff-appointment-filters { grid-template-columns: 1fr; }
+  .staff-filter-search { grid-column: auto; }
+  .staff-date-filter { --date-picker-panel-inset: 0 auto; }
+}
+
+@container portal-content (width < 22rem) {
+  .staff-appointment-filters__actions { flex-wrap: wrap; }
+  .staff-appointment-filters__count { flex-basis: 100%; }
 }
 
 @media (max-width: 990px) {
@@ -111,8 +126,6 @@
 }
 
 @media (max-width: 770px) {
-  .staff-appointment-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .staff-filter-search { grid-column: 1 / -1; }
   .staff-form-grid { grid-template-columns: 1fr; }
   .staff-field--wide { grid-column: auto; }
 }
@@ -121,13 +134,6 @@
   .staff-page-heading--actions { align-items: stretch; }
   .staff-primary-action,
   .staff-secondary-action { width: 100%; box-sizing: border-box; }
-  .staff-appointment-filters { grid-template-columns: 1fr; }
-  .staff-filter-search { grid-column: auto; }
-}
-
-@media (max-width: 400px) {
-  .staff-appointment-filters__actions { flex-wrap: wrap; }
-  .staff-appointment-filters__count { flex-basis: 100%; }
 }
 
 .staff-appointments .appointment-availability-retry {

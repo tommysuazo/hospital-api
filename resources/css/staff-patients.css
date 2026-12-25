@@ -109,7 +109,7 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 770px) {
+@container portal-content (width < 27rem) {
   .staff-patients .staff-patient-filters {
     grid-template-columns: 1fr;
   }

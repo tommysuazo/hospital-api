@@ -5,6 +5,6 @@
 .staff-insurance-logo { display: block; width: min(100%, 12rem); height: 5rem; padding: .4rem; object-fit: contain; background: #fff; border: 1px solid #e1e7ef; border-radius: .5rem; }
 .staff-insurance-logo--table { flex: none; width: 4.5rem; height: 2.5rem; }
 
-@media (max-width: 572px) {
+@container portal-content (width < 27rem) {
   .staff-appointment-filters.staff-insurance-filters { grid-template-columns: 1fr; }
 }

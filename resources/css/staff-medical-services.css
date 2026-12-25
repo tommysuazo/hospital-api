@@ -26,6 +26,11 @@
 .staff-medical-services__actions button:enabled { cursor: pointer; }
 .staff-medical-services__actions button:disabled { opacity: .6; }
 
-@media (max-width: 650px) {
+@container portal-content (width < 34rem) {
+  .staff-medical-services .staff-medical-services__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .staff-medical-services__filters .staff-filter-search { grid-column: 1 / -1; }
+}
+
+@container portal-content (width < 27rem) {
   .staff-medical-services .staff-medical-services__filters { grid-template-columns: 1fr; }
 }

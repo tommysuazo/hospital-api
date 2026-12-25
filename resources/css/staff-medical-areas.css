@@ -63,7 +63,7 @@
   opacity: .6;
 }
 
-@media (max-width: 572px) {
+@container portal-content (width < 27rem) {
   .staff-medical-areas .staff-medical-area-filters {
     grid-template-columns: 1fr;
   }
