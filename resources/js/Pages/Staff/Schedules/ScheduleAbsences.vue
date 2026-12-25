@@ -82,16 +82,13 @@ function reset() {
       <small v-if="page.props.errors?.[key]">{{ page.props.errors[key] }}</small>
     </div>
     <div class="staff-appointment-filters__actions">
+      <span class="staff-appointment-filters__count" role="status"><strong>{{ absences.meta.total }}</strong> {{ absences.meta.total === 1 ? copy.absenceSingular : copy.absences.toLocaleLowerCase(locale) }}</span>
       <button type="submit" :disabled="loading"><Search :size="15" aria-hidden="true" /> {{ copy.filter }}</button>
       <button type="button" :disabled="loading" @click="reset"><RotateCcw :size="15" aria-hidden="true" /> {{ copy.clear }}</button>
     </div>
   </form>
 
   <article class="staff-panel" :aria-busy="loading">
-    <header class="staff-panel__header">
-      <h2>{{ copy.absenceList }}</h2>
-      <span><strong>{{ absences.meta.total }}</strong> {{ absences.meta.total === 1 ? copy.absenceSingular : copy.absences.toLocaleLowerCase(locale) }}</span>
-    </header>
     <DataTable class="staff-doctor-table" :label="copy.absences" :rows="absences.data" :columns="columns"
       :sort="sort" :loading="loading" :loading-label="copy.loading" @sort-change="changeSort">
       <template #cell-doctor="{ value: doctor }"><StaffDoctorCell :doctor="doctor" :subtitle="doctor.email ?? ''" /></template>

@@ -71,16 +71,13 @@ function clearFilters() {
       </label>
       <SelectDropdown v-model="form.status" class="staff-field" trigger-id="patient-status-filter" label="Estado" :options="statusOptions" />
       <div class="staff-appointment-filters__actions">
+        <span class="staff-appointment-filters__count" role="status"><strong>{{ patients.meta.total }}</strong> {{ patients.meta.total === 1 ? 'cliente' : 'clientes' }}</span>
         <button type="submit"><Search :size="15" aria-hidden="true" /> Filtrar</button>
         <button type="button" @click="clearFilters"><RotateCcw :size="15" aria-hidden="true" /> Limpiar</button>
       </div>
     </form>
 
     <article class="staff-panel">
-      <header class="staff-panel__header">
-        <h2>Directorio</h2>
-        <span><strong>{{ patients.meta.total }}</strong> {{ patients.meta.total === 1 ? 'cliente' : 'clientes' }}</span>
-      </header>
       <DataTable
         v-if="patients.data.length"
         class="staff-patient-table"

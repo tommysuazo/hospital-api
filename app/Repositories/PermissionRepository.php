@@ -30,7 +30,7 @@ class PermissionRepository
                     }
                 });
             })
-            ->orderBy('name')->paginate(12)->withQueryString();
+            ->orderBy('name')->paginate(10)->withQueryString();
     }
 
     public function forStaff(): Collection

@@ -12,15 +12,6 @@
   grid-column: auto;
 }
 
-.staff-medical-areas .staff-panel__header > span {
-  font-size: .75rem;
-}
-
-.staff-medical-areas .staff-panel__header strong {
-  color: #274481;
-  font-size: .82rem;
-}
-
 .staff-medical-area-table .data-table {
   min-width: 39rem;
   table-layout: fixed;

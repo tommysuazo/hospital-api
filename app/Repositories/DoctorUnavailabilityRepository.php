@@ -43,7 +43,7 @@ class DoctorUnavailabilityRepository
             default => $query->orderByDesc('starts_on'),
         };
 
-        return $query->orderByDesc('doctor_unavailabilities.id')->paginate(12)->withQueryString();
+        return $query->orderByDesc('doctor_unavailabilities.id')->paginate(10)->withQueryString();
     }
 
     public function loadStaffDetails(DoctorUnavailability $absence): DoctorUnavailability

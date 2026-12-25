@@ -48,7 +48,7 @@ class UserRepository
             default => $query,
         };
 
-        return $query->orderBy('first_name')->orderBy('last_name')->orderBy('id')->paginate(12)->withQueryString();
+        return $query->orderBy('first_name')->orderBy('last_name')->orderBy('id')->paginate(10)->withQueryString();
     }
 
     public function loadStaffDetails(User $user): User

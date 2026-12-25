@@ -55,7 +55,7 @@ class MedicalResultRepository
 
             return $query->with(['translations', 'client:id,uuid,first_name,last_name', 'uploader:id,first_name,last_name'])
                 ->withCount('documents')
-                ->paginate(12)
+                ->paginate(10)
                 ->withQueryString();
         }
 

@@ -4,7 +4,6 @@
   margin: 0 auto;
 }
 
-.staff-doctors .staff-panel__header > span,
 .staff-doctors .staff-form-section {
   font-size: .75rem;
 }
@@ -16,11 +15,6 @@
 
 .staff-doctor-filters .staff-filter-search {
   grid-column: auto;
-}
-
-.staff-doctors .staff-panel__header > span strong {
-  color: #274481;
-  font-size: .82rem;
 }
 
 .staff-doctor-table .data-table {

@@ -251,11 +251,12 @@ class StaffMonthlyScheduleTest extends TestCase
             $this->get(route('staff.schedules.absences.index', ['sort' => $column, 'direction' => 'asc']))
                 ->assertInertia(fn (Assert $page) => $page
                     ->where('filters.sort', $column)->where('filters.direction', 'asc')
-                    ->where('absences.meta.total', 14)->where('absences.data.0.id', $expected->id));
+                    ->where('absences.meta.total', 14)->has('absences.data', 10)
+                    ->where('absences.data.0.id', $expected->id));
         }
 
         $this->get(route('staff.schedules.absences.index', ['sort' => 'doctor', 'direction' => 'desc', 'page' => 2]))
-            ->assertInertia(fn (Assert $page) => $page->where('absences.data.1.id', $first->id));
+            ->assertInertia(fn (Assert $page) => $page->has('absences.data', 4)->where('absences.data.3.id', $first->id));
         $this->get(route('staff.schedules.absences.index', ['sort' => 'doctor', 'direction' => 'asc', 'status' => 'scheduled']))
             ->assertInertia(fn (Assert $page) => $page->where('absences.meta.total', 12)->where('absences.data.0.doctor.email', $zoe->user->email));
 
@@ -272,7 +273,7 @@ class StaffMonthlyScheduleTest extends TestCase
         ]))->assertInertia(fn (Assert $page) => $page
             ->where('filters.type', 'period')->where('filters.sort', 'doctor')
             ->where('absences.meta.total', 13)->where('absences.meta.current_page', 2)
-            ->has('absences.data', 1)->where('absences.data.0.type', 'period'));
+            ->has('absences.data', 3)->where('absences.data.0.type', 'period'));
 
         $this->getJson(route('staff.schedules.absences.index', ['type' => 'unknown']))->assertJsonValidationErrors('type');
     }

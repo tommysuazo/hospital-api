@@ -70,16 +70,13 @@ function clear() {
         <div><Search :size="16" aria-hidden="true" /><input v-model.trim="query" type="search" maxlength="100" :placeholder="isRoles ? 'Nombre del rol' : 'Nombre, clave o módulo'" /></div>
       </label>
       <div class="staff-appointment-filters__actions">
+        <span class="staff-appointment-filters__count" role="status"><strong>{{ rows.meta.total }}</strong> {{ isRoles ? (rows.meta.total === 1 ? 'rol' : 'roles') : (rows.meta.total === 1 ? 'permiso' : 'permisos') }}</span>
         <button type="submit"><Search :size="15" aria-hidden="true" /> Filtrar</button>
         <button type="button" @click="clear"><RotateCcw :size="15" aria-hidden="true" /> Limpiar</button>
       </div>
     </form>
 
     <article class="staff-panel">
-      <header class="staff-panel__header">
-        <h2>{{ isRoles ? 'Roles registrados' : 'Catálogo de permisos' }}</h2>
-        <span><strong>{{ rows.meta.total }}</strong> {{ isRoles ? (rows.meta.total === 1 ? 'rol' : 'roles') : (rows.meta.total === 1 ? 'permiso' : 'permisos') }}</span>
-      </header>
       <DataTable v-if="rows.data.length" class="staff-access-table" :label="title" :columns="columns" :rows="rows.data">
         <template #cell-label="{ value }"><strong>{{ value }}</strong></template>
         <template #cell-key="{ value }"><code>{{ value }}</code></template>

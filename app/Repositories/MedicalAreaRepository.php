@@ -44,7 +44,7 @@ class MedicalAreaRepository
 
         return $query->orderByRaw('COALESCE(spanish.name, english.name, medical_areas.slug) '.$nameDirection)
             ->orderBy('medical_areas.id')
-            ->paginate(12)
+            ->paginate(10)
             ->withQueryString();
     }
 

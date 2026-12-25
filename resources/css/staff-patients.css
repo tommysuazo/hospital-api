@@ -12,14 +12,8 @@
   grid-column: auto;
 }
 
-.staff-patients .staff-panel__header > span,
 .staff-patients .staff-form-section {
   font-size: .75rem;
-}
-
-.staff-patients .staff-panel__header > span strong {
-  color: #274481;
-  font-size: .82rem;
 }
 
 .staff-patient-table .data-table {

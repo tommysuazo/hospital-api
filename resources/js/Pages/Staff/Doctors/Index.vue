@@ -103,16 +103,13 @@ function clearFilters() {
         />
       </div>
       <div class="staff-appointment-filters__actions">
+        <span class="staff-appointment-filters__count" role="status"><strong>{{ doctors.meta.total }}</strong> {{ doctors.meta.total === 1 ? 'doctor' : 'doctores' }}</span>
         <button type="submit"><Search :size="15" aria-hidden="true" /> Filtrar</button>
         <button type="button" @click="clearFilters"><RotateCcw :size="15" aria-hidden="true" /> Limpiar</button>
       </div>
     </form>
 
     <article class="staff-panel">
-      <header class="staff-panel__header">
-        <div><h2>Directorio</h2></div>
-        <span><strong>{{ doctors.meta.total }}</strong> {{ doctors.meta.total === 1 ? 'doctor' : 'doctores' }}</span>
-      </header>
       <DataTable
         v-if="doctors.data.length"
         class="staff-doctor-table"

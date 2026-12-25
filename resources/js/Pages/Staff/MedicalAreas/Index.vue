@@ -72,16 +72,13 @@ function goToPage(page) {
       </label>
       <SelectDropdown v-model="form.status" class="staff-field" trigger-id="medical-area-status" label="Estado" :options="statusOptions" />
       <div class="staff-appointment-filters__actions">
+        <span class="staff-appointment-filters__count" role="status"><strong>{{ areas.meta.total }}</strong> {{ areas.meta.total === 1 ? 'área médica' : 'áreas médicas' }}</span>
         <button type="submit"><Search :size="15" aria-hidden="true" /> Filtrar</button>
         <button type="button" @click="clearFilters"><RotateCcw :size="15" aria-hidden="true" /> Limpiar</button>
       </div>
     </form>
 
     <article class="staff-panel">
-      <header class="staff-panel__header">
-        <h2>Catálogo registrado</h2>
-        <span><strong>{{ areas.meta.total }}</strong> {{ areas.meta.total === 1 ? 'área médica' : 'áreas médicas' }}</span>
-      </header>
       <DataTable
         v-if="areas.data.length"
         class="staff-medical-area-table"

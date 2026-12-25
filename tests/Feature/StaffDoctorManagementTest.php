@@ -297,12 +297,14 @@ class StaffDoctorManagementTest extends TestCase
         $this->get(route('staff.doctors.index', $filters))->assertInertia(fn (Assert $page) => $page
             ->where('filters.sort', 'name')
             ->where('filters.direction', 'desc')
-            ->has('doctors.data', 12)
+            ->has('doctors.data', 10)
             ->where('doctors.meta.total', 13)
             ->where('doctors.data.0.name', 'Doctor 13 Pérez')
             ->where('doctors.links.next', route('staff.doctors.index', [...$filters, 'page' => 2])));
         $this->get(route('staff.doctors.index', [...$filters, 'page' => 2]))->assertInertia(fn (Assert $page) => $page
-            ->has('doctors.data', 1)->where('doctors.data.0.name', 'Doctor 01 Pérez'));
+            ->has('doctors.data', 3)
+            ->where('doctors.data.0.name', 'Doctor 03 Pérez')
+            ->where('doctors.data.2.name', 'Doctor 01 Pérez'));
         $this->get(route('staff.doctors.index', [...$filters, 'direction' => 'asc']))->assertInertia(fn (Assert $page) => $page
             ->where('doctors.data.0.name', 'Doctor 01 Pérez'));
         $this->get(route('staff.doctors.index', ['sort' => 'actions']))->assertSessionHasErrors('sort');

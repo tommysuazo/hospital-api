@@ -3,8 +3,6 @@
 }
 
 .staff-user-filters .staff-filter-search { grid-column: auto; }
-.staff-users .staff-panel__header > span { font-size: .75rem; }
-.staff-users .staff-panel__header strong { color: #274481; font-size: .82rem; }
 
 .staff-user-table .data-table { min-width: 56rem; table-layout: fixed; }
 .staff-user-table .staff-user-table__name { width: 22%; }

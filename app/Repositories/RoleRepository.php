@@ -22,7 +22,7 @@ class RoleRepository
                     ->whereNull('label')->whereIn('name', $namedRoles)));
             })
             ->withCount(['permissions', 'users' => fn (Builder $query) => $query->withTrashed()])
-            ->orderBy('name')->paginate(12)->withQueryString();
+            ->orderBy('name')->paginate(10)->withQueryString();
     }
 
     public function details(Role $role): Role

@@ -11,8 +11,6 @@
 }
 
 .staff-medical-services__filters .staff-filter-search { grid-column: auto; }
-.staff-medical-services .staff-panel__header > span { font-size: .8rem; }
-.staff-medical-services .staff-panel__header strong { color: #274481; }
 .staff-medical-services__table .data-table { min-width: 36rem; }
 .staff-medical-services__table .data-table td { white-space: normal; overflow-wrap: anywhere; }
 .staff-medical-services__table .staff-medical-services__actions-column { width: 6rem; text-align: right; }

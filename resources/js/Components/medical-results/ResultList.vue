@@ -83,16 +83,13 @@ function clearFilters() {
       </div>
       <SelectDropdown v-if="staff" v-model="form.status" class="staff-field" trigger-id="results-status" label="Estado" :options="statusOptions" />
       <div :class="staff ? 'staff-appointment-filters__actions' : 'medical-results__actions'">
+        <span v-if="staff" class="staff-appointment-filters__count" role="status"><strong>{{ results.meta.total }}</strong> {{ results.meta.total === 1 ? 'resultado' : 'resultados' }}</span>
         <button :class="staff ? null : 'medical-results__button medical-results__button--primary'" type="submit"><Search :size="15" aria-hidden="true" /> Filtrar</button>
         <button :class="staff ? null : 'medical-results__button'" type="button" @click="clearFilters"><RotateCcw :size="15" aria-hidden="true" /> Limpiar</button>
       </div>
     </form>
 
-    <component :is="staff ? 'article' : 'div'" :class="{ 'staff-panel medical-results__staff-list': staff }">
-      <header v-if="staff" class="staff-panel__header">
-        <h2>Resultados registrados</h2>
-        <span><strong>{{ results.meta.total }}</strong> {{ results.meta.total === 1 ? 'resultado' : 'resultados' }}</span>
-      </header>
+    <component :is="staff ? 'article' : 'div'" :class="{ 'staff-panel': staff }">
       <DataTable v-if="staff && results.data.length" class="medical-results__list--table" label="Resultados médicos" :columns="columns" :rows="results.data" :sort="sort" row-key="uuid" @sort-change="changeSort">
         <template #cell-title="{ value: title }"><strong>{{ title }}</strong></template>
         <template #cell-client="{ value: client }">{{ client?.name || '—' }}</template>

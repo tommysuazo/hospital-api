@@ -87,16 +87,13 @@ function goToPage(page) {
       <SelectDropdown v-model="form.category" class="staff-field" trigger-id="medical-services-filter-category" label="Categoría" :options="categoryOptions" />
       <SelectDropdown v-model="form.status" class="staff-field" trigger-id="medical-services-filter-status" label="Estado" :options="statusOptions" />
       <div class="staff-appointment-filters__actions">
+        <span class="staff-appointment-filters__count" role="status"><strong>{{ services.meta.total }}</strong> {{ services.meta.total === 1 ? 'servicio médico' : 'servicios médicos' }}</span>
         <button type="submit"><Search :size="15" aria-hidden="true" /> Filtrar</button>
         <button type="button" @click="clearFilters"><RotateCcw :size="15" aria-hidden="true" /> Limpiar</button>
       </div>
     </form>
 
     <article class="staff-panel">
-      <header class="staff-panel__header">
-        <h2>Catálogo registrado</h2>
-        <span><strong>{{ services.meta.total }}</strong> {{ services.meta.total === 1 ? 'servicio médico' : 'servicios médicos' }}</span>
-      </header>
       <DataTable
         v-if="services.data.length"
         class="staff-medical-services__table"

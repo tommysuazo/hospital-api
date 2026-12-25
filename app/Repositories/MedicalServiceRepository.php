@@ -37,7 +37,7 @@ class MedicalServiceRepository
             default => $query->orderBy('medical_services.sort_order'),
         };
 
-        return $query->orderBy('medical_services.id')->paginate(12)->withQueryString();
+        return $query->orderBy('medical_services.id')->paginate(10)->withQueryString();
     }
 
     public function loadStaffDetails(MedicalService $service): MedicalService

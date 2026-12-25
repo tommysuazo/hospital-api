@@ -182,10 +182,12 @@ class StaffAppointmentManagementTest extends TestCase
             ->where('filters.direction', 'desc')
             ->where('appointments.total', 13)
             ->where('appointments.lastPage', 2)
+            ->has('appointments.data', 10)
             ->where('appointments.data.0.client.name', 'Paciente 13 Santos'));
         $this->get(route('staff.appointments.index', [...$sort, 'page' => 2]))->assertInertia(fn (Assert $page) => $page
-            ->has('appointments.data', 1)
-            ->where('appointments.data.0.client.name', 'Paciente 01 Santos'));
+            ->has('appointments.data', 3)
+            ->where('appointments.data.0.client.name', 'Paciente 03 Santos')
+            ->where('appointments.data.2.client.name', 'Paciente 01 Santos'));
         $this->get(route('staff.appointments.index', [...$sort, 'direction' => 'asc']))->assertInertia(fn (Assert $page) => $page
             ->where('appointments.data.0.client.name', 'Paciente 01 Santos'));
         $this->get(route('staff.appointments.index', [...$filters, 'sort' => 'date', 'direction' => 'asc']))

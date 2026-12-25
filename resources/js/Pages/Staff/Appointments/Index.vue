@@ -139,15 +139,14 @@ function formatDate(date) {
           @change="form.date_to = $event"
         />
       </div>
-      <div class="staff-appointment-filters__actions"><button type="submit"><Search :size="15" /> Filtrar</button><button type="button" @click="clearFilters"><RotateCcw :size="15" /> Limpiar</button></div>
+      <div class="staff-appointment-filters__actions">
+        <span class="staff-appointment-filters__count" role="status"><strong>{{ appointments.total }}</strong> {{ appointments.total === 1 ? 'cita' : 'citas' }}</span>
+        <button type="submit"><Search :size="15" /> Filtrar</button>
+        <button type="button" @click="clearFilters"><RotateCcw :size="15" /> Limpiar</button>
+      </div>
     </form>
 
-    <article class="staff-panel staff-appointment-list">
-      <header class="staff-panel__header">
-        <div><h2>Agenda registrada</h2></div>
-        <span><strong>{{ appointments.total }}</strong> {{ appointments.total === 1 ? 'cita' : 'citas' }}</span>
-      </header>
-
+    <article class="staff-panel">
       <DataTable
         v-if="appointments.data.length"
         class="staff-appointments-table"

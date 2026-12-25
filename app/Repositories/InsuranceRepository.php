@@ -21,7 +21,7 @@ class InsuranceRepository
             default => 'sort_order',
         };
 
-        return $query->orderBy($column, $filters['direction'] ?? 'asc')->orderBy('id')->paginate(12)->withQueryString();
+        return $query->orderBy($column, $filters['direction'] ?? 'asc')->orderBy('id')->paginate(10)->withQueryString();
     }
 
     public function getPublicList(): Collection

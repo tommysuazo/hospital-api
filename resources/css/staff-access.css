@@ -24,7 +24,6 @@
 .staff-appointment-filters.staff-access-filters { grid-template-columns: minmax(0, 1fr); }
 .staff-access-table .data-table td { white-space: normal; overflow-wrap: anywhere; }
 .staff-access-table .data-table { min-width: 35rem; }
-.staff-access .staff-panel__header > span { font-size: .8rem; }
 
 .staff-access-form {
   display: grid;

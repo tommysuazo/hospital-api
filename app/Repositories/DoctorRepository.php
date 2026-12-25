@@ -60,7 +60,7 @@ class DoctorRepository
         return $query->orderBy('users.last_name')
             ->orderBy('users.first_name')
             ->orderBy('doctors.id')
-            ->paginate(12)
+            ->paginate(10)
             ->withQueryString();
     }
 

@@ -82,7 +82,7 @@ class AppointmentRepository
         return $query->orderBy('appointments.appointment_date', $dateDirection)
             ->orderBy('appointments.turn_number', $dateDirection)
             ->orderByDesc('appointments.id')
-            ->paginate(12)
+            ->paginate(10)
             ->withQueryString();
     }
 

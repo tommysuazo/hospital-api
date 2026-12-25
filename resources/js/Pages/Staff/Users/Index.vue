@@ -83,16 +83,13 @@ function goToPage(page) {
       <SelectDropdown v-model="form.role" class="staff-field" trigger-id="staff-users-role" label="Rol" :options="roleOptions" />
       <SelectDropdown v-model="form.status" class="staff-field" trigger-id="staff-users-status" label="Estado" :options="statusOptions" />
       <div class="staff-appointment-filters__actions">
+        <span class="staff-appointment-filters__count" role="status"><strong>{{ users.meta.total }}</strong> {{ users.meta.total === 1 ? 'cuenta' : 'cuentas' }}</span>
         <button type="submit"><Search :size="15" aria-hidden="true" /> Filtrar</button>
         <button type="button" @click="clearFilters"><RotateCcw :size="15" aria-hidden="true" /> Limpiar</button>
       </div>
     </form>
 
     <article class="staff-panel">
-      <header class="staff-panel__header">
-        <h2>Personal registrado</h2>
-        <span><strong>{{ users.meta.total }}</strong> {{ users.meta.total === 1 ? 'cuenta' : 'cuentas' }}</span>
-      </header>
       <DataTable v-if="users.data.length" class="staff-user-table" label="Listado de personal" :columns="columns" :rows="users.data" :sort="sort" row-key="uuid" @sort-change="changeSort">
         <template #cell-name="{ value }">
           <div class="staff-person"><span><UserRound :size="16" aria-hidden="true" /></span><div><strong>{{ value }}</strong></div></div>
