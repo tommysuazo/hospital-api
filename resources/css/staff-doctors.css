@@ -5,7 +5,7 @@
 }
 
 .staff-doctors .staff-form-section {
-  font-size: .75rem;
+  font-size: .85rem;
 }
 
 .staff-appointment-filters.staff-doctor-filters {
@@ -50,7 +50,7 @@
 .staff-doctor-table td strong,
 .staff-doctor-table td small {
   display: block;
-  font-size: .75rem;
+  font-size: .85rem;
 }
 
 .staff-doctor-table td strong {
@@ -103,7 +103,7 @@
 }
 
 .staff-doctor-form small {
-  font-size: .75rem;
+  font-size: .85rem;
 }
 
 .staff-doctor-error {
@@ -132,7 +132,7 @@
 .staff-doctor-language h3 {
   margin: 0 0 .65rem;
   color: #33445d;
-  font-size: .85rem;
+  font-size: .9rem;
 }
 
 .staff-doctor-summary-text {

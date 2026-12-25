@@ -1,6 +1,11 @@
 @import './variables.css';
 @import './global.css';
 
+.staff-portal,
+.client-portal {
+  --portal-control-font-increase: .075rem;
+}
+
 .staff-portal__main,
 .client-portal__main {
   container: portal-content / inline-size;

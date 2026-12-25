@@ -28,7 +28,7 @@
   background: var(--confirmation-tint);
 }
 .staff-confirmation__heading h2 { min-width: 0; margin: 0; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
-.staff-confirmation p { margin: .35rem 0 0; color: #657287; font-size: .8rem; line-height: 1.6; overflow-wrap: anywhere; }
+.staff-confirmation p { margin: .35rem 0 0; color: #657287; font-size: .9rem; line-height: 1.6; overflow-wrap: anywhere; }
 .staff-confirmation .staff-field { margin-top: 1rem; }
 .staff-confirmation__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
 .staff-confirmation__actions button {
@@ -39,7 +39,7 @@
   color: #58667b;
   background: white;
   font: inherit;
-  font-size: .8rem;
+  font-size: .9rem;
   font-weight: 700;
   cursor: pointer;
 }

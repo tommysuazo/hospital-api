@@ -174,7 +174,7 @@ watch(activeArea, () => {
   color: #43536c;
   background: #f8fafc;
   font: inherit;
-  font-size: .75rem;
+  font-size: .85rem;
   font-weight: 600;
   cursor: pointer;
 }

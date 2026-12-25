@@ -13,7 +13,7 @@
   padding: .48rem .8rem;
   border-radius: .45rem;
   color: #43536c;
-  font-size: .85rem;
+  font-size: .9rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -35,7 +35,7 @@
 .staff-access-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .staff-access-actions button:enabled { cursor: pointer; }
 .staff-access-actions button:disabled { opacity: .6; }
-.staff-access-note { color: #657287; font-size: .8rem; }
+.staff-access-note { color: #657287; font-size: .9rem; }
 .staff-permission-picker { display: grid; gap: .75rem; }
 
 .staff-permission-groups {
@@ -56,15 +56,15 @@
 .staff-permission-groups :is(h3, legend) {
   margin: 0 0 .35rem;
   color: #33445d;
-  font-size: .85rem;
+  font-size: .9rem;
   font-weight: 650;
 }
 
 .staff-permission-groups legend { padding-inline: .2rem; }
 .staff-permission-groups ul { margin: 0; padding: 0; list-style: none; }
 .staff-permission-groups label { display: flex; align-items: flex-start; gap: .45rem; cursor: pointer; }
-.staff-permission-groups :is(label, li) { padding: .25rem 0; color: #43536c; font-size: .8rem; overflow-wrap: anywhere; }
-.staff-permission-groups small { display: block; color: #657287; font-size: .75rem; }
+.staff-permission-groups :is(label, li) { padding: .25rem 0; color: #43536c; font-size: .9rem; overflow-wrap: anywhere; }
+.staff-permission-groups small { display: block; color: #657287; font-size: .85rem; }
 .staff-permission-groups input { margin-top: .17rem; accent-color: var(--color-accent-dark); }
 
 .staff-permission-sources { display: grid; gap: .6rem; margin-top: .85rem; }
@@ -76,7 +76,7 @@
   list-style: none;
   color: #43536c;
   cursor: pointer;
-  font-size: .85rem;
+  font-size: .9rem;
   font-weight: 600;
 }
 

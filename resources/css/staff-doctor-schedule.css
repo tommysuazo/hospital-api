@@ -32,7 +32,7 @@
 
 .staff-doctor-schedule__absence { margin: .65rem 0 0; color: #913541; }
 .staff-doctor-schedule__details { min-width: 0; }
-.staff-doctor-schedule__details h3 { margin: 0; color: #33445d; font-size: .95rem; }
+.staff-doctor-schedule__details h3 { margin: 0; color: #33445d; font-size: 1rem; }
 .staff-doctor-schedule__details p { margin: .65rem 0 0; color: #657287; line-height: 1.5; }
 
 .staff-info-card .staff-doctor-schedule__week > div {
@@ -41,11 +41,11 @@
   gap: .3rem;
 }
 
-.staff-doctor-schedule__week dt { color: #43536c; font-size: .85rem; font-weight: 650; }
+.staff-doctor-schedule__week dt { color: #43536c; font-size: .9rem; font-weight: 650; }
 
 .staff-info-card .staff-doctor-schedule__week dd {
   justify-content: flex-start;
-  font-size: .8rem;
+  font-size: .9rem;
   font-weight: 500;
   text-align: start;
   font-variant-numeric: tabular-nums;

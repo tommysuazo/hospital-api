@@ -80,7 +80,7 @@ function submit() {
         </section>
       </div>
 
-      <aside class="appointment-summary"><span class="appointment-summary__icon"><Stethoscope :size="22" /></span><h2>Resumen de la cita</h2><dl><div><dt>Área médica</dt><dd>{{ appointment.medicalArea.name }}</dd></div><div><dt>Doctor</dt><dd>{{ appointment.doctor.name }}</dd></div><div><dt>Fecha</dt><dd>{{ form.appointment_date }}</dd></div><div><dt>Turno actual</dt><dd>#{{ appointment.turnNumber }}</dd></div></dl><p><ShieldCheck :size="16" /> Al cambiar la fecha, el sistema asignará un nuevo número de turno.</p><button type="submit" :disabled="!canSubmit"><Pencil :size="17" />{{ form.processing ? 'Guardando…' : 'Guardar fecha' }}</button><Link href="/portal/appointments" style="display:block;margin-top:.8rem;color:#657186;font-size:.7rem;text-align:center;text-decoration:none">Cancelar</Link></aside>
+      <aside class="appointment-summary"><span class="appointment-summary__icon"><Stethoscope :size="22" /></span><h2>Resumen de la cita</h2><dl><div><dt>Área médica</dt><dd>{{ appointment.medicalArea.name }}</dd></div><div><dt>Doctor</dt><dd>{{ appointment.doctor.name }}</dd></div><div><dt>Fecha</dt><dd>{{ form.appointment_date }}</dd></div><div><dt>Turno actual</dt><dd>#{{ appointment.turnNumber }}</dd></div></dl><p><ShieldCheck :size="16" /> Al cambiar la fecha, el sistema asignará un nuevo número de turno.</p><button type="submit" :disabled="!canSubmit"><Pencil :size="17" />{{ form.processing ? 'Guardando…' : 'Guardar fecha' }}</button><Link href="/portal/appointments" style="display:block;margin-top:.8rem;color:#657186;font-size:.8rem;text-align:center;text-decoration:none">Cancelar</Link></aside>
     </form>
   </section>
 </template>

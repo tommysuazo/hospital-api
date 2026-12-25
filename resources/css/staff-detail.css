@@ -9,7 +9,7 @@
   border-radius: 10px;
   color: #274481;
   background: transparent;
-  font-size: .85rem;
+  font-size: .9rem;
   font-weight: 500;
   line-height: 1.25;
   text-decoration: none;
@@ -53,22 +53,22 @@
   background: #274481;
 }
 .staff-detail-summary__icon img { width: 100%; height: 100%; object-fit: cover; }
-.staff-detail-summary small { color: #8b96a5; font-size: .75rem; font-weight: 750; text-transform: uppercase; }
+.staff-detail-summary small { color: #8b96a5; font-size: .85rem; font-weight: 750; text-transform: uppercase; }
 .staff-detail-summary h2 { margin: .2rem 0 0; color: #304159; font-size: 1rem; }
-.staff-detail-summary p { margin: .18rem 0 0; color: #778398; font-size: .75rem; }
+.staff-detail-summary p { margin: .18rem 0 0; color: #778398; font-size: .85rem; }
 .staff-detail-summary .staff-status { flex: none; }
 
 .staff-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.staff-info-card { padding: 1.1rem; font-size: .75rem; }
+.staff-info-card { padding: 1.1rem; font-size: .85rem; }
 .staff-info-card > header { display: flex; align-items: center; gap: .5rem; color: #36527a; }
 .staff-info-card > header svg { flex: none; }
-.staff-info-card h2 { margin: 0; color: #34445b; font-size: .8rem; }
+.staff-info-card h2 { margin: 0; color: #34445b; font-size: .9rem; }
 .staff-info-card dl { margin: .8rem 0 0; }
 .staff-info-card dl > div { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .52rem 0; border-top: 1px solid #edf0f4; }
-.staff-info-card dt { color: #8c96a5; font-size: .75rem; }
-.staff-info-card dd { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: .25rem; margin: 0; color: #4a596e; font-size: .75rem; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
+.staff-info-card dt { color: #8c96a5; font-size: .85rem; }
+.staff-info-card dd { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: .25rem; margin: 0; color: #4a596e; font-size: .85rem; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
 .staff-info-card dd svg { flex: none; }
-.staff-info-card > p { margin: .7rem 0 0; color: #657287; font-size: .75rem; line-height: 1.7; overflow-wrap: anywhere; }
+.staff-info-card > p { margin: .7rem 0 0; color: #657287; font-size: .85rem; line-height: 1.7; overflow-wrap: anywhere; }
 .staff-info-card .staff-detail-prose > div { display: grid; justify-content: stretch; gap: .3rem; }
 .staff-info-card .staff-detail-prose dd { display: block; text-align: start; white-space: pre-wrap; }
 
@@ -134,7 +134,7 @@
   padding: .5rem .75rem;
   border: 1px solid;
   border-radius: .5rem;
-  font-size: .85rem;
+  font-size: .9rem;
   text-align: center;
 }
 

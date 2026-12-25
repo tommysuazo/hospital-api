@@ -13,7 +13,7 @@
 
 .staff-user-form { display: grid; gap: 1rem; max-width: 56rem; }
 .staff-user-form h2 { margin-bottom: .9rem; }
-.staff-user-form__notice { color: #657287; font-size: .8rem; }
+.staff-user-form__notice { color: #657287; font-size: .9rem; }
 .staff-user-form__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .staff-user-form__actions button:enabled { cursor: pointer; }
 .staff-user-form__actions button:disabled { opacity: .6; }

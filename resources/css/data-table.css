@@ -6,7 +6,7 @@
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: .75rem;
+  font-size: .85rem;
 }
 
 .data-table th {
@@ -124,5 +124,5 @@
   padding: 0;
   border: 0;
   color: #657287;
-  font-size: .8rem;
+  font-size: .9rem;
 }
