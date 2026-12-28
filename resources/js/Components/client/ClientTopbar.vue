@@ -43,9 +43,9 @@ function logout() {
           <span>{{ option.code.toUpperCase() }}</span>
         </button>
       </div>
-      <button type="button" class="client-topbar__notification" aria-label="Notificaciones" @click="emit('provisional')">
-        <Bell :size="20" /><span></span>
-      </button>
+      <Link href="/portal/notifications" class="client-topbar__notification" aria-label="Notificaciones">
+        <Bell :size="20" aria-hidden="true" />
+      </Link>
       <div class="client-topbar__account">
         <button type="button" class="client-topbar__account-button" :aria-expanded="accountMenuOpen" @click="accountMenuOpen = !accountMenuOpen">
           <span class="client-topbar__avatar">{{ initials }}</span>

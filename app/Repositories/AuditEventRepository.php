@@ -4,13 +4,16 @@ namespace App\Repositories;
 
 use App\Models\AuditEvent;
 use App\Models\Doctor;
+use App\Support\AuditLabels;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class AuditEventRepository
 {
     public function paginate(array $filters, ?string $from, ?string $until): LengthAwarePaginator
     {
-        $query = AuditEvent::query();
+        $query = AuditEvent::query()
+            ->whereIn('module', AuditLabels::MODULES)
+            ->whereIn('action', array_keys(AuditLabels::ACTIONS));
 
         foreach (['module', 'action'] as $column) {
             if (isset($filters[$column])) {

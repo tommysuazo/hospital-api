@@ -31,7 +31,6 @@ class AuditLabels
         'verified' => 'Verificó su cuenta',
         'password_changed' => 'Cambió la contraseña',
         'password_reset' => 'Restableció la contraseña',
-        'verification_sent' => 'Envió un correo de verificación',
     ];
 
     public static function module(string $key): string

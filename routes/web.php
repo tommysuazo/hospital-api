@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountProfileController;
 use App\Http\Controllers\Client\AppointmentController;
 use App\Http\Controllers\Client\DashboardController;
 use App\Http\Controllers\Client\MedicalResultController as ClientMedicalResultController;
+use App\Http\Controllers\Client\NotificationPreferencesController;
 use App\Http\Controllers\MedicalResultDocumentController;
 use App\Http\Controllers\Public\AuthController;
 use App\Http\Controllers\Public\DoctorAvailabilityController;
@@ -63,6 +64,11 @@ Route::name('public.')->group(function () {
 
 Route::prefix('portal')->name('client.')->middleware(['auth:client', EnsureActiveClient::class])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::prefix('notifications')->name('notifications.')->middleware([EncryptHistoryMiddleware::class, 'cache.headers:private;no_store'])->group(function () {
+        Route::get('/', [NotificationPreferencesController::class, 'show'])->name('show');
+        Route::patch('/', [NotificationPreferencesController::class, 'update'])->name('update');
+    });
 
     Route::prefix('profile')->name('profile.')->middleware([EncryptHistoryMiddleware::class, 'cache.headers:private;no_store'])->group(function () {
         Route::get('/', [AccountProfileController::class, 'show'])->name('show');

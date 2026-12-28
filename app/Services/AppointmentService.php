@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\AppointmentStatusEnum;
+use App\Enums\ClientWhatsAppNotice;
 use App\Exceptions\KnownException;
 use App\Models\Appointment;
 use App\Models\Client;
@@ -24,6 +25,7 @@ class AppointmentService
         private readonly ClientRepository $clientRepository,
         private readonly DoctorAvailabilityService $availability,
         private readonly AuditService $audit,
+        private readonly ClientWhatsAppService $whatsApp,
     ) {}
 
     /**
@@ -92,6 +94,7 @@ class AppointmentService
 
             $this->appointmentRepository->recordCreatedHistory($appointment, $client);
             $this->audit->appointment('created', $appointment, $client);
+            $this->whatsApp->appointment($appointment, ClientWhatsAppNotice::AppointmentConfirmed);
 
             return $this->appointmentRepository->loadCreationRelations($appointment);
         });
@@ -123,6 +126,7 @@ class AppointmentService
 
             $this->appointmentRepository->recordCreatedHistory($appointment, $actor);
             $this->audit->appointment('created', $appointment, $actor);
+            $this->whatsApp->appointment($appointment, ClientWhatsAppNotice::AppointmentConfirmed);
 
             return $this->appointmentRepository->loadStaffRelations($appointment);
         });
@@ -166,6 +170,9 @@ class AppointmentService
                 $note,
             );
             $this->audit->appointment($status->value, $appointment, $actor);
+            if ($status === AppointmentStatusEnum::Cancelled) {
+                $this->whatsApp->appointment($appointment, ClientWhatsAppNotice::AppointmentCancelled);
+            }
 
             return $this->appointmentRepository->loadStaffRelations($appointment);
         });
@@ -212,6 +219,7 @@ class AppointmentService
 
             $this->appointmentRepository->recordRescheduledHistory($appointment, $actor, $oldValues);
             $this->audit->appointment('rescheduled', $appointment, $actor, $oldValues['appointment_date']);
+            $this->whatsApp->appointment($appointment, ClientWhatsAppNotice::AppointmentRescheduled);
 
             return $this->appointmentRepository->loadCreationRelations($appointment);
         });

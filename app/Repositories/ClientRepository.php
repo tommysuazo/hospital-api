@@ -120,7 +120,19 @@ class ClientRepository
 
     public function updateProfile(Client $client, array $data): void
     {
-        $client->update(Arr::only($data, ['first_name', 'last_name', 'document_type', 'document_number', 'birth_date', 'gender', 'phone']));
+        $client->fill(Arr::only($data, ['first_name', 'last_name', 'document_type', 'document_number', 'birth_date', 'gender', 'phone']));
+        if ($client->isDirty('phone')) {
+            $client->forceFill(['whatsapp_consent_id' => null, 'whatsapp_opted_in_at' => null]);
+        }
+        $client->save();
+    }
+
+    public function updateWhatsAppConsent(Client $client, ?string $consent): void
+    {
+        $client->forceFill([
+            'whatsapp_consent_id' => $consent,
+            'whatsapp_opted_in_at' => $consent === null ? null : now(),
+        ])->save();
     }
 
     public function lockForUpdate(Client $client): Client

@@ -130,8 +130,7 @@
 .client-topbar .language-selector__flag { width: 22px; height: auto; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 2px; box-shadow: 0 1px 3px rgba(9, 29, 67, 0.25); }
 .client-topbar__notification,
 .client-topbar__menu { place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid #e8ecf2; border-radius: 50%; color: #536176; background: var(--color-white); cursor: pointer; }
-.client-topbar__notification { position: relative; display: grid; }
-.client-topbar__notification span { position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; border: 2px solid white; border-radius: 50%; background: var(--color-accent); box-sizing: content-box; }
+.client-topbar__notification { display: grid; }
 .client-topbar__account { position: relative; }
 .client-topbar__account-button { display: flex; align-items: center; gap: 0.65rem; min-height: 48px; padding: 0.25rem 0.45rem 0.25rem 0.3rem; border: 0; border-radius: var(--radius-pill); color: var(--color-text); background: transparent; cursor: pointer; }
 .client-topbar__account-button:hover { background: #f3f6fa; }

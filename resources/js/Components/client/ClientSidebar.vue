@@ -1,6 +1,6 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3'
-import { Activity, CalendarDays, FlaskConical, Headphones, HeartPulse, Home, Stethoscope, X } from '@lucide/vue'
+import { Activity, Bell, CalendarDays, FlaskConical, Headphones, HeartPulse, Home, Stethoscope, X } from '@lucide/vue'
 import navLogo from '../../Assets/images/nav-logo.png'
 
 defineProps({ open: { type: Boolean, default: false } })
@@ -16,6 +16,7 @@ const mainNavigation = [
 const navigation = [
   { label: 'Citas', icon: CalendarDays, href: '/portal/appointments' },
   { label: 'Resultados médicos', icon: FlaskConical, href: '/portal/medical-results' },
+  { label: 'Notificaciones', icon: Bell, href: '/portal/notifications' },
   { label: 'Historial de actividades', icon: Activity },
 ]
 

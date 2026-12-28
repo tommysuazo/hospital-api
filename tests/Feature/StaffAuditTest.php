@@ -89,15 +89,33 @@ class StaffAuditTest extends TestCase
         $this->assertArrayNotHasKey('note', $event->details ?? []);
     }
 
-    public function test_a_sent_verification_email_records_only_its_purpose(): void
+    public function test_sending_a_verification_email_creates_no_audit_event(): void
     {
         $client = Client::factory()->create(['email_verified_at' => null]);
         $client->notify(new AuthVerificationCodeNotification('867530', 'registration'));
 
-        $event = AuditEvent::query()->sole();
-        $this->assertSame('verification_sent', $event->action);
-        $this->assertSame('system', $event->actor_type);
-        $this->assertSame($client->id, $event->subject_id);
-        $this->assertSame(['purpose' => 'registration'], $event->details);
+        $this->assertDatabaseCount('audit_events', 0);
+    }
+
+    public function test_existing_notification_events_are_excluded_from_the_list_and_detail(): void
+    {
+        $this->seed(RoleAndPermissionSeeder::class);
+        $staff = User::factory()->create()->assignRole('super-admin');
+        $client = Client::factory()->create();
+        $audit = app(AuditService::class);
+        $audit->account('registered', $client, $client);
+        $audit->account('whatsapp_enabled', $client, $client);
+        $audit->record('auth', 'verification_sent', $client->id, 'Correo de verificación');
+        $audit->record('notifications', 'whatsapp_submitted', $client->id, 'Aviso al cliente');
+
+        $this->actingAs($staff, 'staff')->get(route('staff.audit.index'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('events.meta.total', 1)
+                ->where('events.data.0.action', 'Registró una cuenta'));
+
+        $events = AuditEvent::query()->where('action', '!=', 'registered')->get();
+        foreach ($events as $event) {
+            $this->get(route('staff.audit.show', $event))->assertForbidden();
+        }
     }
 }

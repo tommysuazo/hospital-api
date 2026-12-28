@@ -24,9 +24,7 @@ const labels = {
   ends_on: 'Fecha de finalización',
   start_time: 'Hora de inicio',
   end_time: 'Hora de finalización',
-  purpose: 'Motivo del correo',
 }
-const purposes = { registration: 'Registro de cuenta', password_reset: 'Restablecer contraseña', login: 'Inicio de sesión' }
 const dateFields = ['previous_date', 'appointment_date', 'starts_on', 'ends_on']
 const days = {
   monday: 'Lunes', tuesday: 'Martes', wednesday: 'Miércoles', thursday: 'Jueves',
@@ -35,7 +33,6 @@ const days = {
 
 function formatDetail(key, value) {
   if (dateFields.includes(key)) return value.split('-').reverse().join('/')
-  if (key === 'purpose') return purposes[value] ?? value
   if (key === 'weekday') return days[value] ?? value
   if (key === 'schedule') return value.map((range) => range.replace(/^\w+/, (day) => days[day] ?? day)).join(', ') || 'Sin franjas'
   if (Array.isArray(value)) return value.join(', ') || 'Ninguno'

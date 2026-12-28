@@ -25,6 +25,7 @@ class MedicalResultService
         private readonly MedicalResultRepository $results,
         private readonly ClientRepository $clients,
         private readonly AuditService $audit,
+        private readonly ClientWhatsAppService $whatsApp,
     ) {}
 
     public function list(array $filters, ?int $clientId = null): LengthAwarePaginator
@@ -185,6 +186,7 @@ class MedicalResultService
 
             $this->results->markPublished($result, $staff->id);
             $this->auditResult('published', $result, $staff);
+            $this->whatsApp->resultAvailable($result);
         });
     }
 

@@ -30,6 +30,8 @@ use Laravel\Sanctum\HasApiTokens;
 #[Hidden([
     'password',
     'remember_token',
+    'whatsapp_consent_id',
+    'whatsapp_opted_in_at',
 ])]
 class Client extends Authenticatable
 {
@@ -57,6 +59,7 @@ class Client extends Authenticatable
             'birth_date' => 'date',
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'whatsapp_opted_in_at' => 'immutable_datetime',
             'is_active' => 'boolean',
             'password' => 'hashed',
         ];

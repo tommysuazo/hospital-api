@@ -36,9 +36,8 @@ class AuditService
         string $label,
         Client|User|null $actor = null,
         array $details = [],
-        bool $system = false,
     ): void {
-        $actor ??= $system ? null : Auth::user();
+        $actor ??= Auth::user();
 
         $this->events->create([
             'module' => $module,
@@ -46,7 +45,6 @@ class AuditService
             'actor_type' => match (true) {
                 $actor instanceof Client => 'client',
                 $actor instanceof User => 'staff',
-                $system => 'system',
                 default => null,
             },
             'actor_id' => $actor?->id,

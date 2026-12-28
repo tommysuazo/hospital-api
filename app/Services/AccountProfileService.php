@@ -27,6 +27,9 @@ class AccountProfileService
     public function updatePhone(Client|User $account, ?string $phone): void
     {
         DB::transaction(function () use ($account, $phone): void {
+            if ($account instanceof Client) {
+                $account = $this->clients->lockForUpdate($account);
+            }
             $repository = $account instanceof Client ? $this->clients : $this->users;
             $repository->updateProfile($account, ['phone' => $phone]);
             if ($account->wasChanged('phone')) {

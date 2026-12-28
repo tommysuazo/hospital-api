@@ -37,6 +37,7 @@ class ClientService
     {
         try {
             DB::transaction(function () use ($client, $data): void {
+                $client = $this->clientRepository->lockForUpdate($client);
                 $this->clientRepository->updateProfile($client, $data);
                 if ($client->wasChanged()) {
                     $this->audit->account('updated', $client);
