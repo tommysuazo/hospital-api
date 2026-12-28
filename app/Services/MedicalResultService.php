@@ -24,6 +24,7 @@ class MedicalResultService
     public function __construct(
         private readonly MedicalResultRepository $results,
         private readonly ClientRepository $clients,
+        private readonly AuditService $audit,
     ) {}
 
     public function list(array $filters, ?int $clientId = null): LengthAwarePaginator
@@ -94,6 +95,7 @@ class MedicalResultService
                     }
                 }
 
+                $appointmentChanged = $result && $result->appointment_id !== $appointmentId;
                 if ($result) {
                     $this->results->updateDraftAppointment($result, $appointmentId);
                 } else {
@@ -134,8 +136,19 @@ class MedicalResultService
                     $this->results->markOtherTranslationsForReview($result);
                 }
 
-                if ($data['review_english'] ?? false) {
+                $englishReviewed = $data['review_english'] ?? false;
+                if ($englishReviewed) {
                     $this->results->saveTranslation($result, LocaleEnum::English, $data['english_title'], $data['english_description'] ?? null);
+                }
+
+                if (! $existing || $appointmentChanged || $textChanged || $englishReviewed) {
+                    $this->auditResult($existing ? 'updated' : 'created', $result, $staff);
+                }
+                if ($files) {
+                    $this->auditResult('uploaded', $result, $staff, ['attachments' => count($files)]);
+                }
+                if ($removed) {
+                    $this->auditResult('attachments_removed', $result, $staff, ['attachments' => count($removed)]);
                 }
 
                 return $result;
@@ -171,6 +184,7 @@ class MedicalResultService
             }
 
             $this->results->markPublished($result, $staff->id);
+            $this->auditResult('published', $result, $staff);
         });
     }
 
@@ -180,6 +194,7 @@ class MedicalResultService
             $result = $this->results->lock($result);
             if ($result->status === MedicalResultStatusEnum::Published->value) {
                 $this->results->markWithdrawn($result, $staff->id);
+                $this->auditResult('withdrawn', $result, $staff);
             }
         });
     }
@@ -190,6 +205,7 @@ class MedicalResultService
             $result = $this->results->lock($result);
             $this->requireDraft($result);
             $this->results->delete($result);
+            $this->auditResult('deleted', $result);
         });
     }
 
@@ -198,6 +214,11 @@ class MedicalResultService
         return Str::startsWith($document->file_path, 'medical-results/')
             && ! in_array('..', explode('/', str_replace('\\', '/', $document->file_path)), true)
             && Storage::disk('local')->exists($document->file_path);
+    }
+
+    private function auditResult(string $action, MedicalResult $result, ?User $actor = null, array $details = []): void
+    {
+        $this->audit->record('medical-results', $action, $result->id, "Resultado #{$result->id}", $actor, $details);
     }
 
     private function requireDraft(MedicalResult $result): void

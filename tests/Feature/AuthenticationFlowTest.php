@@ -37,6 +37,15 @@ class AuthenticationFlowTest extends TestCase
             ->assertSessionHas('auth.challenge_uuid');
         $this->assertDatabaseCount('users', 0);
         $this->assertNull($client->email_verified_at);
+        $this->assertDatabaseHas('audit_events', [
+            'module' => 'clients',
+            'action' => 'registered',
+            'actor_type' => 'client',
+            'actor_id' => $client->id,
+            'subject_id' => $client->id,
+            'subject_label' => 'Ana Rodríguez',
+            'details' => null,
+        ]);
 
         $code = $this->verificationCodeSentTo($client);
 

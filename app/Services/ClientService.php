@@ -13,7 +13,10 @@ use Illuminate\Support\Str;
 
 class ClientService
 {
-    public function __construct(private readonly ClientRepository $clientRepository) {}
+    public function __construct(
+        private readonly ClientRepository $clientRepository,
+        private readonly AuditService $audit,
+    ) {}
 
     public function listForStaff(array $filters): LengthAwarePaginator
     {
@@ -33,7 +36,12 @@ class ClientService
     public function updateProfile(Client $client, array $data): void
     {
         try {
-            $this->clientRepository->updateProfile($client, $data);
+            DB::transaction(function () use ($client, $data): void {
+                $this->clientRepository->updateProfile($client, $data);
+                if ($client->wasChanged()) {
+                    $this->audit->account('updated', $client);
+                }
+            });
         } catch (UniqueConstraintViolationException) {
             throw new KnownException('Ese documento ya está registrado para otro cliente.');
         }
@@ -53,6 +61,7 @@ class ClientService
             if (! $active) {
                 $this->clientRepository->invalidateAccess($client);
             }
+            $this->audit->account($active ? 'activated' : 'deactivated', $client);
         });
     }
 

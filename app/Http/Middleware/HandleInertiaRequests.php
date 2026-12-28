@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\AuditEvent;
 use App\Models\Client;
 use App\Models\Doctor;
 use App\Models\Insurance;
@@ -71,6 +72,7 @@ class HandleInertiaRequests extends Middleware
                     $sharedAccount['can_view_users'] = Gate::forUser($account)->allows('viewAny', User::class);
                     $sharedAccount['can_view_roles'] = Gate::forUser($account)->allows('viewAny', Role::class);
                     $sharedAccount['can_view_permissions'] = Gate::forUser($account)->allows('viewAny', Permission::class);
+                    $sharedAccount['can_view_audit'] = Gate::forUser($account)->allows('viewAny', AuditEvent::class);
                 }
 
                 return $sharedAccount;

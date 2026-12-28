@@ -16,6 +16,7 @@ class AccountProfileService
     public function __construct(
         private readonly ClientRepository $clients,
         private readonly UserRepository $users,
+        private readonly AuditService $audit,
     ) {}
 
     public function details(Client|User $account): Client|User
@@ -25,8 +26,13 @@ class AccountProfileService
 
     public function updatePhone(Client|User $account, ?string $phone): void
     {
-        $repository = $account instanceof Client ? $this->clients : $this->users;
-        $repository->updateProfile($account, ['phone' => $phone]);
+        DB::transaction(function () use ($account, $phone): void {
+            $repository = $account instanceof Client ? $this->clients : $this->users;
+            $repository->updateProfile($account, ['phone' => $phone]);
+            if ($account->wasChanged('phone')) {
+                $this->audit->account('updated', $account, $account);
+            }
+        });
     }
 
     public function changePassword(
@@ -52,6 +58,8 @@ class AccountProfileService
                 $this->users->updateStaffAccount($locked, ['password' => $password]);
                 $this->users->invalidateAccess($locked);
             }
+
+            $this->audit->account('password_changed', $locked, $locked);
 
             return $locked;
         });

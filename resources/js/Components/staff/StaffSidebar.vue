@@ -69,7 +69,9 @@ const groups = computed(() => [
       ...(page.props.auth?.can_view_roles || page.props.auth?.can_view_permissions ? [
         { label: 'Roles y permisos', href: page.props.auth.can_view_roles ? '/staff/roles' : '/staff/permissions', icon: KeyRound },
       ] : []),
-      { label: 'Auditoría', href: '/staff/audit', icon: ScrollText },
+      ...(page.props.auth?.can_view_audit ? [
+        { label: 'Auditoría', href: '/staff/audit', icon: ScrollText },
+      ] : []),
       { label: 'Configuración', href: '/staff/settings', icon: Settings },
     ],
   },

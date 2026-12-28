@@ -314,6 +314,14 @@ class StaffAppointmentManagementTest extends TestCase
                 'event' => $target->value,
                 'actor_id' => $staff->id,
             ]);
+            $this->assertDatabaseHas('audit_events', [
+                'module' => 'appointments',
+                'action' => $target->value,
+                'actor_type' => 'staff',
+                'actor_id' => $staff->id,
+                'subject_id' => $appointment->id,
+                'subject_label' => "Cita #{$appointment->id} · {$doctor->user->first_name} {$doctor->user->last_name}",
+            ]);
         }
     }
 

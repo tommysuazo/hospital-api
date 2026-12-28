@@ -23,6 +23,7 @@ class AppointmentService
         private readonly DoctorRepository $doctorRepository,
         private readonly ClientRepository $clientRepository,
         private readonly DoctorAvailabilityService $availability,
+        private readonly AuditService $audit,
     ) {}
 
     /**
@@ -90,6 +91,7 @@ class AppointmentService
             ]);
 
             $this->appointmentRepository->recordCreatedHistory($appointment, $client);
+            $this->audit->appointment('created', $appointment, $client);
 
             return $this->appointmentRepository->loadCreationRelations($appointment);
         });
@@ -120,6 +122,7 @@ class AppointmentService
             ]);
 
             $this->appointmentRepository->recordCreatedHistory($appointment, $actor);
+            $this->audit->appointment('created', $appointment, $actor);
 
             return $this->appointmentRepository->loadStaffRelations($appointment);
         });
@@ -162,6 +165,7 @@ class AppointmentService
                 $oldStatus,
                 $note,
             );
+            $this->audit->appointment($status->value, $appointment, $actor);
 
             return $this->appointmentRepository->loadStaffRelations($appointment);
         });
@@ -207,6 +211,7 @@ class AppointmentService
             $appointment = $this->appointmentRepository->reschedule($appointment, $date, $turnNumber);
 
             $this->appointmentRepository->recordRescheduledHistory($appointment, $actor, $oldValues);
+            $this->audit->appointment('rescheduled', $appointment, $actor, $oldValues['appointment_date']);
 
             return $this->appointmentRepository->loadCreationRelations($appointment);
         });

@@ -19,7 +19,7 @@ class RoleAndPermissionSeederTest extends TestCase
     {
         $this->seed(RoleAndPermissionSeeder::class);
 
-        $this->assertDatabaseCount('permissions', 60);
+        $this->assertDatabaseCount('permissions', 61);
         $this->assertDatabaseCount('roles', 7);
 
         $this->assertSame([
@@ -39,7 +39,8 @@ class RoleAndPermissionSeederTest extends TestCase
         $superAdmin = Role::findByName('super-admin');
         $administrator = Role::findByName('administrator');
 
-        $this->assertCount(60, $superAdmin->permissions);
+        $this->assertCount(61, $superAdmin->permissions);
+        $this->assertTrue($administrator->hasPermissionTo('audit.viewAny'));
         $this->assertTrue($administrator->hasPermissionTo('roles.assign'));
         $this->assertTrue($administrator->hasPermissionTo('insurances.deactivate'));
         $this->assertFalse($administrator->hasPermissionTo('roles.delete'));
@@ -73,6 +74,7 @@ class RoleAndPermissionSeederTest extends TestCase
 
         $this->assertTrue($viewer->hasPermissionTo('medical-results.view'));
         $this->assertFalse($viewer->hasPermissionTo('medical-results.update'));
+        $this->assertFalse($viewer->hasPermissionTo('audit.viewAny'));
     }
 
     public function test_super_admin_bypasses_registered_and_future_permissions(): void
@@ -90,9 +92,9 @@ class RoleAndPermissionSeederTest extends TestCase
         $this->seed(RoleAndPermissionSeeder::class);
         $this->seed(RoleAndPermissionSeeder::class);
 
-        $this->assertDatabaseCount('permissions', 60);
+        $this->assertDatabaseCount('permissions', 61);
         $this->assertDatabaseCount('roles', 7);
-        $this->assertSame(60, Permission::query()->distinct()->count('name'));
+        $this->assertSame(61, Permission::query()->distinct()->count('name'));
     }
 
     public function test_it_syncs_roles_when_model_events_are_disabled(): void

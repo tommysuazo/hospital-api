@@ -22,6 +22,7 @@ class UserService
         private readonly RoleRepository $roleRepository,
         private readonly DoctorService $doctorService,
         private readonly PermissionService $permissionService,
+        private readonly AuditService $audit,
     ) {}
 
     public function listForStaff(array $filters): LengthAwarePaginator
@@ -63,6 +64,8 @@ class UserService
                     $this->doctorService->saveForAccount($user, $data['doctor_profile'] ?? [], $actor);
                 }
 
+                $this->audit->record('users', 'created', $user->id, $this->audit->accountName($user), $actor, ['role' => $role->name]);
+
                 return $user;
             });
         } catch (UniqueConstraintViolationException) {
@@ -98,6 +101,9 @@ class UserService
                 if ($role?->name === 'doctor' || (isset($data['doctor_profile']) && $user->hasRole('doctor', 'web'))) {
                     $this->doctorService->saveForAccount($user, $data['doctor_profile'] ?? [], $actor);
                 }
+
+                $this->audit->record('users', 'updated', $user->id, $this->audit->accountName($user), $actor,
+                    $role === null ? [] : ['role' => $role->name]);
             });
         } catch (UniqueConstraintViolationException) {
             throw new KnownException('Ese correo ya está registrado para otra cuenta de staff.');
@@ -126,6 +132,8 @@ class UserService
             Gate::forUser($actor)->authorize('assignPermissions', $user);
             $permissions = $this->permissionService->forAssignment($actor, $permissionIds);
             $this->userRepository->syncStaffPermissions($user, $permissions);
+            $this->audit->record('users', 'permissions_changed', $user->id, $this->audit->accountName($user), $actor,
+                ['permissions' => $permissions->pluck('name')->sort()->values()->all()]);
         });
     }
 
@@ -134,7 +142,8 @@ class UserService
         DB::transaction(function () use ($user, $active, $actor): void {
             $accounts = $this->userRepository->lockAccounts($user->id, $actor->id);
             $user = $accounts->find($user->id);
-            Gate::forUser($accounts->find($actor->id))->authorize('deactivate', $user);
+            $actor = $accounts->find($actor->id);
+            Gate::forUser($actor)->authorize('deactivate', $user);
 
             if ($user->is_active === $active) {
                 return;
@@ -144,6 +153,7 @@ class UserService
             if (! $active) {
                 $this->userRepository->invalidateAccess($user);
             }
+            $this->audit->account($active ? 'activated' : 'deactivated', $user, $actor);
         });
     }
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Appointment;
+use App\Models\AuditEvent;
 use App\Models\Client;
 use App\Models\MedicalResult;
 use App\Models\MedicalResultDocument;
@@ -178,6 +179,10 @@ class MedicalResultPortalTest extends TestCase
         $this->assertSame($staff->id, $result->withdrawn_by);
         $this->actingAs($client, 'client')->get($downloadUrl)->assertForbidden();
         $this->get(route('client.medical-results.index'))->assertInertia(fn (Assert $page) => $page->has('results.data', 0));
+        $audit = AuditEvent::query()->where('module', 'medical-results')->orderBy('id')->get();
+        $this->assertSame(['created', 'uploaded', 'published', 'withdrawn'], $audit->pluck('action')->all());
+        $this->assertSame(['attachments' => 2], $audit[1]->details);
+        $this->assertSame("Resultado #{$result->id}", $audit[1]->subject_label);
     }
 
     public function test_validation_prevents_invalid_uploads_and_mismatched_appointments(): void

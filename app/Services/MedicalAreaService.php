@@ -16,6 +16,7 @@ class MedicalAreaService
 {
     public function __construct(
         private readonly MedicalAreaRepository $medicalAreaRepository,
+        private readonly AuditService $audit,
     ) {}
 
     public function listForStaff(array $filters): LengthAwarePaginator
@@ -40,16 +41,23 @@ class MedicalAreaService
                 $this->medicalAreaRepository->saveName($medicalArea, LocaleEnum::English, $data['name_en']);
             }
 
+            $this->audit->record('medical-areas', $existing ? 'updated' : 'created', $medicalArea->id, $data['name_es']);
+
             return $medicalArea;
         });
     }
 
     public function setActive(MedicalArea $medicalArea, bool $active): void
     {
-        DB::transaction(fn () => $this->medicalAreaRepository->updateStatus(
-            $this->medicalAreaRepository->lockForUpdate($medicalArea),
-            $active
-        ));
+        DB::transaction(function () use ($medicalArea, $active): void {
+            $medicalArea = $this->medicalAreaRepository->lockForUpdate($medicalArea);
+            if ($medicalArea->is_active !== $active) {
+                $this->medicalAreaRepository->updateStatus($medicalArea, $active);
+                $medicalArea = $this->medicalAreaRepository->loadStaffDetails($medicalArea);
+                $name = $medicalArea->translations->firstWhere('locale', 'es')?->name ?? $medicalArea->slug;
+                $this->audit->record('medical-areas', $active ? 'activated' : 'deactivated', $medicalArea->id, $name);
+            }
+        });
     }
 
     private function createArea(string $name): MedicalArea

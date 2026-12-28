@@ -84,6 +84,7 @@ class RoleAndPermissionSeeder extends Seeder
         'permissions.create',
         'permissions.assign',
 
+        'audit.viewAny',
         'settings.view',
         'settings.update',
     ];

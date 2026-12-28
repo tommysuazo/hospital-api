@@ -22,6 +22,7 @@ class PermissionService
         private readonly PermissionRepository $permissions,
         private readonly RoleRepository $roles,
         private readonly UserRepository $users,
+        private readonly AuditService $audit,
     ) {}
 
     public function list(string $search): LengthAwarePaginator
@@ -36,7 +37,8 @@ class PermissionService
                 $this->roles->lockAccessChanges();
                 $actor = $this->users->lockAccount($actor->id) ?? throw new AuthorizationException;
                 Gate::forUser($actor)->authorize('create', Permission::class);
-                $this->permissions->create($data);
+                $permission = $this->permissions->create($data);
+                $this->audit->record('permissions', 'created', $permission->id, $permission->name, $actor);
                 DB::afterCommit(fn () => app(PermissionRegistrar::class)->forgetCachedPermissions());
             });
         } catch (UniqueConstraintViolationException) {

@@ -11,6 +11,7 @@ use App\Http\Controllers\Public\DoctorController;
 use App\Http\Controllers\Public\MedicalServiceController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Staff\AppointmentController as StaffAppointmentController;
+use App\Http\Controllers\Staff\AuditEventController as StaffAuditEventController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\DoctorController as StaffDoctorController;
 use App\Http\Controllers\Staff\DoctorScheduleController as StaffDoctorScheduleController;
@@ -237,8 +238,10 @@ Route::prefix('staff')->name('staff.')->middleware(['auth:staff', EnsureActiveSt
         Route::get('/create', [StaffPermissionController::class, 'create'])->name('create');
         Route::post('/', [StaffPermissionController::class, 'store'])->name('store');
     });
-    Route::get('/audit', [StaffModuleController::class, 'show'])
-        ->defaults('module', 'audit')->name('audit.index');
+    Route::prefix('audit')->name('audit.')->middleware([EncryptHistoryMiddleware::class, 'cache.headers:private;no_store'])->group(function () {
+        Route::get('/', [StaffAuditEventController::class, 'index'])->name('index');
+        Route::get('/{auditEvent}', [StaffAuditEventController::class, 'show'])->whereNumber('auditEvent')->name('show');
+    });
     Route::get('/settings', [StaffModuleController::class, 'show'])
         ->defaults('module', 'settings')->name('settings.index');
 });

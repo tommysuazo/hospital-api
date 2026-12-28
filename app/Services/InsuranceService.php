@@ -13,7 +13,10 @@ use Illuminate\Support\Str;
 
 class InsuranceService
 {
-    public function __construct(private readonly InsuranceRepository $insurances) {}
+    public function __construct(
+        private readonly InsuranceRepository $insurances,
+        private readonly AuditService $audit,
+    ) {}
 
     public function listForStaff(array $filters): LengthAwarePaginator
     {
@@ -51,7 +54,12 @@ class InsuranceService
                     throw new KnownException('Selecciona el logo de la aseguradora.');
                 }
 
-                return $this->insurances->save($insurance, $data['name'], $data['sort_order'], $logoPath);
+                $insurance = $this->insurances->save($insurance, $data['name'], $data['sort_order'], $logoPath);
+                if (! $existing || $insurance->wasChanged()) {
+                    $this->audit->record('insurances', $existing ? 'updated' : 'created', $insurance->id, $insurance->name);
+                }
+
+                return $insurance;
             });
         } catch (UniqueConstraintViolationException $exception) {
             throw new KnownException('Ya existe un seguro con ese nombre o identificador.', 0, $exception);
@@ -60,6 +68,12 @@ class InsuranceService
 
     public function setActive(Insurance $insurance, bool $active): void
     {
-        DB::transaction(fn () => $this->insurances->setActive($this->insurances->lockForUpdate($insurance), $active));
+        DB::transaction(function () use ($insurance, $active): void {
+            $insurance = $this->insurances->lockForUpdate($insurance);
+            if ($insurance->is_active !== $active) {
+                $this->insurances->setActive($insurance, $active);
+                $this->audit->record('insurances', $active ? 'activated' : 'deactivated', $insurance->id, $insurance->name);
+            }
+        });
     }
 }

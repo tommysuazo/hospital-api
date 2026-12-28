@@ -22,6 +22,7 @@ class StaffScheduleService
         private readonly DoctorRepository $doctors,
         private readonly DoctorUnavailabilityRepository $absences,
         private readonly AppointmentRepository $appointments,
+        private readonly AuditService $audit,
     ) {}
 
     public function monthly(array $filters, bool $showReasons): array
@@ -146,6 +147,11 @@ class StaffScheduleService
             foreach (DayOfWeekEnum::cases() as $day) {
                 $this->doctors->replaceScheduleForDay($doctor, $day, $byDay->get($day->value, collect())->all());
             }
+            $this->audit->doctor('doctor-schedules', 'updated', $doctor->id, $doctor->id, details: [
+                'schedule' => array_map(fn (array $range) => implode(' ', [
+                    $range['day_of_week'], $range['start_time'], '–', $range['end_time'],
+                ]), $weekly),
+            ]);
         });
     }
 
@@ -166,9 +172,13 @@ class StaffScheduleService
 
             if ($existing) {
                 $this->absences->update($existing, $absence);
+                $record = $existing;
             } else {
-                $this->absences->create($doctor, $absence);
+                $record = $this->absences->create($doctor, $absence);
             }
+
+            $this->audit->doctor('doctor-unavailabilities', $existing ? 'updated' : 'created', $record->id, $doctor->id,
+                details: array_intersect_key($absence, array_flip(['starts_on', 'ends_on', 'start_time', 'end_time'])));
         });
     }
 
@@ -178,7 +188,14 @@ class StaffScheduleService
             if ($doctor = $this->absenceDoctor($absence)) {
                 $this->doctors->lockForManagement($doctor);
             }
-            $this->absences->cancel($this->absences->lock($absence));
+            $absence = $this->absences->lock($absence);
+            $this->absences->cancel($absence);
+            $this->audit->doctor('doctor-unavailabilities', 'cancelled', $absence->id, $absence->doctor_id, details: [
+                'starts_on' => $absence->starts_on->toDateString(),
+                'ends_on' => $absence->ends_on->toDateString(),
+                'start_time' => $absence->start_time,
+                'end_time' => $absence->end_time,
+            ]);
         });
     }
 

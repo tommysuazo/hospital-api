@@ -18,6 +18,7 @@ class MedicalServiceService
     public function __construct(
         private readonly MedicalServiceRepository $services,
         private readonly MedicalServiceCategoryRepository $categories,
+        private readonly AuditService $audit,
     ) {}
 
     public function listForStaff(array $filters): LengthAwarePaginator
@@ -62,12 +63,23 @@ class MedicalServiceService
                 }
             }
 
+            $name = $data['translations']['es']['name'] ?? $service->slug;
+            $this->audit->record('medical-services', $existing ? 'updated' : 'created', $service->id, $name);
+
             return $service;
         });
     }
 
     public function setActive(MedicalService $service, bool $active): void
     {
-        DB::transaction(fn () => $this->services->updateStatus($this->services->lockForUpdate($service), $active));
+        DB::transaction(function () use ($service, $active): void {
+            $service = $this->services->lockForUpdate($service);
+            if ($service->is_active !== $active) {
+                $this->services->updateStatus($service, $active);
+                $service = $this->services->loadStaffDetails($service);
+                $name = $service->translations->firstWhere('locale', 'es')?->name ?? $service->slug;
+                $this->audit->record('medical-services', $active ? 'activated' : 'deactivated', $service->id, $name);
+            }
+        });
     }
 }

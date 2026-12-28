@@ -125,21 +125,14 @@ class StaffDashboardTest extends TestCase
             ->missing('auth.can_view_medical_results'));
     }
 
-    public function test_staff_placeholder_module_destinations_are_available(): void
+    public function test_staff_settings_destination_is_available(): void
     {
         $staff = User::factory()->create();
-        $modules = [
-            '/staff/audit' => 'audit',
-            '/staff/settings' => 'settings',
-        ];
-
-        foreach ($modules as $url => $key) {
-            $this->actingAs($staff, 'staff')
-                ->get($url)
-                ->assertOk()
-                ->assertInertia(fn (Assert $page) => $page
-                    ->component('Staff/Module')
-                    ->where('module.key', $key));
-        }
+        $this->actingAs($staff, 'staff')
+            ->get('/staff/settings')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Staff/Module')
+                ->where('module.key', 'settings'));
     }
 }

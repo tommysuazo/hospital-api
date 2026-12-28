@@ -36,12 +36,14 @@ class AuthService
         private readonly ClientService $clientService,
         private readonly UserService $userService,
         private readonly AuthVerificationCodeRepository $verificationCodeRepository,
+        private readonly AuditService $audit,
     ) {}
 
     public function registerClient(array $data, ?string $ipAddress, ?string $userAgent): AuthVerificationCode
     {
         [$client, $challenge, $code] = DB::transaction(function () use ($data, $ipAddress, $userAgent): array {
             $client = $this->clientService->create($data);
+            $this->audit->account('registered', $client, $client);
             [$challenge, $code] = $this->createChallenge(
                 $client,
                 self::ACCOUNT_CLIENT,
@@ -73,6 +75,7 @@ class AuthService
         if ($account instanceof User) {
             $this->userService->updateLastLogin($account);
             Auth::guard('staff')->login($account, (bool) ($data['remember'] ?? false));
+            $this->auditAccess('login', $account);
 
             return null;
         }
@@ -80,6 +83,7 @@ class AuthService
         if ($account instanceof Client && $account->email_verified_at !== null) {
             $this->clientService->updateLastLogin($account);
             Auth::guard('client')->login($account, (bool) ($data['remember'] ?? false));
+            $this->auditAccess('login', $account);
 
             return null;
         }
@@ -121,7 +125,10 @@ class AuthService
         $guard = $challenge->account_type === self::ACCOUNT_STAFF ? 'staff' : 'client';
 
         if ($account instanceof Client) {
-            $this->clientService->markEmailAsVerified($account);
+            if ($account->email_verified_at === null) {
+                $this->clientService->markEmailAsVerified($account);
+                $this->audit->account('verified', $account, $account);
+            }
             $this->clientService->updateLastLogin($account);
         } else {
             $this->userService->updateLastLogin($account);
@@ -129,6 +136,7 @@ class AuthService
 
         Auth::guard($guard)->login($account, $challenge->remember);
         $this->verificationCodeRepository->consume($challenge);
+        $this->auditAccess('login', $account);
 
         return $challenge;
     }
@@ -195,6 +203,7 @@ class AuthService
 
         DB::transaction(function () use ($client, $password, $challenge): void {
             $this->clientService->resetPassword($client, $password);
+            $this->audit->account('password_reset', $client, $client);
             $this->verificationCodeRepository->consume($challenge);
         });
     }
@@ -202,8 +211,9 @@ class AuthService
     public function logout(): void
     {
         foreach (['client', 'staff'] as $guard) {
-            if (Auth::guard($guard)->check()) {
+            if ($account = Auth::guard($guard)->user()) {
                 Auth::guard($guard)->logout();
+                rescue(fn () => $this->auditAccess('logout', $account));
             }
         }
     }
@@ -262,6 +272,11 @@ class AuthService
         }
 
         return $account;
+    }
+
+    private function auditAccess(string $action, Client|User $account): void
+    {
+        $this->audit->record('auth', $action, $account->id, $this->audit->accountName($account), $account);
     }
 
     private function sendCode(Client|User $account, string $code, string $purpose): void

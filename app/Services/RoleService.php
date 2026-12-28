@@ -23,6 +23,7 @@ class RoleService
         private readonly RoleRepository $roles,
         private readonly UserRepository $users,
         private readonly PermissionService $permissions,
+        private readonly AuditService $audit,
     ) {}
 
     public function list(string $search): LengthAwarePaginator
@@ -59,10 +60,14 @@ class RoleService
                 if ($existing) {
                     $this->roles->updateLabel($role, $label);
                 }
+                $this->audit->record('roles', $existing ? 'updated' : 'created', $role->id, $label, $actor);
 
                 if (array_key_exists('permission_ids', $data)) {
                     $gate->authorize('assignPermissions', $existing ?? Role::class);
-                    $this->roles->syncPermissions($role, $this->permissions->forAssignment($actor, $data['permission_ids']));
+                    $permissions = $this->permissions->forAssignment($actor, $data['permission_ids']);
+                    $this->roles->syncPermissions($role, $permissions);
+                    $this->audit->record('roles', 'permissions_changed', $role->id, $label, $actor,
+                        ['permissions' => $permissions->pluck('name')->sort()->values()->all()]);
                     DB::afterCommit(fn () => app(PermissionRegistrar::class)->forgetCachedPermissions());
                 }
 
@@ -86,6 +91,7 @@ class RoleService
             }
 
             $this->roles->delete($role);
+            $this->audit->record('roles', 'deleted', $role->id, StaffAccess::roleLabel($role), $actor);
             DB::afterCommit(fn () => app(PermissionRegistrar::class)->forgetCachedPermissions());
         });
     }

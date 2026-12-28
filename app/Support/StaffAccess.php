@@ -56,6 +56,7 @@ class StaffAccess
         'users' => 'Personal',
         'roles' => 'Roles',
         'permissions' => 'Permisos',
+        'audit' => 'Auditoría',
         'settings' => 'Configuración',
     ];
 

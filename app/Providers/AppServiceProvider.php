@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\AuditEvent;
 use App\Models\MedicalResult;
 use App\Models\User;
 use App\Policies\PermissionPolicy;
@@ -36,7 +37,8 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $target = $arguments[0] ?? null;
-            if (in_array($target, [User::class, Role::class, Permission::class], true) || $target instanceof User || $target instanceof Role || $target instanceof Permission) {
+            if (in_array($target, [User::class, Role::class, Permission::class, AuditEvent::class], true)
+                || $target instanceof User || $target instanceof Role || $target instanceof Permission || $target instanceof AuditEvent) {
                 return null;
             }
 

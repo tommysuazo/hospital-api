@@ -26,6 +26,7 @@ class DoctorService
         private readonly MedicalAreaRepository $medicalAreas,
         private readonly UserRepository $users,
         private readonly AppointmentService $appointments,
+        private readonly AuditService $audit,
     ) {}
 
     public function list(array $filters): LengthAwarePaginator
@@ -72,6 +73,10 @@ class DoctorService
             }
 
             $this->doctors->replaceScheduleForDay($doctor, $day, $ranges);
+            $this->audit->doctor('doctor-schedules', 'updated', $doctor->id, $doctor->id,
+                details: ['weekday' => $day->value, 'schedule' => array_map(
+                    fn (array $range) => $range['start_time'].' – '.$range['end_time'], $ranges
+                )]);
         });
     }
 
@@ -91,6 +96,8 @@ class DoctorService
 
             $this->writeProfessionalProfile($doctor, $data);
 
+            $this->audit->doctor('doctors', 'updated', $doctor->id, $doctor->id);
+
             return $doctor;
         });
     }
@@ -104,6 +111,7 @@ class DoctorService
     {
         DB::transaction(function () use ($user, $data, $actor): void {
             $doctor = $this->doctors->findForAccount($user, lock: true);
+            $action = $doctor ? 'updated' : 'created';
             $gate = Gate::forUser($actor);
             if ($doctor) {
                 $gate->authorize('update', $doctor);
@@ -116,13 +124,18 @@ class DoctorService
             }
 
             $this->writeProfessionalProfile($doctor, $data);
+            $this->audit->doctor('doctors', $action, $doctor->id, $doctor->id, $actor);
         });
     }
 
     public function setActive(Doctor $doctor, bool $active): void
     {
         DB::transaction(function () use ($doctor, $active): void {
-            $this->doctors->updateStatus($this->doctors->lockForManagement($doctor), $active);
+            $doctor = $this->doctors->lockForManagement($doctor);
+            if ($doctor->is_active !== $active) {
+                $this->doctors->updateStatus($doctor, $active);
+                $this->audit->doctor('doctors', $active ? 'activated' : 'deactivated', $doctor->id, $doctor->id);
+            }
         });
     }
 
