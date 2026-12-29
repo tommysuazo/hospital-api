@@ -27,6 +27,7 @@ use Spatie\Permission\Traits\HasRoles;
 #[Hidden([
     'password',
     'remember_token',
+    'profile_photo',
 ])]
 class User extends Authenticatable
 {

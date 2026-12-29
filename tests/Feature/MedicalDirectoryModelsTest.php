@@ -38,11 +38,11 @@ class MedicalDirectoryModelsTest extends TestCase
         $maleDoctor = Doctor::factory()->for($maleUser)->create();
         $femaleDoctor = Doctor::factory()->for($femaleUser)->create();
 
-        $this->assertContains($maleDoctor->picture, [
+        $this->assertContains($maleDoctor->user->profile_photo, [
             '/images/doctors/doctor-01.jpg',
             '/images/doctors/doctor-02.jpg',
         ]);
-        $this->assertContains($femaleDoctor->picture, [
+        $this->assertContains($femaleDoctor->user->profile_photo, [
             '/images/doctors/doctor-03.jpg',
             '/images/doctors/doctor-04.jpg',
         ]);
@@ -78,7 +78,8 @@ class MedicalDirectoryModelsTest extends TestCase
         $this->assertFalse(Schema::hasColumn('doctors', 'extension'));
         $this->assertFalse(Schema::hasColumn('doctors', 'photo_path'));
         $this->assertTrue(Schema::hasColumn('doctors', 'phone_extension'));
-        $this->assertTrue(Schema::hasColumn('doctors', 'picture'));
+        $this->assertFalse(Schema::hasColumn('doctors', 'picture'));
+        $this->assertTrue(Schema::hasColumn('users', 'profile_photo'));
     }
 
     public function test_a_user_cannot_be_associated_with_more_than_one_doctor(): void

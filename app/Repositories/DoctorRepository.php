@@ -107,7 +107,7 @@ class DoctorRepository
 
     public function scheduleDoctorOptions(): Collection
     {
-        return $this->scheduleDoctorsQuery()->with('user:id,first_name,last_name,email')->get();
+        return $this->scheduleDoctorsQuery()->with('user:id,first_name,last_name,profile_photo,email')->get();
     }
 
     public function findScheduleDoctor(string $uuid): ?Doctor
@@ -121,7 +121,7 @@ class DoctorRepository
         return Doctor::query()->select('doctors.*')
             ->join('users', fn ($join) => $join->on('users.id', '=', 'doctors.user_id')->whereNull('users.deleted_at'))
             ->where('doctors.is_active', true)->where('users.is_active', true)
-            ->with(['user:id,first_name,last_name', 'medicalAreas' => fn ($query) => $query->where('is_active', true)->with('translations')])
+            ->with(['user:id,first_name,last_name,profile_photo', 'medicalAreas' => fn ($query) => $query->where('is_active', true)->with('translations')])
             ->orderBy('users.first_name')->orderBy('users.last_name')->orderBy('doctors.id');
     }
 
@@ -178,7 +178,7 @@ class DoctorRepository
 
     public function updateProfile(Doctor $doctor, array $data): void
     {
-        $doctor->update(Arr::only($data, ['consulting_room', 'phone_extension', 'picture']));
+        $doctor->update(Arr::only($data, ['consulting_room', 'phone_extension']));
     }
 
     public function syncMedicalAreas(Doctor $doctor, array $areaIds): void
@@ -212,12 +212,11 @@ class DoctorRepository
             'id',
             'uuid',
             'user_id',
-            'picture',
             'consulting_room',
             'phone_extension',
         ])
             ->with([
-                'user:id,first_name,last_name,gender',
+                'user:id,first_name,last_name,profile_photo,gender',
                 'translations:id,doctor_id,locale,title,professional_summary',
                 'medicalAreas' => fn ($query) => $query
                     ->select(['medical_areas.id', 'slug'])
@@ -259,11 +258,10 @@ class DoctorRepository
                 'id',
                 'uuid',
                 'user_id',
-                'picture',
                 'consulting_room',
             ])
             ->with([
-                'user:id,first_name,last_name',
+                'user:id,first_name,last_name,profile_photo',
                 'medicalAreas' => fn ($query) => $query
                     ->select(['medical_areas.id', 'slug'])
                     ->where('is_active', true)
@@ -313,7 +311,7 @@ class DoctorRepository
     {
         return Doctor::query()
             ->with([
-                'user:id,first_name,last_name',
+                'user:id,first_name,last_name,profile_photo',
                 'medicalAreas' => fn ($query) => $query
                     ->where('is_active', true),
                 'schedules' => fn ($query) => $query

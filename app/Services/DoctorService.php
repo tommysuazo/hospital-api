@@ -15,18 +15,16 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 
 class DoctorService
 {
-    private const PHOTO_URL_PREFIX = '/storage/';
-
     public function __construct(
         private readonly DoctorRepository $doctors,
         private readonly MedicalAreaRepository $medicalAreas,
         private readonly UserRepository $users,
         private readonly AppointmentService $appointments,
         private readonly AuditService $audit,
+        private readonly StaffProfilePhotoService $photos,
     ) {}
 
     public function list(array $filters): LengthAwarePaginator
@@ -92,6 +90,9 @@ class DoctorService
             $doctor = $this->doctors->lockForManagement($existing);
             if ($user) {
                 $this->users->updateProfile($user, $data);
+                $this->photos->update($user, $data);
+            } elseif (isset($data['photo']) || ($data['remove_photo'] ?? false)) {
+                throw new KnownException('Vincula una cuenta al doctor para actualizar la foto.');
             }
 
             $this->writeProfessionalProfile($doctor, $data);
@@ -141,28 +142,7 @@ class DoctorService
 
     private function writeProfessionalProfile(Doctor $doctor, array $data): void
     {
-        $profile = $data;
-        $photoDirectory = "doctors/{$doctor->uuid}";
-        if (isset($data['photo'])) {
-            $disk = Storage::disk('public');
-            $path = $disk->putFile($photoDirectory, $data['photo']);
-            if ($path === false) {
-                throw new KnownException('No pudimos guardar la foto del doctor. Inténtalo de nuevo.');
-            }
-
-            DB::afterRollBack(fn () => $disk->delete($path));
-            $profile['picture'] = self::PHOTO_URL_PREFIX.$path;
-        } elseif ($data['remove_photo'] ?? false) {
-            $profile['picture'] = null;
-        }
-
-        $oldPhoto = $doctor->picture;
-        if (array_key_exists('picture', $profile) && $oldPhoto && str_starts_with($oldPhoto, self::PHOTO_URL_PREFIX.$photoDirectory.'/')) {
-            $oldPath = substr($oldPhoto, strlen(self::PHOTO_URL_PREFIX));
-            DB::afterCommit(fn () => Storage::disk('public')->delete($oldPath));
-        }
-
-        $this->doctors->updateProfile($doctor, $profile);
+        $this->doctors->updateProfile($doctor, $data);
         if (array_key_exists('medical_area_ids', $data)) {
             $this->syncActiveMedicalAreas($doctor, $data['medical_area_ids'] ?? []);
         }

@@ -97,11 +97,10 @@ class UserController extends Controller
     public function show(Request $request, User $user): Response
     {
         Gate::authorize('view', $user);
-        $doctor = $this->doctors->profileForAccount($user);
 
         return Inertia::render('Staff/Users/Show', [
             'user' => StaffUserResource::make($this->service->details($user))->resolve($request),
-            'photo' => $doctor?->trashed() ? null : $doctor?->picture,
+            'photo' => $user->profile_photo,
             'canEdit' => Gate::allows('update', $user),
             'canChangeStatus' => Gate::allows('deactivate', $user),
             'canAssignPermissions' => Gate::allows('assignPermissions', $user),
@@ -188,6 +187,7 @@ class UserController extends Controller
 
         return Inertia::render('Staff/Users/Form', [
             'user' => $user ? StaffUserResource::make($this->service->details($user))->resolve($request) : null,
+            'photo' => $user?->profile_photo,
             'roles' => StaffRoleResource::collection($roles)->resolve($request),
             'fixedRoleId' => $fixedRole?->id,
             'submitUrl' => match (true) {
@@ -202,7 +202,7 @@ class UserController extends Controller
             },
             'canEditDoctorProfile' => $canEditDoctorProfile,
             'doctorProfile' => $canEditDoctorProfile && $doctor
-                ? Arr::only(StaffDoctorResource::make($this->doctors->details($doctor))->resolve($request), ['room', 'extension', 'medicalAreas', 'photo', 'titles', 'summaries'])
+                ? Arr::only(StaffDoctorResource::make($this->doctors->details($doctor))->resolve($request), ['room', 'extension', 'medicalAreas', 'titles', 'summaries'])
                 : null,
             'medicalAreas' => $canEditDoctorProfile
                 ? $this->doctors->medicalAreas(activeOnly: true)->map(fn (MedicalArea $area) => StaffDoctorResource::area($area))->sortBy('name')->values()

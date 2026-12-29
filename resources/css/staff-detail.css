@@ -119,7 +119,7 @@
   place-items: center;
   width: 100%;
   height: auto;
-  aspect-ratio: 1;
+  aspect-ratio: var(--profile-portrait-ratio);
   border-radius: .5rem;
   object-fit: cover;
   color: #486b9f;

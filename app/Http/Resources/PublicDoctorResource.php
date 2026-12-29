@@ -32,7 +32,7 @@ class PublicDoctorResource extends JsonResource
             ),
             'name' => trim("{$this->user->first_name} {$this->user->last_name}"),
             'gender' => $this->user->gender,
-            'photo' => $this->picture,
+            'photo' => $this->user->profile_photo,
             'room' => $this->consulting_room,
             'ext' => $this->phone_extension,
             'titles' => $this->translations

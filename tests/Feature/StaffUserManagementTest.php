@@ -87,6 +87,7 @@ class StaffUserManagementTest extends TestCase
 
         $this->post($store, $payload)->assertSessionHasNoErrors()->assertRedirect();
         $newUser = User::where('email', 'personal@example.test')->sole();
+        $this->assertNull($newUser->profile_photo);
         $this->assertSame(['receptionist'], $newUser->getRoleNames()->all());
         $this->assertTrue(Hash::check($payload['password'], $newUser->password));
         $this->post($store, $payload)->assertSessionHasErrors('email');
@@ -180,6 +181,31 @@ class StaffUserManagementTest extends TestCase
         $this->actingAs($worker, 'staff')->get(route('staff.dashboard'))->assertOk();
     }
 
+    public function test_personnel_can_upload_an_optional_photo_for_a_user_without_a_doctor_profile(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create()->assignRole('administrator');
+        $role = Role::findByName('receptionist', 'web');
+        $payload = $this->accountData($role->id);
+        $photo = UploadedFile::fake()->createWithContent('foto.png', base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jv6sAAAAASUVORK5CYII='
+        ));
+
+        $this->actingAs($admin, 'staff')->post(route('staff.users.store'), [...$payload, 'photo' => $photo])
+            ->assertSessionHasNoErrors()->assertRedirect();
+        $user = User::query()->where('email', $payload['email'])->sole();
+        $url = $user->profile_photo;
+        $this->assertFalse($user->doctor()->exists());
+        $this->assertStringStartsWith("/storage/users/{$user->uuid}/", $url);
+        Storage::disk('public')->assertExists(substr($url, strlen('/storage/')));
+
+        $this->get(route('staff.users.edit', $user->uuid))->assertInertia(fn (Assert $page) => $page->where('photo', $url));
+        $this->put(route('staff.users.update', $user->uuid), [...$payload, 'role_id' => null])
+            ->assertSessionHasNoErrors()->assertRedirect();
+        $this->get(route('staff.users.show', $user->uuid))->assertInertia(fn (Assert $page) => $page->where('photo', $url));
+        $this->assertSame($url, $user->refresh()->profile_photo);
+    }
+
     public function test_saving_the_doctor_role_from_personnel_creates_and_updates_one_professional_profile(): void
     {
         Storage::fake('public');
@@ -212,8 +238,8 @@ class StaffUserManagementTest extends TestCase
 
         $worker = User::query()->where('email', 'personal@example.test')->sole();
         $doctor = $worker->doctor()->sole();
-        $this->get(route('staff.users.show', $worker->uuid))->assertInertia(fn (Assert $page) => $page->where('photo', $doctor->picture));
-        $photoPath = substr($doctor->picture, strlen('/storage/'));
+        $this->get(route('staff.users.show', $worker->uuid))->assertInertia(fn (Assert $page) => $page->where('photo', $worker->profile_photo));
+        $photoPath = substr($worker->profile_photo, strlen('/storage/'));
         Storage::disk('public')->assertExists($photoPath);
         $this->assertTrue($worker->hasRole('doctor'));
         $this->get(route('staff.users.edit', $worker->uuid))->assertInertia(fn (Assert $page) => $page
@@ -226,7 +252,7 @@ class StaffUserManagementTest extends TestCase
             'consulting_room' => 'B-22', 'medical_area_ids' => null, 'remove_photo' => true,
         ]])->assertSessionHasNoErrors()->assertRedirect();
         $this->assertSame('B-22', $doctor->refresh()->consulting_room);
-        $this->assertNull($doctor->picture);
+        $this->assertNull($worker->refresh()->profile_photo);
         $this->assertFalse($doctor->medicalAreas()->exists());
         Storage::disk('public')->assertMissing($photoPath);
 

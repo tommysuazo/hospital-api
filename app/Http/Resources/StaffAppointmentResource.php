@@ -37,7 +37,7 @@ class StaffAppointmentResource extends JsonResource
             'doctor' => [
                 'uuid' => $doctor?->uuid,
                 'name' => $doctorUser ? trim("{$doctorUser->first_name} {$doctorUser->last_name}") : 'Doctor no disponible',
-                'photo' => $doctor?->picture,
+                'photo' => $doctorUser?->profile_photo,
                 'room' => $doctor?->consulting_room,
             ],
             'medicalArea' => [

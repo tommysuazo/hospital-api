@@ -23,6 +23,7 @@ class UserService
         private readonly DoctorService $doctorService,
         private readonly PermissionService $permissionService,
         private readonly AuditService $audit,
+        private readonly StaffProfilePhotoService $photos,
     ) {}
 
     public function listForStaff(array $filters): LengthAwarePaginator
@@ -60,9 +61,12 @@ class UserService
                 $gate->authorize($fixedDoctorRole ? 'assignDoctorRole' : 'assignRole', [User::class, $role]);
 
                 $user = $this->userRepository->createWithRole($data, $role);
+                $doctorProfile = [];
                 if ($role->name === 'doctor') {
-                    $this->doctorService->saveForAccount($user, $data['doctor_profile'] ?? [], $actor);
+                    $doctorProfile = $data['doctor_profile'] ?? [];
+                    $this->doctorService->saveForAccount($user, $doctorProfile, $actor);
                 }
+                $this->photos->update($user, $data + $doctorProfile);
 
                 $this->audit->record('users', 'created', $user->id, $this->audit->accountName($user), $actor, ['role' => $role->name]);
 
@@ -98,9 +102,12 @@ class UserService
                     $this->userRepository->replaceStaffRole($user, $role);
                 }
 
+                $doctorProfile = [];
                 if ($role?->name === 'doctor' || (isset($data['doctor_profile']) && $user->hasRole('doctor', 'web'))) {
-                    $this->doctorService->saveForAccount($user, $data['doctor_profile'] ?? [], $actor);
+                    $doctorProfile = $data['doctor_profile'] ?? [];
+                    $this->doctorService->saveForAccount($user, $doctorProfile, $actor);
                 }
+                $this->photos->update($user, $data + $doctorProfile);
 
                 $this->audit->record('users', 'updated', $user->id, $this->audit->accountName($user), $actor,
                     $role === null ? [] : ['role' => $role->name]);

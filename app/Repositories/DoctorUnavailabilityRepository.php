@@ -13,7 +13,7 @@ class DoctorUnavailabilityRepository
     {
         $query = DoctorUnavailability::query()
             ->select('doctor_unavailabilities.*')
-            ->with(['doctor' => fn ($query) => $query->withTrashed()->with('user:id,first_name,last_name,email')])
+            ->with(['doctor' => fn ($query) => $query->withTrashed()->with('user:id,first_name,last_name,email,profile_photo')])
             ->when(isset($filters['doctor']), fn (Builder $query) => $query->whereHas('doctor', fn (Builder $doctor) => $doctor
                 ->withTrashed()->where('uuid', $filters['doctor'])))
             ->when(isset($filters['type']), fn (Builder $query) => match ($filters['type']) {
@@ -48,7 +48,7 @@ class DoctorUnavailabilityRepository
 
     public function loadStaffDetails(DoctorUnavailability $absence): DoctorUnavailability
     {
-        return $absence->load(['doctor' => fn ($query) => $query->withTrashed()->with('user:id,first_name,last_name,email')]);
+        return $absence->load(['doctor' => fn ($query) => $query->withTrashed()->with('user:id,first_name,last_name,email,profile_photo')]);
     }
 
     public function create(Doctor $doctor, array $data): DoctorUnavailability

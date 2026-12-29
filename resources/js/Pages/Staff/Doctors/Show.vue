@@ -41,7 +41,7 @@ const languages = [{ code: 'es', name: 'Español' }, { code: 'en', name: 'Inglé
       <div class="staff-profile-detail__columns" :class="{ 'staff-profile-detail__columns--with-actions': canChangeStatus }">
         <div class="staff-detail-main">
           <div class="staff-profile-detail__portrait">
-            <img v-if="doctor.photo" class="staff-profile-detail__photo" :src="doctor.photo" alt="" width="240" height="240" />
+            <img v-if="doctor.photo" class="staff-profile-detail__photo" :src="doctor.photo" alt="" width="240" height="300" />
             <div v-else class="staff-profile-detail__photo" aria-hidden="true"><UserRound :size="48" /></div>
             <span class="staff-status staff-profile-detail__status" :class="doctor.isActive ? 'staff-status--completed' : 'staff-status--cancelled'">
               {{ doctor.isActive ? 'Activo' : 'Suspendido' }}

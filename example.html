@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Datos personales — Centro Médico Oriental</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#EEF2F8',
+              100: '#D9E2F0',
+              600: '#25488A',
+              700: '#1B3668',
+              800: '#142950',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased text-slate-800 bg-transparent m-0 p-0">
+  <section aria-labelledby="personal-data-heading" class="w-full bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+    <!-- Encabezado de la sección -->
+    <header class="px-6 py-5 border-b border-slate-100 flex items-center justify-between gap-4">
+      <div>
+        <h2 id="personal-data-heading" class="text-lg font-bold tracking-tight text-brand-700">
+          Datos personales
+        </h2>
+        <p class="text-sm text-slate-500 mt-0.5">
+          Información básica de identificación y fotografía del usuario.
+        </p>
+      </div>
+    </header>
+
+    <div class="p-6 space-y-6">
+      <!-- Bloque mejorado de Foto de perfil -->
+      <div
+        id="photo-dropzone"
+        class="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50/80 border border-dashed border-slate-300 transition-colors hover:border-brand-600/60 hover:bg-brand-50/30"
+      >
+        <div class="flex items-center gap-4">
+          <!-- Avatar circular con insignia de cámara -->
+          <button
+            type="button"
+            id="avatar-trigger"
+            aria-label="Seleccionar foto de perfil"
+            class="relative shrink-0 w-16 h-16 rounded-full bg-brand-50 border-2 border-white shadow-sm ring-1 ring-slate-200 flex items-center justify-center overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 transition-transform group-hover:scale-[1.02]"
+          >
+            <span id="avatar-placeholder-icon" class="material-symbols-outlined text-brand-700 text-[28px]" style="font-variation-settings: 'wght' 350;">
+              person
+            </span>
+            <img id="avatar-preview" src="" alt="Vista previa de perfil" class="hidden w-full h-full object-cover" />
+            <span
+              class="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-brand-700 text-white border-2 border-white flex items-center justify-center shadow-xs"
+              aria-hidden="true"
+            >
+              <span class="material-symbols-outlined text-[13px]">photo_camera</span>
+            </span>
+          </button>
+
+          <!-- Texto descriptivo neutro (sin rojo de error) -->
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-semibold text-slate-800">Foto de perfil</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-200/70 text-slate-600">
+                Opcional
+              </span>
+            </div>
+            <p id="photo-helper" class="text-xs text-slate-500 mt-1">
+              JPG, PNG o WebP · Tamaño máximo de 5 MB.
+            </p>
+            <p id="photo-error" class="hidden text-xs font-medium text-red-600 mt-1"></p>
+          </div>
+        </div>
+
+        <!-- Acciones de carga -->
+        <div class="flex items-center gap-2 shrink-0 sm:pl-2">
+          <input
+            id="photo-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="sr-only"
+          />
+          <button
+            type="button"
+            id="remove-photo-btn"
+            class="hidden px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-red-600 hover:bg-red-50 transition-colors"
+          >
+            Quitar
+          </button>
+          <button
+            type="button"
+            id="choose-photo-btn"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-brand-700 bg-white border border-slate-200 shadow-2xs hover:bg-brand-50 hover:border-brand-600/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 transition-colors"
+          >
+            <span class="material-symbols-outlined text-[16px]">upload</span>
+            <span id="choose-photo-label">Elegir foto</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid de campos (mismos 4 campos con jerarquía y espaciado limpios) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
+        <!-- Nombre -->
+        <div>
+          <label for="first-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Nombre
+          </label>
+          <input
+            id="first-name"
+            name="first_name"
+            type="text"
+            placeholder="Ej. Carlos"
+            autocomplete="given-name"
+            class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-700 focus:ring-2 focus:ring-brand-700/15 transition-colors"
+          />
+        </div>
+
+        <!-- Apellido -->
+        <div>
+          <label for="last-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Apellido
+          </label>
+          <input
+            id="last-name"
+            name="last_name"
+            type="text"
+            placeholder="Ej. Mendoza"
+            autocomplete="family-name"
+            class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-700 focus:ring-2 focus:ring-brand-700/15 transition-colors"
+          />
+        </div>
+
+        <!-- Género -->
+        <div>
+          <label for="gender" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Género
+          </label>
+          <div class="relative">
+            <select
+              id="gender"
+              name="gender"
+              class="w-full h-11 pl-3.5 pr-10 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 appearance-none focus:border-brand-700 focus:ring-2 focus:ring-brand-700/15 transition-colors"
+            >
+              <option value="masculino" selected>Masculino</option>
+              <option value="femenino">Femenino</option>
+              <option value="otro">Otro</option>
+              <option value="no_especificar">Prefiero no especificar</option>
+            </select>
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">
+              <span class="material-symbols-outlined text-[20px]">expand_more</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Teléfono -->
+        <div>
+          <label for="phone" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Teléfono
+          </label>
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+              <span class="material-symbols-outlined text-[18px]">call</span>
+            </span>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              placeholder="Ej. +507 6123-4567"
+              autocomplete="tel"
+              class="w-full h-11 pl-10 pr-3.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 placeholder:text-slate-400 tabular-nums focus:border-brand-700 focus:ring-2 focus:ring-brand-700/15 transition-colors"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const input = document.getElementById('photo-input');
+      const chooseBtn = document.getElementById('choose-photo-btn');
+      const chooseLabel = document.getElementById('choose-photo-label');
+      const avatarTrigger = document.getElementById('avatar-trigger');
+      const removeBtn = document.getElementById('remove-photo-btn');
+      const preview = document.getElementById('avatar-preview');
+      const placeholderIcon = document.getElementById('avatar-placeholder-icon');
+      const helper = document.getElementById('photo-helper');
+      const errorEl = document.getElementById('photo-error');
+      const dropzone = document.getElementById('photo-dropzone');
+
+      const MAX_BYTES = 5 * 1024 * 1024;
+      const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+      function openPicker() {
+        input.click();
+      }
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.classList.remove('hidden');
+        helper.classList.add('hidden');
+      }
+
+      function clearError() {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+        helper.classList.remove('hidden');
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        clearError();
+
+        if (!ALLOWED_TYPES.includes(file.type)) {
+          showError('Formato no compatible. Usa JPG, PNG o WebP.');
+          return;
+        }
+        if (file.size > MAX_BYTES) {
+          showError('El archivo supera el límite de 5 MB.');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          preview.src = e.target.result;
+          preview.classList.remove('hidden');
+          placeholderIcon.classList.add('hidden');
+          removeBtn.classList.remove('hidden');
+          chooseLabel.textContent = 'Cambiar foto';
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function resetPhoto() {
+        input.value = '';
+        preview.src = '';
+        preview.classList.add('hidden');
+        placeholderIcon.classList.remove('hidden');
+        removeBtn.classList.add('hidden');
+        chooseLabel.textContent = 'Elegir foto';
+        clearError();
+      }
+
+      chooseBtn.addEventListener('click', openPicker);
+      avatarTrigger.addEventListener('click', openPicker);
+      removeBtn.addEventListener('click', resetPhoto);
+
+      input.addEventListener('change', function (e) {
+        handleFile(e.target.files[0]);
+      });
+
+      dropzone.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        dropzone.classList.add('border-brand-700', 'bg-brand-50/60');
+      });
+
+      dropzone.addEventListener('dragleave', function () {
+        dropzone.classList.remove('border-brand-700', 'bg-brand-50/60');
+      });
+
+      dropzone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropzone.classList.remove('border-brand-700', 'bg-brand-50/60');
+        const file = e.dataTransfer.files && e.dataTransfer.files[0];
+        handleFile(file);
+      });
+    })();
+  </script>
+</body>
+</html>

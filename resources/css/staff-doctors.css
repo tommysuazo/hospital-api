@@ -66,8 +66,6 @@
   flex: none;
 }
 
-.staff-doctor-avatar { flex: none; border-radius: 50%; object-fit: cover; }
-
 .staff-doctors button.staff-primary-action,
 .staff-doctors button.staff-secondary-action {
   cursor: pointer;
@@ -94,32 +92,12 @@
   margin-bottom: .9rem;
 }
 
-.staff-doctor-remove-photo {
-  display: flex;
-  align-items: center;
-  gap: .45rem;
-  min-height: 1.7rem;
-  color: #43536c;
-}
-
 .staff-doctor-form small {
   font-size: .85rem;
 }
 
 .staff-doctor-error {
   color: #a13f4b;
-}
-
-.staff-doctor-photo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .8rem;
-}
-
-.staff-doctor-photo > div {
-  flex: 1;
-  min-width: 0;
 }
 
 .staff-doctor-language {

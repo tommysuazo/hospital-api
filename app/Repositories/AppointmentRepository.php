@@ -27,8 +27,8 @@ class AppointmentRepository
             ->select('appointments.*')
             ->with([
                 'client:id,uuid,first_name,last_name,email,phone,document_number',
-                'doctor:id,uuid,user_id,picture,consulting_room',
-                'doctor.user:id,first_name,last_name',
+                'doctor:id,uuid,user_id,consulting_room',
+                'doctor.user:id,first_name,last_name,profile_photo',
                 'medicalArea:id,slug',
                 'medicalArea.translations:id,medical_area_id,locale,name',
             ])
@@ -101,8 +101,8 @@ class AppointmentRepository
     {
         return Appointment::query()
             ->with([
-                'doctor:id,uuid,user_id,picture,consulting_room',
-                'doctor.user:id,first_name,last_name',
+                'doctor:id,uuid,user_id,consulting_room',
+                'doctor.user:id,first_name,last_name,profile_photo',
                 'medicalArea:id,slug',
                 'medicalArea.translations:id,medical_area_id,locale,name',
             ])
@@ -245,7 +245,7 @@ class AppointmentRepository
     public function loadCreationRelations(Appointment $appointment): Appointment
     {
         return $appointment->load([
-            'doctor.user:id,first_name,last_name',
+            'doctor.user:id,first_name,last_name,profile_photo',
             'medicalArea.translations:id,medical_area_id,locale,name',
         ]);
     }
@@ -254,8 +254,8 @@ class AppointmentRepository
     {
         return $appointment->load([
             'client:id,uuid,first_name,last_name,email,phone,document_number',
-            'doctor:id,uuid,user_id,picture,consulting_room',
-            'doctor.user:id,first_name,last_name',
+            'doctor:id,uuid,user_id,consulting_room',
+            'doctor.user:id,first_name,last_name,profile_photo',
             'medicalArea:id,slug',
             'medicalArea.translations:id,medical_area_id,locale,name',
             'histories' => fn ($query) => $query->with('actor')->latest('created_at'),

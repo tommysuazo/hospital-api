@@ -5,12 +5,10 @@ import '../../../css/staff-doctors.css'
 
 const props = defineProps({
   fields: { type: Object, required: true },
-  doctor: { type: Object, default: null },
   medicalAreas: { type: Array, required: true },
   errors: { type: Object, required: true },
   errorPrefix: { type: String, default: '' },
 })
-const emit = defineEmits(['clear-photo-error'])
 
 const languages = [
   { code: 'es', name: 'Español' },
@@ -23,11 +21,6 @@ function error(field) {
   return props.errors[props.errorPrefix + field]
 }
 
-function selectPhoto(event) {
-  props.fields.photo = event.target.files[0] || null
-  if (props.fields.photo) props.fields.remove_photo = false
-  emit('clear-photo-error')
-}
 </script>
 
 <template>
@@ -51,20 +44,6 @@ function selectPhoto(event) {
         :areas="medicalAreas"
         :error="areaError"
       />
-      <div class="staff-field--wide staff-doctor-photo">
-        <img v-if="doctor?.photo && !fields.remove_photo" class="staff-doctor-avatar" :src="doctor.photo" alt="Foto actual del doctor" width="64" height="64" />
-        <div>
-          <label class="staff-field">
-            <span>{{ doctor?.photo ? 'Reemplazar foto' : 'Foto del doctor' }}</span>
-            <input type="file" accept="image/jpeg,image/png,image/webp" @change="selectPhoto" />
-            <small>JPG, PNG o WebP, hasta 5 MB.</small>
-            <small v-if="error('photo')" class="staff-doctor-error">{{ error('photo') }}</small>
-          </label>
-          <label v-if="doctor?.photo && !fields.photo" class="staff-doctor-remove-photo">
-            <input v-model="fields.remove_photo" type="checkbox" /> Quitar foto actual
-          </label>
-        </div>
-      </div>
     </div>
     <section v-for="language in languages" :key="language.code" class="staff-doctor-language">
       <h3>{{ language.name }}</h3>

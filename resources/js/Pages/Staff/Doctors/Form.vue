@@ -4,6 +4,7 @@ import { Save } from '@lucide/vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffDoctorProfessionalFields from '../../../Components/staff/StaffDoctorProfessionalFields.vue'
+import StaffProfilePhotoField from '../../../Components/staff/StaffProfilePhotoField.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
 import '../../../../css/staff-doctors.css'
@@ -89,16 +90,23 @@ function save() {
             <span>Correo</span>
             <input :value="doctor.email" type="email" readonly />
           </label>
+          <StaffProfilePhotoField
+            class="staff-field--wide"
+            v-model:photo="form.photo"
+            v-model:remove-photo="form.remove_photo"
+            :current-photo="doctor.photo"
+            :error="form.errors.photo"
+            :disabled="form.processing"
+            @clear-error="form.clearErrors('photo')"
+          />
         </div>
         <p v-else>Este perfil no tiene una cuenta vinculada.</p>
       </section>
 
       <StaffDoctorProfessionalFields
         :fields="form"
-        :doctor="doctor"
         :medical-areas="medicalAreas"
         :errors="form.errors"
-        @clear-photo-error="form.clearErrors('photo')"
       />
 
       <div class="staff-doctor-actions">

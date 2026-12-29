@@ -6,6 +6,7 @@ import { Bell, ChevronDown, LogOut, Menu, Settings, ShieldCheck, UserRound } fro
 const emit = defineEmits(['menu'])
 const page = usePage()
 const accountMenuOpen = ref(false)
+const failedPhoto = ref(null)
 const account = computed(() => page.props.auth ?? {})
 const fullName = computed(() => [account.value.first_name, account.value.last_name].filter(Boolean).join(' ') || 'Administrador')
 const initials = computed(() => fullName.value.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase())
@@ -24,8 +25,12 @@ function logout() {
     <div class="staff-topbar__actions">
       <button type="button" class="staff-topbar__notification" aria-label="Notificaciones"><Bell :size="20" /><span></span></button>
       <div class="staff-topbar__account">
-        <button type="button" class="staff-topbar__account-button" :aria-expanded="accountMenuOpen" @click="accountMenuOpen = !accountMenuOpen">
-          <span class="staff-topbar__avatar">{{ initials }}</span>
+        <button type="button" class="staff-topbar__account-button" :aria-label="`Cuenta de ${fullName}`" :aria-expanded="accountMenuOpen" @click="accountMenuOpen = !accountMenuOpen">
+          <span class="staff-topbar__avatar" aria-hidden="true">
+            <img v-if="account.profile_photo_url && account.profile_photo_url !== failedPhoto"
+              :src="account.profile_photo_url" alt="" @error="failedPhoto = account.profile_photo_url" />
+            <span v-else>{{ initials }}</span>
+          </span>
           <span class="staff-topbar__identity"><strong>{{ fullName }}</strong><small>{{ primaryRole }}</small></span>
           <ChevronDown :size="16" />
         </button>

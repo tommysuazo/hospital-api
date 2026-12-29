@@ -64,7 +64,7 @@ async function changeStatus() {
       <div class="staff-profile-detail__columns" :class="{ 'staff-profile-detail__columns--with-actions': canChangeStatus }">
         <div class="staff-detail-main">
           <div class="staff-profile-detail__portrait">
-            <img v-if="photo" class="staff-profile-detail__photo" :src="photo" alt="" width="240" height="240" />
+            <img v-if="photo" class="staff-profile-detail__photo" :src="photo" alt="" width="240" height="300" />
             <div v-else class="staff-profile-detail__photo" aria-hidden="true"><UserRound :size="48" /></div>
             <span class="staff-status staff-profile-detail__status" :class="user.isActive ? 'staff-status--completed' : 'staff-status--cancelled'">
               {{ user.isActive ? 'Cuenta activa' : 'Cuenta suspendida' }}

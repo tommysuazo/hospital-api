@@ -43,6 +43,7 @@ class SaveStaffUserRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:30'],
             'email' => [...($creating ? [] : ['sometimes']), 'required', 'email:rfc', 'max:255', Rule::unique('users')->ignore($this->route('user'))],
             'password' => [$creating ? 'required' : 'nullable', 'required_with:password_confirmation', 'string', 'max:72', 'confirmed', Password::min(8)],
+            ...Arr::only(SaveDoctorRequest::profileRules(), ['photo', 'remove_photo']),
             'role_id' => $this->routeIs('staff.doctors.store')
                 ? ['exclude']
                 : ['bail', $creating ? 'required' : 'nullable', 'integer', Rule::exists('roles', 'id')->where('guard_name', 'web')],
@@ -69,6 +70,7 @@ class SaveStaffUserRequest extends FormRequest
             'phone' => 'teléfono',
             'email' => 'correo',
             'password' => 'contraseña',
+            'photo' => 'foto de perfil',
             'role_id' => 'rol',
             ...$this->prefixDoctorFields(SaveDoctorRequest::profileAttributes()),
         ];

@@ -19,7 +19,7 @@ class AccountProfileTest extends TestCase
     public function test_each_portal_displays_its_own_profile_even_with_both_accounts_signed_in(): void
     {
         $client = Client::factory()->create(['first_name' => 'Elena', 'last_name' => 'Mora', 'birth_date' => '1990-03-06']);
-        $staff = User::factory()->create(['first_name' => 'David', 'last_name' => 'Santos']);
+        $staff = User::factory()->create(['first_name' => 'David', 'last_name' => 'Santos', 'profile_photo' => '/images/doctors/doctor-01.jpg']);
         $staff->assignRole(Role::create(['name' => 'operations', 'label' => 'Operaciones', 'guard_name' => 'web']));
 
         $this->get(route('client.profile.show'))->assertRedirect(route('public.login'));
@@ -28,12 +28,14 @@ class AccountProfileTest extends TestCase
         $this->actingAs($staff, 'staff');
         $clientPage = $this->get(route('client.profile.show'))->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('Client/Profile')->where('profile.name', 'Elena Mora')->where('profile.email', $client->email)
+            ->where('auth.profile_photo_url', null)
             ->where('profile.documentNumber', $client->document_number)->where('profile.birthDate', '06/03/1990')
             ->missing('profile.password')->missing('profile.roles'));
         $this->assertTrue($clientPage->inertiaPage()['encryptHistory']);
         $this->assertTrue($clientPage->headers->hasCacheControlDirective('no-store'));
         $staffPage = $this->get(route('staff.profile.show'))->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('Staff/Profile')->where('profile.name', 'David Santos')->where('profile.email', $staff->email)
+            ->where('auth.profile_photo_url', $staff->profile_photo)
             ->where('profile.roles', ['Operaciones'])->where('profile.isActive', true)
             ->missing('profile.password')->missing('profile.documentNumber'));
         $this->assertTrue($staffPage->inertiaPage()['encryptHistory']);

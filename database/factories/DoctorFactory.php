@@ -29,18 +29,19 @@ class DoctorFactory extends Factory
 
     public function configure(): static
     {
-        return $this->afterMaking(function (Doctor $doctor): void {
-            if ($doctor->picture !== null) {
+        return $this->afterCreating(function (Doctor $doctor): void {
+            $user = $doctor->user;
+            if ($user === null || $user->profile_photo !== null) {
                 return;
             }
 
-            $pictures = match ($doctor->user?->gender) {
+            $pictures = match ($user->gender) {
                 'male' => self::MALE_PICTURES,
                 'female' => self::FEMALE_PICTURES,
                 default => [...self::MALE_PICTURES, ...self::FEMALE_PICTURES],
             };
 
-            $doctor->picture = fake()->randomElement($pictures);
+            $user->forceFill(['profile_photo' => fake()->randomElement($pictures)])->save();
         });
     }
 
@@ -49,7 +50,6 @@ class DoctorFactory extends Factory
         return [
             'uuid' => (string) Str::uuid(),
             'user_id' => null,
-            'picture' => null,
             'consulting_room' => fake()->bothify('##'),
             'phone_extension' => fake()->numerify('####'),
             'is_active' => true,

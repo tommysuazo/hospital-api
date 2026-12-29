@@ -16,7 +16,7 @@ class AppointmentDoctorResource extends JsonResource
             'uuid' => $this->uuid,
             'name' => trim("{$this->user->first_name} {$this->user->last_name}"),
             'lastName' => $this->user->last_name,
-            'photo' => $this->picture,
+            'photo' => $this->user->profile_photo,
             'room' => $this->consulting_room,
             'medicalAreas' => PublicMedicalAreaResource::collection(
                 $this->medicalAreas

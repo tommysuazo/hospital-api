@@ -23,7 +23,7 @@ class StaffDoctorAbsenceResource extends JsonResource
             'id' => $this->id,
             'doctor' => [
                 'name' => $user ? trim("{$user->first_name} {$user->last_name}") : null,
-                'photo' => $doctor?->picture,
+                'photo' => $user?->profile_photo,
                 'email' => $user?->email,
             ],
             'room' => $this->when($detail, $doctor?->consulting_room),

@@ -5,6 +5,7 @@ import { computed } from 'vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffDoctorProfessionalFields from '../../../Components/staff/StaffDoctorProfessionalFields.vue'
+import StaffProfilePhotoField from '../../../Components/staff/StaffProfilePhotoField.vue'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
 import '../../../../css/staff-appointments.css'
 import '../../../../css/staff-users.css'
@@ -13,6 +14,7 @@ defineOptions({ layout: StaffLayout })
 
 const props = defineProps({
   user: { type: Object, default: null },
+  photo: { type: String, default: null },
   roles: { type: Array, default: () => [] },
   doctorProfile: { type: Object, default: null },
   medicalAreas: { type: Array, default: () => [] },
@@ -45,14 +47,14 @@ const form = useForm({
   password: '',
   password_confirmation: '',
   role_id: props.fixedRoleId ?? '',
+  photo: null,
+  remove_photo: false,
   doctor_profile: {
     consulting_room: props.doctorProfile?.room ?? '',
     phone_extension: props.doctorProfile?.extension ?? '',
     medical_area_ids: props.doctorProfile?.medicalAreas.filter(area => area.isActive).map(area => area.id) ?? [],
     titles: { es: props.doctorProfile?.titles.es ?? '', en: props.doctorProfile?.titles.en ?? '' },
     summaries: { es: props.doctorProfile?.summaries.es ?? '', en: props.doctorProfile?.summaries.en ?? '' },
-    photo: null,
-    remove_photo: false,
   },
 })
 const doctorSelected = computed(() => form.role_id === ''
@@ -63,7 +65,7 @@ const showDoctorProfile = computed(() => props.canEditDoctorProfile && doctorSel
 function save() {
   if (form.processing || (!editing && !roleOptions.value.length)) return
 
-  const uploadingPhoto = showDoctorProfile.value && Boolean(form.doctor_profile.photo)
+  const uploadingPhoto = Boolean(form.photo)
   form.transform(({ doctor_profile, ...data }) => ({
     ...data,
     ...(showDoctorProfile.value ? {
@@ -90,6 +92,15 @@ function save() {
 
     <p v-if="form.errors.account" class="staff-feedback staff-feedback--error" role="alert">{{ form.errors.account }}</p>
     <form class="staff-user-form" @submit.prevent="save">
+      <StaffProfilePhotoField
+        v-model:photo="form.photo"
+        v-model:remove-photo="form.remove_photo"
+        :current-photo="photo"
+        :error="form.errors.photo"
+        :disabled="form.processing"
+        @clear-error="form.clearErrors('photo')"
+      />
+
       <section class="staff-form-section">
         <h2>Datos personales</h2>
         <div class="staff-form-grid">
@@ -146,11 +157,9 @@ function save() {
         v-if="canEditDoctorProfile"
         v-show="showDoctorProfile"
         :fields="form.doctor_profile"
-        :doctor="doctorProfile"
         :medical-areas="medicalAreas"
         :errors="form.errors"
         error-prefix="doctor_profile."
-        @clear-photo-error="form.clearErrors('doctor_profile.photo')"
       />
 
       <div class="staff-user-form__actions">

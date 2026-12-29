@@ -21,7 +21,7 @@ class StaffDoctorResource extends JsonResource
             'email' => $user?->email,
             'hasActiveAccount' => $user?->is_active ?? false,
             'isActive' => $this->is_active,
-            'photo' => $this->picture,
+            'photo' => $user?->profile_photo,
             'room' => $this->consulting_room,
             'extension' => $this->phone_extension,
             'medicalAreas' => $this->medicalAreas->map(fn (MedicalArea $area) => self::area($area))->values(),

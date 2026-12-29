@@ -52,7 +52,8 @@ class StaffAppointmentManagementTest extends TestCase
     public function test_staff_without_a_role_can_filter_and_view_all_appointments(): void
     {
         [$doctor, $area] = $this->createAvailableDoctor();
-        $doctor->update(['picture' => '/storage/doctor-photos/elena.webp', 'consulting_room' => '203']);
+        $doctor->user->forceFill(['profile_photo' => '/storage/doctor-photos/elena.webp'])->save();
+        $doctor->update(['consulting_room' => '203']);
         $staff = User::factory()->create();
         $tommy = Client::factory()->create(['first_name' => 'Tommy', 'last_name' => 'Suazo']);
         $otherClient = Client::factory()->create();

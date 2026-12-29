@@ -66,7 +66,7 @@ class DoctorSeederTest extends TestCase
                 $this->assertSame('Specialist in '.$primaryArea->translations->firstWhere('locale', 'en')->name, $titles['en']);
                 $this->assertNotEmpty($doctor->schedules);
                 $this->assertCount(1, $doctor->unavailabilities);
-                $this->assertFileExists(public_path(ltrim($doctor->picture, '/')));
+                $this->assertFileExists(public_path(ltrim($doctor->user->profile_photo, '/')));
             });
     }
 

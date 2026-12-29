@@ -74,6 +74,11 @@ class UserRepository
         $user->update(Arr::only($data, self::PROFILE_FIELDS));
     }
 
+    public function updateProfilePhoto(User $user, ?string $photo): void
+    {
+        $user->forceFill(['profile_photo' => $photo])->save();
+    }
+
     public function updateStaffAccount(User $user, array $data): bool
     {
         $user->fill(Arr::only($data, [...self::PROFILE_FIELDS, 'email', 'password']));

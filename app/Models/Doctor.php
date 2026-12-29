@@ -15,7 +15,6 @@ use Illuminate\Support\Str;
 #[Fillable([
     'uuid',
     'user_id',
-    'picture',
     'consulting_room',
     'phone_extension',
     'is_active',

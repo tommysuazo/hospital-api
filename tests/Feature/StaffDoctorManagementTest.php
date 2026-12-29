@@ -161,7 +161,7 @@ class StaffDoctorManagementTest extends TestCase
 
         $doctor = Doctor::query()->sole();
         $url = route('staff.doctors.show', $doctor->uuid);
-        $oldPhoto = substr($doctor->picture, strlen('/storage/'));
+        $oldPhoto = substr($doctor->user->profile_photo, strlen('/storage/'));
         Storage::disk('public')->assertExists($oldPhoto);
         $this->assertSame('julia@example.test', $doctor->user->email);
         $this->assertTrue(Hash::check('initial-password', $doctor->user->password));
@@ -192,15 +192,18 @@ class StaffDoctorManagementTest extends TestCase
 
         $doctor->refresh();
         Storage::disk('public')->assertMissing($oldPhoto);
-        Storage::disk('public')->assertExists(substr($doctor->picture, strlen('/storage/')));
+        Storage::disk('public')->assertExists(substr($doctor->user->profile_photo, strlen('/storage/')));
         $this->assertSame('julia@example.test', $doctor->user->email);
         $this->assertTrue(Hash::check('initial-password', $doctor->user->password));
         $this->assertEqualsCanonicalizing([$replacementArea->id, $inactiveArea->id], $doctor->medicalAreas()->pluck('medical_areas.id')->all());
         $this->get($url)->assertInertia(fn (Assert $page) => $page
             ->where('doctor.name', 'Juliana Ramos')
+            ->where('doctor.photo', $doctor->user->profile_photo)
             ->where('doctor.room', 'B-22')
             ->where('doctor.titles.es', 'Medicina interna')
             ->where('doctor.titles.en', 'Internal medicine specialist'));
+        $this->get(route('public.doctors.show', $doctor->uuid))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('doctor.photo', $doctor->user->profile_photo));
     }
 
     public function test_doctor_creation_keeps_the_fixed_role_and_the_existing_create_permission(): void

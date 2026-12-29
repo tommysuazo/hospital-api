@@ -61,6 +61,9 @@ class HandleInertiaRequests extends Middleware
                 }
 
                 if ($account instanceof User) {
+                    if ($request->routeIs('staff.*')) {
+                        $sharedAccount['profile_photo_url'] = $account->profile_photo;
+                    }
                     $sharedAccount['roles'] = $account->getRoleNames()->values()->all();
                     $sharedAccount['permissions'] = $account->getAllPermissions()
                         ->pluck('name')

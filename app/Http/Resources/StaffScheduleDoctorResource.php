@@ -18,7 +18,7 @@ class StaffScheduleDoctorResource extends JsonResource
             'uuid' => $this->uuid,
             'name' => $user ? trim("{$user->first_name} {$user->last_name}") : '',
             'lastName' => $user?->last_name,
-            'photo' => $this->picture,
+            'photo' => $user?->profile_photo,
             'room' => $this->consulting_room,
             'medicalAreas' => $this->whenLoaded('medicalAreas', fn () => $this->medicalAreas
                 ->map(fn (MedicalArea $area) => StaffDoctorResource::area($area)['name'])->sort()->values()),

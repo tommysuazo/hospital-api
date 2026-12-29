@@ -11,6 +11,7 @@ const props = defineProps({
   variant: { type: String, default: 'default' },
   icon: { type: [Object, Function], default: () => CircleAlert },
   processing: Boolean,
+  confirmDisabled: Boolean,
 })
 
 const open = defineModel('open', { type: Boolean, default: false })
@@ -35,7 +36,7 @@ function dismiss() {
 }
 
 function submit() {
-  if (!props.processing) emit('confirm')
+  if (!props.processing && !props.confirmDisabled) emit('confirm')
 }
 </script>
 
@@ -58,7 +59,7 @@ function submit() {
       <slot />
       <div class="staff-confirmation__actions">
         <button type="button" autofocus :disabled="processing" @click="dismiss">{{ cancelLabel }}</button>
-        <button type="submit" class="staff-confirmation__accept" :disabled="processing">{{ confirmLabel }}</button>
+        <button type="submit" class="staff-confirmation__accept" :disabled="processing || confirmDisabled">{{ confirmLabel }}</button>
       </div>
     </form>
   </dialog>
