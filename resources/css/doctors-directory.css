@@ -19,6 +19,7 @@
 
 .directory-page .directory-title {
   margin-block-end: 1.5rem;
+  font-size: clamp(1.5rem, 4.2vw, 2rem);
 }
 
 .directory-filters {
@@ -31,7 +32,7 @@
 
 .directory-filters__row {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 3fr) auto;
   align-items: end;
   gap: 0.875rem;
 }
@@ -44,7 +45,7 @@
 
 .directory-filter label {
   color: var(--color-text);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 600;
 }
 
@@ -110,18 +111,19 @@
 
 .directory-search:hover { background: var(--color-primary-dark); }
 
-.directory-filters__footer {
+.directory-filters__actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  margin-top: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--color-border);
+  gap: 0.75rem;
+  white-space: nowrap;
 }
 
 .directory-clear {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  min-height: 2.875rem;
   padding: 0;
   border: 0;
   color: var(--directory-muted);
@@ -278,15 +280,12 @@
 .directory-grid--list .specialist-card__image { height: 100%; min-height: 190px; }
 .directory-grid--list .specialist-card__content { display: flex; flex-direction: column; justify-content: center; }
 
-.directory-note { margin: 1.3rem 0 0; color: var(--directory-muted); font-size: 0.75rem; }
 .directory-empty { padding: 3rem 1rem; border-radius: 12px; background: var(--color-white); text-align: center; }
 .directory-empty h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
 .directory-empty p { color: var(--directory-muted); font-size: 0.9rem; }
 .directory-empty button { padding: 0.7rem 1.2rem; border: 0; border-radius: 7px; color: var(--color-white); background: var(--directory-navy); cursor: pointer; }
 
-.directory-bottom { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.8rem; }
-.directory-bottom p { margin: 0; color: var(--directory-muted); font-size: 0.85rem; }
-.directory-pagination { display: flex; gap: 0.4rem; }
+.directory-pagination { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.8rem; }
 .directory-pagination button { display: flex; align-items: center; justify-content: center; min-width: 35px; height: 35px; border: 0; border-radius: 7px; color: var(--directory-navy); background: var(--directory-field); cursor: pointer; }
 .directory-pagination button[aria-current="page"] { color: var(--color-white); background: var(--directory-navy); }
 .directory-pagination button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -323,6 +322,5 @@
   .directory-grid { grid-template-columns: 1fr; }
   .directory-grid--list .specialist-card { grid-template-columns: 120px minmax(0, 1fr); }
   .directory-grid--list .specialist-card__content { padding: 0.65rem; }
-  .directory-bottom,
   .directory-toolbar__controls { flex-wrap: wrap; }
 }

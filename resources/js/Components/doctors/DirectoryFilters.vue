@@ -58,14 +58,14 @@ const areaOptions = computed(() => [
           @change="emit('update-filter', 'date', $event)"
         />
       </div>
-      <button class="directory-search" type="submit">
-        <Search :size="16" aria-hidden="true" />{{ text(english, 'Buscar', 'Search') }}
-      </button>
-    </div>
-    <div class="directory-filters__footer">
-      <button type="button" class="directory-clear" @click="emit('clear')">
-        <RotateCcw :size="14" aria-hidden="true" />{{ text(english, 'Limpiar filtros', 'Clear filters') }}
-      </button>
+      <div class="directory-filters__actions">
+        <button class="directory-search" type="submit">
+          <Search :size="16" aria-hidden="true" />{{ text(english, 'Buscar', 'Search') }}
+        </button>
+        <button type="button" class="directory-clear" @click="emit('clear')">
+          <RotateCcw :size="14" aria-hidden="true" />{{ text(english, 'Limpiar filtros', 'Clear filters') }}
+        </button>
+      </div>
     </div>
   </form>
 </template>

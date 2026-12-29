@@ -147,17 +147,9 @@ function updatePage(value) {
         <button type="button" @click="clearFilters">{{ english ? 'Clear filters' : 'Limpiar filtros' }}</button>
       </div>
 
-      <p class="directory-note">
-        {{ english
-          ? 'Availability is based on consultation days. Request your appointment via WhatsApp and confirm the time with the center.'
-          : 'La disponibilidad corresponde a los días de consulta. Solicita tu cita por WhatsApp y confirma el horario con el centro.' }}
-      </p>
-
       <DirectoryPagination
         :page="currentPage"
         :pages="pages"
-        :count="results.length"
-        :shown="shownDoctors.length"
         :english="english"
         @change="updatePage"
       />
