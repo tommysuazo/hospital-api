@@ -13,7 +13,6 @@ const props = defineProps({
 const { language, t } = useLanguage()
 const searchInput = ref('')
 const searchQuery = ref('')
-const selectedCategory = ref(null)
 
 const categoryIcons = {
   'clinical-laboratory': FlaskConical,
@@ -46,7 +45,6 @@ const visibleCategories = computed(() => {
   const query = normalize(searchQuery.value)
 
   return categories.value
-    .filter((category) => selectedCategory.value === null || category.id === selectedCategory.value)
     .map((category) => ({
       ...category,
       services: normalize(category.name).includes(query)
@@ -88,24 +86,6 @@ function servicesCountLabel(count) {
               {{ t.servicesPage.searchLabel }}<ArrowRight :size="16" aria-hidden="true" />
             </button>
           </form>
-
-          <div class="services-search__filters" role="group" :aria-label="t.servicesPage.quickFilters">
-            <span>{{ t.servicesPage.quickFilters }}</span>
-            <button
-              type="button"
-              :aria-pressed="selectedCategory === null"
-              aria-controls="services-catalog"
-              @click="selectedCategory = null"
-            >{{ t.servicesPage.allCategories }}</button>
-            <button
-              v-for="category in categories"
-              :key="category.id"
-              type="button"
-              :aria-pressed="selectedCategory === category.id"
-              aria-controls="services-catalog"
-              @click="selectedCategory = category.id"
-            >{{ category.name }} ({{ category.services.length }})</button>
-          </div>
         </div>
       </header>
 
