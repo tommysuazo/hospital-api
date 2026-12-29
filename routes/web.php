@@ -73,6 +73,9 @@ Route::prefix('portal')->name('client.')->middleware(['auth:client', EnsureActiv
     Route::prefix('profile')->name('profile.')->middleware([EncryptHistoryMiddleware::class, 'cache.headers:private;no_store'])->group(function () {
         Route::get('/', [AccountProfileController::class, 'show'])->name('show');
         Route::patch('/', [AccountProfileController::class, 'update'])->name('update');
+        Route::get('/photo/{version}', [AccountProfileController::class, 'showPhoto'])
+            ->where('version', '[a-f0-9]{32}')->name('photo.show');
+        Route::post('/photo', [AccountProfileController::class, 'updatePhoto'])->name('photo.update');
         Route::put('/password', [AccountProfileController::class, 'updatePassword'])->middleware('throttle:5,1,client-profile-password')->name('password.update');
     });
 

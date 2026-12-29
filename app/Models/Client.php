@@ -30,6 +30,7 @@ use Laravel\Sanctum\HasApiTokens;
 #[Hidden([
     'password',
     'remember_token',
+    'profile_photo',
     'whatsapp_consent_id',
     'whatsapp_opted_in_at',
 ])]
@@ -46,6 +47,11 @@ class Client extends Authenticatable
     public function medicalResults(): HasMany
     {
         return $this->hasMany(MedicalResult::class);
+    }
+
+    public function profilePhotoVersion(): ?string
+    {
+        return $this->profile_photo === null ? null : hash('xxh128', $this->profile_photo);
     }
 
     /**

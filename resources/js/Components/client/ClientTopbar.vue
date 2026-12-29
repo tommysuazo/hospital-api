@@ -5,6 +5,7 @@ import { Bell, ChevronDown, LogOut, Menu, Settings, UserRound } from '@lucide/vu
 import rdFlag from '../../Assets/images/flags/rd_flag.png'
 import usFlag from '../../Assets/images/flags/us_flag.png'
 import { useLanguage } from '../../Composables/useLanguage'
+import ClientAvatar from './ClientAvatar.vue'
 
 const emit = defineEmits(['menu', 'provisional'])
 const page = usePage()
@@ -16,7 +17,6 @@ const languageOptions = [
 ]
 const account = computed(() => page.props.auth ?? {})
 const fullName = computed(() => [account.value.first_name, account.value.last_name].filter(Boolean).join(' ') || 'Paciente')
-const initials = computed(() => fullName.value.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase())
 
 function logout() {
   router.post('/auth/logout')
@@ -47,8 +47,8 @@ function logout() {
         <Bell :size="20" aria-hidden="true" />
       </Link>
       <div class="client-topbar__account">
-        <button type="button" class="client-topbar__account-button" :aria-expanded="accountMenuOpen" @click="accountMenuOpen = !accountMenuOpen">
-          <span class="client-topbar__avatar">{{ initials }}</span>
+        <button type="button" class="client-topbar__account-button" :aria-label="`Cuenta de ${fullName}`" :aria-expanded="accountMenuOpen" @click="accountMenuOpen = !accountMenuOpen">
+          <ClientAvatar class="client-topbar__avatar" :name="fullName" :src="account.profile_photo_url" />
           <span class="client-topbar__identity"><strong>{{ fullName }}</strong><small>Paciente</small></span>
           <ChevronDown :size="16" />
         </button>

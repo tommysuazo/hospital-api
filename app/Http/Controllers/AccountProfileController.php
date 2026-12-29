@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exceptions\KnownException;
 use App\Http\Requests\Auth\UpdateProfilePasswordRequest;
 use App\Http\Requests\Auth\UpdateProfilePhoneRequest;
+use App\Http\Requests\Auth\UpdateProfilePhotoRequest;
 use App\Http\Resources\AccountProfileResource;
 use App\Models\Client;
 use App\Models\User;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AccountProfileController extends Controller
 {
@@ -38,6 +40,37 @@ class AccountProfileController extends Controller
         return to_route($this->guard($request).'.profile.show')->with('status', 'Teléfono actualizado.');
     }
 
+    public function showPhoto(Request $request, string $version): StreamedResponse
+    {
+        $photo = $this->profiles->photo($this->client($request), $version);
+        abort_if($photo === null, 404);
+
+        return response()->stream(function () use ($photo): void {
+            try {
+                fpassthru($photo['stream']);
+            } finally {
+                fclose($photo['stream']);
+            }
+        }, 200, [
+            'Content-Type' => $photo['mime'],
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function updatePhoto(UpdateProfilePhotoRequest $request): RedirectResponse
+    {
+        $client = $this->client($request);
+
+        try {
+            $this->profiles->updatePhoto($client, $request->validated('photo'));
+        } catch (KnownException $exception) {
+            return to_route('client.profile.show')->withErrors(['photo' => $exception->getMessage()]);
+        }
+
+        return to_route('client.profile.show')->with('status', 'Foto de perfil actualizada.');
+    }
+
     public function updatePassword(UpdateProfilePasswordRequest $request): RedirectResponse
     {
         $account = $this->account($request);
@@ -59,6 +92,14 @@ class AccountProfileController extends Controller
     {
         $account = $request->user($this->guard($request));
         Gate::authorize('manageOwnProfile', $account);
+
+        return $account;
+    }
+
+    private function client(Request $request): Client
+    {
+        $account = $this->account($request);
+        abort_unless($account instanceof Client, 403);
 
         return $account;
     }

@@ -135,6 +135,11 @@ class ClientRepository
         ])->save();
     }
 
+    public function updateProfilePhoto(Client $client, string $filename): void
+    {
+        $client->forceFill(['profile_photo' => $filename])->save();
+    }
+
     public function lockForUpdate(Client $client): Client
     {
         return Client::query()->lockForUpdate()->findOrFail($client->id);

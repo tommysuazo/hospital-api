@@ -59,6 +59,7 @@ function savePassword() {
           <p v-if="staff">Información institucional y teléfono de contacto</p>
         </div>
       </header>
+      <slot name="photo" />
       <dl class="account-profile__data">
         <div><dt>Nombre</dt><dd>{{ profile.name }}</dd></div>
         <div v-if="staff"><dt>Roles</dt><dd>{{ profile.roles.join(', ') || 'Sin rol asignado' }}</dd></div>

@@ -55,6 +55,11 @@ class HandleInertiaRequests extends Middleware
                     'last_name' => $account->last_name,
                 ];
 
+                if ($account instanceof Client && $request->routeIs('client.*')) {
+                    $version = $account->profilePhotoVersion();
+                    $sharedAccount['profile_photo_url'] = $version === null ? null : route('client.profile.photo.show', $version);
+                }
+
                 if ($account instanceof User) {
                     $sharedAccount['roles'] = $account->getRoleNames()->values()->all();
                     $sharedAccount['permissions'] = $account->getAllPermissions()
