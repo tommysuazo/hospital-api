@@ -11,6 +11,45 @@
   container: portal-content / inline-size;
 }
 
+:is(.staff-sidebar__nav, .client-sidebar__nav) {
+  --sidebar-scroll-thumb: #8199ba;
+  overscroll-behavior-y: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.staff-sidebar__nav, .client-sidebar__nav) {
+    scroll-behavior: smooth;
+  }
+}
+
+:is(.staff-sidebar__nav, .client-sidebar__nav)::-webkit-scrollbar {
+  width: 6px;
+}
+
+:is(.staff-sidebar__nav, .client-sidebar__nav)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:is(.staff-sidebar__nav, .client-sidebar__nav)::-webkit-scrollbar-thumb {
+  border-radius: var(--radius-pill);
+  background: var(--sidebar-scroll-thumb);
+}
+
+:is(.staff-sidebar__nav, .client-sidebar__nav)::-webkit-scrollbar-thumb:hover {
+  background: #a7bbd4;
+}
+
+:is(.staff-sidebar__nav, .client-sidebar__nav)::-webkit-scrollbar-button {
+  display: none;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :is(.staff-sidebar__nav, .client-sidebar__nav) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sidebar-scroll-thumb) transparent;
+  }
+}
+
 @media (width < 2001px) {
   .staff-portal,
   .client-portal {
