@@ -18,7 +18,7 @@
 
 .staff-patient-table .data-table {
   table-layout: fixed;
-  min-width: 57rem;
+  min-width: 49rem;
 }
 
 .staff-patient-table th {
@@ -26,15 +26,11 @@
 }
 
 .staff-patient-table th.staff-patient-table__name {
-  width: 18%;
+  width: 24%;
 }
 
 .staff-patient-table th.staff-patient-table__email {
-  width: 19%;
-}
-
-.staff-patient-table th.staff-patient-table__date {
-  width: 10.5rem;
+  width: 25%;
 }
 
 .staff-patient-table th.staff-patient-table__actions {
@@ -52,6 +48,21 @@
 
 .staff-patient-table td strong {
   color: #36455b;
+}
+
+.staff-patient-table .staff-person > span,
+.staff-patient-table__photo {
+  flex: none;
+}
+
+.staff-patient-table__photo {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.staff-patient-summary .staff-detail-summary__icon {
+  width: 4.5rem;
+  height: 4.5rem;
 }
 
 .staff-patient-table td small,

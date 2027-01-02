@@ -15,10 +15,11 @@ class ClientRepository
     {
         $search = $filters['search'] ?? '';
         $status = $filters['status'] ?? null;
+        $sort = $filters['sort'] ?? null;
         $direction = ($filters['direction'] ?? null) === 'desc' ? 'desc' : 'asc';
 
         $query = Client::query()
-            ->select(['id', 'uuid', 'first_name', 'last_name', 'document_type', 'document_number', 'email', 'phone', 'is_active', 'created_at'])
+            ->select(['id', 'uuid', 'first_name', 'last_name', 'document_type', 'document_number', 'email', 'phone', 'is_active', 'created_at', 'profile_photo'])
             ->when($status !== null, fn (Builder $query) => $query->where('is_active', $status === 'active'))
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $pattern = '%'.$search.'%';
@@ -33,7 +34,11 @@ class ClientRepository
                     ->orWhereLike('phone', $pattern));
             });
 
-        match ($filters['sort'] ?? null) {
+        if ($sort === null) {
+            return $query->orderByDesc('id')->paginate(10)->withQueryString();
+        }
+
+        match ($sort) {
             'name' => $query->orderBy('first_name', $direction)->orderBy('last_name', $direction),
             'documentNumber' => $query->orderBy('document_number', $direction),
             'email' => $query->orderBy('email', $direction),

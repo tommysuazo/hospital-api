@@ -9,6 +9,7 @@ use App\Models\MedicalResultTranslation;
 use App\Models\User;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -72,6 +73,7 @@ class StaffPatientManagementTest extends TestCase
         $this->actingAs($viewer, 'staff')->get($profile)->assertInertia(fn (Assert $page) => $page
             ->component('Staff/Patients/Show')
             ->where('patient.uuid', $patient->uuid)
+            ->where('photoUrl', null)
             ->missing('patient.password')
             ->where('canEdit', false)
             ->where('canChangeStatus', false)
@@ -86,6 +88,50 @@ class StaffPatientManagementTest extends TestCase
         $this->patch(route('staff.clients.status.update', $patient->uuid), ['is_active' => false])->assertForbidden();
         $this->actingAs($receptionist, 'staff')->get($profile)->assertInertia(fn (Assert $page) => $page
             ->has('appointments', 1)->where('results', null));
+    }
+
+    public function test_the_default_list_order_is_descending_client_id_across_pages(): void
+    {
+        $clients = Client::factory()->count(12)->create(['first_name' => 'Alba', 'last_name' => 'Pérez']);
+        $clients->last()->update(['first_name' => 'Zaira']);
+        $clients->last()->forceFill(['created_at' => '2020-01-01 08:00:00'])->save();
+        $expected = $clients->reverse()->pluck('uuid');
+        $this->actingAs(User::factory()->create()->assignRole('viewer'), 'staff');
+
+        $this->get(route('staff.clients.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('patients.data', fn ($rows) => $rows->pluck('uuid')->all() === $expected->take(10)->all()));
+        $this->get(route('staff.clients.index', ['page' => 2]))->assertInertia(fn (Assert $page) => $page
+            ->where('patients.data', fn ($rows) => $rows->pluck('uuid')->all() === $expected->slice(10)->values()->all()));
+    }
+
+    public function test_only_staff_allowed_to_view_a_client_can_read_their_private_photo(): void
+    {
+        $disk = Storage::fake('local');
+        $patient = Client::factory()->create();
+        $filename = "profile-{$patient->id}-1767000000000.png";
+        $patient->forceFill(['profile_photo' => $filename])->save();
+        $image = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jv6sAAAAASUVORK5CYII=');
+        $disk->put('client-profile-photos/'.$filename, $image);
+        $photo = ['patient' => $patient->uuid, 'version' => $patient->profilePhotoVersion()];
+        $url = route('staff.clients.photo.show', $photo, absolute: false);
+
+        $this->actingAs($patient, 'client')->get($url)->assertRedirectToRoute('public.login');
+        $listOnly = User::factory()->create()->givePermissionTo('clients.viewAny');
+        $this->actingAs($listOnly, 'staff')->get(route('staff.clients.index'))->assertInertia(fn (Assert $page) => $page
+            ->has('patientPhotoUrls', 0));
+        $this->get($url)->assertForbidden();
+        $this->get(route('staff.clients.show', $patient->uuid))->assertForbidden();
+
+        $this->actingAs(User::factory()->create()->assignRole('viewer'), 'staff')
+            ->get(route('staff.clients.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('patientPhotoUrls.'.$patient->uuid, $url)
+            ->missing('patients.data.0.profile_photo'));
+        $this->get(route('staff.clients.show', $patient->uuid))->assertInertia(fn (Assert $page) => $page
+            ->where('photoUrl', $url)
+            ->missing('patient.profile_photo'));
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/png')
+            ->assertHeaderContains('Cache-Control', 'no-store')->assertStreamedContent($image);
+        $this->get(route('staff.clients.photo.show', [...$photo, 'version' => str_repeat('0', 32)]))->assertNotFound();
     }
 
     public function test_staff_can_edit_patient_details_without_changing_access_credentials(): void

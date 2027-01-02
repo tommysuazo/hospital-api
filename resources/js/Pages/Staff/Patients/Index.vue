@@ -1,13 +1,12 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3'
-import { Eye, RotateCcw, Search, Users } from '@lucide/vue'
+import { Eye, RotateCcw, Search, UserRound, Users } from '@lucide/vue'
 import { reactive } from 'vue'
 import DataTable from '../../../Components/DataTable.vue'
 import SelectDropdown from '../../../Components/SelectDropdown.vue'
 import TablePagination from '../../../Components/TablePagination.vue'
 import { useTableSort } from '../../../Composables/useTableSort'
 import StaffLayout from '../../../Layouts/StaffLayout.vue'
-import { formatResultDate } from '../../../Utils/medicalResults'
 import '../../../../css/staff-appointments.css'
 import '../../../../css/staff-patients.css'
 
@@ -16,6 +15,7 @@ defineOptions({ layout: StaffLayout })
 const props = defineProps({
   patients: { type: Object, required: true },
   viewablePatients: { type: Array, default: () => [] },
+  patientPhotoUrls: { type: Object, default: () => ({}) },
   filters: { type: Object, default: () => ({}) },
   status: String,
 })
@@ -26,7 +26,6 @@ const columns = [
   { key: 'documentNumber', label: 'Documento', sortable: true },
   { key: 'email', label: 'Correo', sortable: true, class: 'staff-patient-table__email' },
   { key: 'phone', label: 'Teléfono', sortable: true },
-  { key: 'registeredAt', label: 'Fecha de registro', sortable: true, class: 'staff-patient-table__date' },
   { key: 'isActive', label: 'Estado', sortable: true },
   { key: 'actions', label: 'Acciones', class: 'staff-patient-table__actions' },
 ]
@@ -36,6 +35,7 @@ const statusOptions = [
   { value: 'suspended', label: 'Suspendidos' },
 ]
 const form = reactive({ search: props.filters.search ?? '', status: props.filters.status ?? '' })
+const unavailablePhotos = reactive(new Set())
 const { sort, changeSort } = useTableSort(() => props.filters, visitPatients)
 
 function visitPatients(parameters, options = {}) {
@@ -88,12 +88,19 @@ function clearFilters() {
         row-key="uuid"
         @sort-change="changeSort"
       >
-        <template #cell-name="{ value }"><strong>{{ value }}</strong></template>
+        <template #cell-name="{ row: patient }">
+          <div class="staff-person">
+            <img v-if="patientPhotoUrls[patient.uuid] && !unavailablePhotos.has(patientPhotoUrls[patient.uuid])"
+              class="staff-patient-table__photo" :src="patientPhotoUrls[patient.uuid]" alt="" width="34" height="34"
+              loading="lazy" @error="unavailablePhotos.add(patientPhotoUrls[patient.uuid])" />
+            <span v-else aria-hidden="true"><UserRound :size="16" /></span>
+            <strong>{{ patient.name }}</strong>
+          </div>
+        </template>
         <template #cell-documentNumber="{ row: patient }">
           {{ patient.documentNumber }}
           <small>{{ patient.documentType === 'passport' ? 'Pasaporte' : 'Cédula' }}</small>
         </template>
-        <template #cell-registeredAt="{ value }">{{ formatResultDate(value) }}</template>
         <template #cell-isActive="{ value }">
           <span class="staff-status" :class="value ? 'staff-status--completed' : 'staff-status--cancelled'">{{ value ? 'Activo' : 'Suspendido' }}</span>
         </template>

@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import { CalendarDays, CirclePause, CirclePlay, FlaskConical, Pencil, Phone, ShieldCheck, UserRound } from '@lucide/vue'
+import { ref } from 'vue'
 import StaffDetailBack from '../../../Components/staff/StaffDetailBack.vue'
 import StaffDetailCard from '../../../Components/staff/StaffDetailCard.vue'
 import StaffDetailSummary from '../../../Components/staff/StaffDetailSummary.vue'
@@ -14,6 +15,7 @@ defineOptions({ layout: StaffLayout })
 
 const props = defineProps({
   patient: { type: Object, required: true },
+  photoUrl: { type: String, default: null },
   appointments: { type: Array, default: null },
   results: { type: Array, default: null },
   canEdit: Boolean,
@@ -24,6 +26,7 @@ const props = defineProps({
 
 const base = '/staff/clients'
 const form = useForm({ is_active: props.patient.isActive })
+const failedPhotoUrl = ref(null)
 const confirmAction = useStaffConfirmation()
 const genders = { male: 'Masculino', female: 'Femenino', other: 'Otro' }
 const appointmentStatuses = { confirmed: 'Confirmada', completed: 'Completada', cancelled: 'Cancelada', no_show: 'No asistió' }
@@ -59,8 +62,11 @@ async function changeStatus() {
     <p v-if="status" class="staff-feedback staff-feedback--success" role="status">{{ status }}</p>
     <div class="staff-detail-layout" :class="{ 'staff-detail-layout--with-sidebar': canChangeStatus }">
       <div class="staff-detail-main">
-        <StaffDetailSummary :title="patient.name">
-          <template #icon><UserRound :size="25" aria-hidden="true" /></template>
+        <StaffDetailSummary :title="patient.name" class="staff-patient-summary">
+          <template #icon>
+            <img v-if="photoUrl && photoUrl !== failedPhotoUrl" :key="photoUrl" :src="photoUrl" alt="" @error="failedPhotoUrl = photoUrl" />
+            <UserRound v-else :size="25" aria-hidden="true" />
+          </template>
           <template #status>
             <span class="staff-status" :class="patient.isActive ? 'staff-status--completed' : 'staff-status--cancelled'">{{ patient.isActive ? 'Cuenta activa' : 'Cuenta suspendida' }}</span>
           </template>

@@ -10,19 +10,15 @@ use App\Repositories\UserRepository;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use SensitiveParameter;
 
 class AccountProfileService
 {
-    private const PHOTO_DIRECTORY = 'client-profile-photos';
-
-    private const PHOTO_TYPES = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
-
     public function __construct(
         private readonly ClientRepository $clients,
         private readonly UserRepository $users,
         private readonly AuditService $audit,
+        private readonly ClientProfilePhotoService $photos,
     ) {}
 
     public function details(Client|User $account): Client|User
@@ -47,59 +43,9 @@ class AccountProfileService
     public function updatePhoto(Client $client, UploadedFile $photo): void
     {
         DB::transaction(function () use ($client, $photo): void {
-            $client = $this->clients->lockForUpdate($client);
-            if (! $client->is_active) {
-                throw new KnownException('Esta cuenta ya no está activa.');
-            }
-
-            $disk = Storage::disk('local');
-            $directory = self::PHOTO_DIRECTORY;
-            $oldPhoto = $this->photoFilename($client);
-            $timestamp = now()->getTimestampMs();
-            $extension = $photo->extension();
-            do {
-                $filename = "profile-{$client->id}-{$timestamp}.{$extension}";
-                $path = "{$directory}/{$filename}";
-                $timestamp++;
-            } while ($filename === $oldPhoto || $disk->exists($path));
-
-            DB::afterRollBack(fn () => $disk->delete($path));
-            if ($disk->putFileAs($directory, $photo, $filename, 'private') === false) {
-                throw new KnownException('No se pudo guardar la foto de perfil.');
-            }
-
-            $this->clients->updateProfilePhoto($client, $filename);
+            $client = $this->photos->replace($client, $photo);
             $this->audit->account('updated', $client, $client);
-
-            if ($oldPhoto !== null) {
-                DB::afterCommit(fn () => $disk->delete("{$directory}/{$oldPhoto}"));
-            }
         });
-    }
-
-    /** @return array{stream: resource, mime: string}|null */
-    public function photo(Client $client, string $version): ?array
-    {
-        $filename = $this->photoFilename($client);
-        if ($filename === null || $client->profilePhotoVersion() !== $version) {
-            return null;
-        }
-
-        $stream = Storage::disk('local')->readStream(self::PHOTO_DIRECTORY.'/'.$filename);
-        if (! is_resource($stream)) {
-            return null;
-        }
-
-        return ['stream' => $stream, 'mime' => self::PHOTO_TYPES[pathinfo($filename, PATHINFO_EXTENSION)]];
-    }
-
-    private function photoFilename(Client $client): ?string
-    {
-        $filename = $client->profile_photo;
-
-        return $filename !== null && preg_match('/^profile-'.$client->id.'-[0-9]+\.(?:jpe?g|png|webp)$/D', $filename)
-            ? $filename
-            : null;
     }
 
     public function changePassword(

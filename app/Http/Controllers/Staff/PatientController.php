@@ -28,12 +28,17 @@ class PatientController extends Controller
         $filters = $request->validated();
         $patients = $this->service->listForStaff($filters);
         $viewablePatients = $patients->getCollection()
-            ->filter(fn (Client $patient) => Gate::allows('view', $patient))
-            ->pluck('uuid')->values();
+            ->filter(fn (Client $patient) => Gate::allows('view', $patient));
+        $photoUrls = $viewablePatients->mapWithKeys(function (Client $patient): array {
+            $url = $this->photoUrl($patient);
+
+            return $url === null ? [] : [$patient->uuid => $url];
+        });
 
         return Inertia::render('Staff/Patients/Index', [
             'patients' => StaffPatientResource::collection($patients),
-            'viewablePatients' => $viewablePatients,
+            'viewablePatients' => $viewablePatients->pluck('uuid')->values(),
+            'patientPhotoUrls' => (object) $photoUrls->all(),
             'filters' => (object) $filters,
             'status' => $request->session()->get('status'),
         ]);
@@ -45,6 +50,7 @@ class PatientController extends Controller
 
         return Inertia::render('Staff/Patients/Show', [
             'patient' => StaffPatientResource::make($patient)->resolve($request),
+            'photoUrl' => $this->photoUrl($patient),
             'appointments' => fn () => Gate::allows('viewAny', Appointment::class)
                 ? $this->service->recentAppointments($patient)
                     ->filter(fn (Appointment $appointment) => Gate::allows('view', $appointment))
@@ -94,6 +100,16 @@ class PatientController extends Controller
 
         return redirect($this->destination($patient))
             ->with('status', $active ? 'Cuenta del cliente reactivada.' : 'Cuenta del cliente suspendida.');
+    }
+
+    private function photoUrl(Client $patient): ?string
+    {
+        $version = $patient->profilePhotoVersion();
+
+        return $version === null ? null : route('staff.clients.photo.show', [
+            'patient' => $patient->uuid,
+            'version' => $version,
+        ], absolute: false);
     }
 
     private function destination(Client $patient): string

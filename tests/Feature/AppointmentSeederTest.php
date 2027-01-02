@@ -8,6 +8,7 @@ use App\Models\Client;
 use Database\Seeders\AppointmentSeeder;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AppointmentSeederTest extends TestCase
@@ -16,6 +17,7 @@ class AppointmentSeederTest extends TestCase
 
     public function test_seeded_clients_receive_three_appointments_with_valid_doctors_and_dates(): void
     {
+        Storage::fake('local');
         $this->travelTo(now()->setDate(2026, 11, 29));
         config([
             'seeding.doctor_count' => 40,

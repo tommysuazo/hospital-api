@@ -10,6 +10,7 @@ use App\Http\Resources\AccountProfileResource;
 use App\Models\Client;
 use App\Models\User;
 use App\Services\AccountProfileService;
+use App\Services\ClientProfilePhotoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,7 +21,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AccountProfileController extends Controller
 {
-    public function __construct(private readonly AccountProfileService $profiles) {}
+    public function __construct(
+        private readonly AccountProfileService $profiles,
+        private readonly ClientProfilePhotoService $photos,
+    ) {}
 
     public function show(Request $request): Response
     {
@@ -42,20 +46,14 @@ class AccountProfileController extends Controller
 
     public function showPhoto(Request $request, string $version): StreamedResponse
     {
-        $photo = $this->profiles->photo($this->client($request), $version);
-        abort_if($photo === null, 404);
+        return $this->photoResponse($this->client($request), $version);
+    }
 
-        return response()->stream(function () use ($photo): void {
-            try {
-                fpassthru($photo['stream']);
-            } finally {
-                fclose($photo['stream']);
-            }
-        }, 200, [
-            'Content-Type' => $photo['mime'],
-            'Cache-Control' => 'private, no-store',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+    public function showPatientPhoto(Client $patient, string $version): StreamedResponse
+    {
+        Gate::authorize('view', $patient);
+
+        return $this->photoResponse($patient, $version);
     }
 
     public function updatePhoto(UpdateProfilePhotoRequest $request): RedirectResponse
@@ -102,6 +100,24 @@ class AccountProfileController extends Controller
         abort_unless($account instanceof Client, 403);
 
         return $account;
+    }
+
+    private function photoResponse(Client $client, string $version): StreamedResponse
+    {
+        $photo = $this->photos->read($client, $version);
+        abort_if($photo === null, 404);
+
+        return response()->stream(function () use ($photo): void {
+            try {
+                fpassthru($photo['stream']);
+            } finally {
+                fclose($photo['stream']);
+            }
+        }, 200, [
+            'Content-Type' => $photo['mime'],
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     private function guard(Request $request): string

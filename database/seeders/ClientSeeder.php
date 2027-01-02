@@ -22,10 +22,8 @@ class ClientSeeder extends Seeder
             Client::query()->where('email', self::LEGACY_EMAIL)->delete();
 
             foreach (self::emails() as $index => $email) {
-                $client = Client::withTrashed()->where('email', $email)->first();
+                $client = Client::withTrashed()->where('email', $email)->lockForUpdate()->first();
                 $data = [
-                    'first_name' => 'Cliente',
-                    'last_name' => (string) ($index + 1),
                     'email' => $email,
                     'password' => 'password',
                     'is_active' => true,
@@ -33,11 +31,18 @@ class ClientSeeder extends Seeder
                 ];
 
                 if ($client === null) {
-                    Client::factory()->create($data);
+                    Client::factory()->withSpanishName()->create($data);
                 } else {
+                    if ($client->first_name === 'Cliente' && $client->last_name === (string) ($index + 1)) {
+                        $data += Client::factory()->state(['gender' => $client->gender])->withSpanishName()->make()
+                            ->only(['first_name', 'last_name']);
+                    }
+
                     $client->forceFill([...$data, 'deleted_at' => null])->save();
                 }
             }
+
+            $this->call(ClientProfilePhotoSeeder::class);
         });
     }
 }

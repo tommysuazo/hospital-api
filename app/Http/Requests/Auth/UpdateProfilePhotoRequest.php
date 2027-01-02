@@ -8,6 +8,11 @@ class UpdateProfilePhotoRequest extends FormRequest
 {
     public function rules(): array
     {
+        return self::uploadRules();
+    }
+
+    public static function uploadRules(): array
+    {
         return [
             'photo' => ['required', 'image', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120'],
         ];

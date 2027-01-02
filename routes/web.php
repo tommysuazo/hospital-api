@@ -142,6 +142,8 @@ Route::prefix('staff')->name('staff.')->middleware(['auth:staff', EnsureActiveSt
     ])->group(function () {
         Route::get('/', [StaffPatientController::class, 'index'])->name('index');
         Route::get('/{patient:uuid}', [StaffPatientController::class, 'show'])->whereUuid('patient')->name('show');
+        Route::get('/{patient:uuid}/photo/{version}', [AccountProfileController::class, 'showPatientPhoto'])
+            ->whereUuid('patient')->where('version', '[a-f0-9]{32}')->name('photo.show');
         Route::get('/{patient:uuid}/edit', [StaffPatientController::class, 'edit'])->whereUuid('patient')->name('edit');
         Route::put('/{patient:uuid}', [StaffPatientController::class, 'update'])->whereUuid('patient')->name('update');
         Route::patch('/{patient:uuid}/status', [StaffPatientController::class, 'updateStatus'])->whereUuid('patient')->name('status.update');

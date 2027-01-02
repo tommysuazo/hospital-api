@@ -13,6 +13,14 @@ use Illuminate\Support\Str;
  */
 class ClientFactory extends Factory
 {
+    public function withSpanishName(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'first_name' => fake('es_ES')->firstName($attributes['gender']),
+            'last_name' => fake('es_ES')->lastName(),
+        ]);
+    }
+
     public function definition(): array
     {
         $documentType = fake()->randomElement(UserDocumentTypeEnum::cases());
